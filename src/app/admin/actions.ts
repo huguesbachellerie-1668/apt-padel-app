@@ -271,41 +271,37 @@ export async function generatePools(formData: FormData) {
       const MAX_ITERATIONS = 100;
       const injuryOffset = Math.ceil(10 / actualPoolsCount);
 
+      const getLevelBounds = (targetUser: (typeof finalUsers)[number]) => {
+        const dbLvl = targetUser.lastCalculatedLevel;
+        const hasHistory = dbLvl !== null && dbLvl !== undefined && dbLvl !== 0;
+        const isInj = Boolean(userToReg.get(targetUser.id)?.isReturningFromInjury);
+        const injOff = isInj ? injuryOffset : 0;
+        const baseMin = hasHistory ? Math.max(1, dbLvl - 3) : 1;
+        const maxLvl = hasHistory ? Math.min(10, dbLvl + 3 + injOff) : 10;
+        let minLvl = baseMin + injOff;
+        if (isInj) {
+          const natLvl = naturalLevelMap.get(targetUser.id) || 1;
+          minLvl = Math.max(minLvl, natLvl + injOff);
+        }
+        // Plafonne toujours minLvl par maxLvl (Règle 1 : +3 poules puis +1 blessure)
+        minLvl = Math.min(minLvl, maxLvl);
+        return { minLvl, maxLvl, hasHistory };
+      };
+
       while (hasMoved && iterations < MAX_ITERATIONS) {
         hasMoved = false;
         iterations++;
 
         for (let i = 0; i < N; i++) {
            const u = finalUsers[i];
-           
            const theoreticalLevel = Math.ceil(((i + 1) * 10) / N);
-           const dbLevel = u.lastCalculatedLevel;
+           const { minLvl: minLevelAllowed, maxLvl: maxLevelAllowed, hasHistory } = getLevelBounds(u);
 
-           if (dbLevel !== null && dbLevel !== undefined && dbLevel !== 0) {
-             const isInj = userToReg.get(u.id)?.isReturningFromInjury;
-             const injOff = isInj ? injuryOffset : 0;
-             const baseMin = Math.max(1, dbLevel - 3);
-             let minLevelAllowed = baseMin + injOff;
-             if (isInj) {
-               const natLvl = naturalLevelMap.get(u.id) || 1;
-               minLevelAllowed = Math.max(minLevelAllowed, natLvl + injOff);
-             }
-             const maxLevelAllowed = Math.min(10, dbLevel + 3) + injOff;
-
+           if (hasHistory) {
              if (theoreticalLevel < minLevelAllowed) { // Trop haut -> doit descendre
                let target = -1;
                for (let j = i + 1; j < N; j++) {
-                   const uJ = finalUsers[j];
-                   const dbLvlJ = uJ.lastCalculatedLevel;
-                   const isInjJ = userToReg.get(uJ.id)?.isReturningFromInjury;
-                   const injOffJ = isInjJ ? injuryOffset : 0;
-                   const baseMinJ = (dbLvlJ !== null && dbLvlJ !== undefined && dbLvlJ !== 0) ? Math.max(1, dbLvlJ - 3) : 1;
-                   let minJ = baseMinJ + injOffJ;
-                   if (isInjJ) {
-                     const natLvlJ = naturalLevelMap.get(uJ.id) || 1;
-                     minJ = Math.max(minJ, natLvlJ + injOffJ);
-                   }
-                   const maxJ = (dbLvlJ !== null && dbLvlJ !== undefined && dbLvlJ !== 0) ? Math.min(10, dbLvlJ + 3) + injOffJ : 10;
+                   const { minLvl: minJ, maxLvl: maxJ } = getLevelBounds(finalUsers[j]);
                    const newLevelForJ = Math.ceil(((i + 1) * 10) / N);
                    if (minJ <= newLevelForJ && maxJ >= newLevelForJ) {
                        target = j;
@@ -322,17 +318,7 @@ export async function generatePools(formData: FormData) {
              else if (theoreticalLevel > maxLevelAllowed) { // Trop bas -> doit monter
                let target = -1;
                for (let j = i - 1; j >= 0; j--) {
-                   const uJ = finalUsers[j];
-                   const dbLvlJ = uJ.lastCalculatedLevel;
-                   const isInjJ = userToReg.get(uJ.id)?.isReturningFromInjury;
-                   const injOffJ = isInjJ ? injuryOffset : 0;
-                   const baseMinJ = (dbLvlJ !== null && dbLvlJ !== undefined && dbLvlJ !== 0) ? Math.max(1, dbLvlJ - 3) : 1;
-                   let minJ = baseMinJ + injOffJ;
-                   if (isInjJ) {
-                     const natLvlJ = naturalLevelMap.get(uJ.id) || 1;
-                     minJ = Math.max(minJ, natLvlJ + injOffJ);
-                   }
-                   const maxJ = (dbLvlJ !== null && dbLvlJ !== undefined && dbLvlJ !== 0) ? Math.min(10, dbLvlJ + 3) + injOffJ : 10;
+                   const { minLvl: minJ, maxLvl: maxJ } = getLevelBounds(finalUsers[j]);
                    const newLevelForJ = Math.ceil(((i + 1) * 10) / N);
                    if (minJ <= newLevelForJ && maxJ >= newLevelForJ) {
                        target = j;
@@ -354,10 +340,27 @@ export async function generatePools(formData: FormData) {
         console.warn("Max iterations reached in Top-Down Cascade (< 8 pools).");
       }
   } else {
-      // >= 8 pools : Plafonnement forfaitaire +/- 3 poules
+      // >= 8 pools : Plafonnement forfaitaire +/- 3 poules (+1 si retour de blessure)
       let hasMoved = true;
       let iterations = 0;
       const MAX_ITERATIONS = 100;
+
+      const getPoolBounds = (targetUser: (typeof finalUsers)[number]) => {
+        const lp = userLastPoolMap.get(targetUser.id);
+        const hasHistory = lp !== undefined;
+        const isInj = Boolean(userToReg.get(targetUser.id)?.isReturningFromInjury);
+        const injOff = isInj ? 1 : 0;
+        const baseMin = hasHistory ? Math.max(1, lp - 3) : 1;
+        const maxPool = hasHistory ? Math.min(actualPoolsCount, lp + 3 + injOff) : actualPoolsCount;
+        let minPool = baseMin + injOff;
+        if (isInj) {
+          const natPool = naturalPoolMap.get(targetUser.id) || 1;
+          minPool = Math.max(minPool, natPool + injOff);
+        }
+        // Plafonne toujours minPool par maxPool (Règle 1 : +3 poules puis +1 blessure)
+        minPool = Math.min(minPool, maxPool);
+        return { minPool, maxPool, hasHistory };
+      };
 
       while (hasMoved && iterations < MAX_ITERATIONS) {
         hasMoved = false;
@@ -366,33 +369,13 @@ export async function generatePools(formData: FormData) {
         for (let i = 0; i < N; i++) {
            const u = finalUsers[i];
            const currentPool = Math.floor(i / 4) + 1; // 1-indexed
-           const lastPool = userLastPoolMap.get(u.id);
+           const { minPool: minPoolAllowed, maxPool: maxPoolAllowed, hasHistory } = getPoolBounds(u);
 
-           if (lastPool !== undefined) {
-             const isInj = userToReg.get(u.id)?.isReturningFromInjury;
-             const injOff = isInj ? 1 : 0;
-             const baseMin = Math.max(1, lastPool - 3);
-             let minPoolAllowed = baseMin + injOff;
-             if (isInj) {
-               const natPool = naturalPoolMap.get(u.id) || 1;
-               minPoolAllowed = Math.max(minPoolAllowed, natPool + injOff);
-             }
-             const maxPoolAllowed = Math.min(actualPoolsCount, lastPool + 3) + injOff;
-
+           if (hasHistory) {
              if (currentPool < minPoolAllowed) { // Trop haut -> doit descendre
                let target = -1;
                for (let j = i + 1; j < N; j++) {
-                   const uJ = finalUsers[j];
-                   const lpJ = userLastPoolMap.get(uJ.id);
-                   const isInjJ = userToReg.get(uJ.id)?.isReturningFromInjury;
-                   const injOffJ = isInjJ ? 1 : 0;
-                   const baseMinJ = lpJ !== undefined ? Math.max(1, lpJ - 3) : 1;
-                   let minJ = baseMinJ + injOffJ;
-                   if (isInjJ) {
-                     const natPoolJ = naturalPoolMap.get(uJ.id) || 1;
-                     minJ = Math.max(minJ, natPoolJ + injOffJ);
-                   }
-                   const maxJ = lpJ !== undefined ? Math.min(actualPoolsCount, lpJ + 3) + injOffJ : actualPoolsCount;
+                   const { minPool: minJ, maxPool: maxJ } = getPoolBounds(finalUsers[j]);
                    const newPoolForJ = Math.floor(i / 4) + 1;
                    if (minJ <= newPoolForJ && maxJ >= newPoolForJ) {
                        target = j;
@@ -409,17 +392,7 @@ export async function generatePools(formData: FormData) {
              else if (currentPool > maxPoolAllowed) { // Trop bas -> doit monter
                let target = -1;
                for (let j = i - 1; j >= 0; j--) {
-                   const uJ = finalUsers[j];
-                   const lpJ = userLastPoolMap.get(uJ.id);
-                   const isInjJ = userToReg.get(uJ.id)?.isReturningFromInjury;
-                   const injOffJ = isInjJ ? 1 : 0;
-                   const baseMinJ = lpJ !== undefined ? Math.max(1, lpJ - 3) : 1;
-                   let minJ = baseMinJ + injOffJ;
-                   if (isInjJ) {
-                     const natPoolJ = naturalPoolMap.get(uJ.id) || 1;
-                     minJ = Math.max(minJ, natPoolJ + injOffJ);
-                   }
-                   const maxJ = lpJ !== undefined ? Math.min(actualPoolsCount, lpJ + 3) + injOffJ : actualPoolsCount;
+                   const { minPool: minJ, maxPool: maxJ } = getPoolBounds(finalUsers[j]);
                    const newPoolForJ = Math.floor(i / 4) + 1;
                    if (minJ <= newPoolForJ && maxJ >= newPoolForJ) {
                        target = j;
