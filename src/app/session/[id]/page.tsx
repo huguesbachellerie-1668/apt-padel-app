@@ -93,6 +93,21 @@ export default async function SessionDetailsPage({ params }: { params: Promise<{
       return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
   });
 
+  const returningFromInjuryIds = new Set<string>(
+    registrations.filter(r => r.isReturningFromInjury).map(r => r.userId)
+  );
+
+  const RedCrossIcon = ({ className = "w-4 h-4" }: { className?: string }) => (
+    <svg
+      className={`${className} text-red-600 inline-block shrink-0`}
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-label="Retour blessure"
+    >
+      <path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6V3z" />
+    </svg>
+  );
+
   let listText = `🎾 Session du ${new Date(session.date).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}\n\n`;
   listText += `👥 ${registeredCount} inscrit(s)\n`;
   listText += `▶️ ${poulesCount} poule(s) + ${remplaCount} remplaçant(s)\n\n`;
@@ -263,6 +278,11 @@ export default async function SessionDetailsPage({ params }: { params: Promise<{
                          <div className="flex-1 flex flex-col">
                            <div className="flex items-baseline gap-2 flex-wrap">
                              <span className="font-bold text-gray-800 text-base flex items-center gap-1">
+                               {returningFromInjuryIds.has(pt.userId) && (
+                                 <span title="Retour blessure" className="inline-flex items-center">
+                                   <RedCrossIcon className="w-4 h-4" />
+                                 </span>
+                               )}
                                {(pt.user.stars || 0) > 0 && <span className="text-yellow-400">{'⭐'.repeat(pt.user.stars)}</span>}
                                {pt.user.nickname || pt.user.name}
                              </span>
@@ -379,6 +399,11 @@ export default async function SessionDetailsPage({ params }: { params: Promise<{
                 <div className="flex-1">
                   <div className="font-bold text-gray-900 flex items-center gap-2 flex-wrap">
                     <span className="text-lg flex items-center gap-1">
+                      {reg.isReturningFromInjury && (
+                        <span title="Retour blessure" className="inline-flex items-center">
+                          <RedCrossIcon className="w-4 h-4" />
+                        </span>
+                      )}
                       {(reg.user.stars || 0) > 0 && <span className="text-yellow-400">{'⭐'.repeat(reg.user.stars)}</span>}
                       {reg.user.nickname || reg.user.name}
                     </span>
@@ -393,7 +418,11 @@ export default async function SessionDetailsPage({ params }: { params: Promise<{
                   </div>
                   <div className="text-xs text-gray-500 mt-1 flex gap-2 items-center flex-wrap">
                     <span>Inscrit le {new Date(reg.createdAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' }).replace(':', 'h')}</span>
-                    {reg.isReturningFromInjury && <span className="text-orange-600 font-bold flex items-center bg-orange-50 px-1.5 py-0.5 rounded border border-orange-200">🩺 Blessure</span>}
+                    {reg.isReturningFromInjury && (
+                      <span className="text-red-600 font-bold inline-flex items-center gap-1 bg-red-50 px-1.5 py-0.5 rounded border border-red-200">
+                        <RedCrossIcon className="w-3 h-3" /> Blessure
+                      </span>
+                    )}
                   </div>
                 </div>
                 {isBoard && session.status !== 'TERMINEE' && (

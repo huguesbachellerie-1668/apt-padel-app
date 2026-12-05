@@ -1666,8 +1666,9 @@ export default function TournamentSimulator({
                         .replace(":", "h")}
                     </span>
                     {reg.isReturningFromInjury && (
-                      <span className="text-orange-600 font-bold flex items-center bg-orange-50 px-1.5 py-0.5 rounded border border-orange-200">
-                        🩺 Blessure
+                      <span className="text-red-600 font-bold inline-flex items-center gap-1 bg-red-50 px-1.5 py-0.5 rounded border border-red-200">
+                        <svg className="w-3 h-3 text-red-600 inline-block shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-label="Retour blessure"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6V3z" /></svg>
+                        Blessure
                       </span>
                     )}
                   </div>
