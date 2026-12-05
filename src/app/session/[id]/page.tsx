@@ -267,6 +267,11 @@ export default async function SessionDetailsPage({ params }: { params: Promise<{
                                {pt.user.nickname || pt.user.name}
                              </span>
                              {pt.user.nickname && <span className="text-xs font-medium text-gray-500">{pt.user.name}</span>}
+                             {isBoard && (
+                               <span className="text-xs font-bold text-indigo-600" data-html2canvas-ignore title="Niveau théorique">
+                                 (Niv. {pt.user.lastCalculatedLevel ?? '-'})
+                               </span>
+                             )}
                            </div>
                            {partnerInfo && (
                              <span className="text-[11px] font-bold text-blue-700 mt-0.5">
@@ -378,6 +383,11 @@ export default async function SessionDetailsPage({ params }: { params: Promise<{
                       {reg.user.nickname || reg.user.name}
                     </span>
                     {reg.user.nickname && <span className="text-sm font-medium text-gray-500">{reg.user.name}</span>}
+                    {isBoard && (
+                      <span className="text-xs font-bold text-indigo-600" data-html2canvas-ignore title="Niveau théorique">
+                        (Niv. {reg.user.lastCalculatedLevel ?? '-'})
+                      </span>
+                    )}
                     {priorityBadge}
                     {isCurrentUser && <span className="text-[10px] uppercase font-bold bg-orange-200 text-orange-800 px-2 py-0.5 rounded-full">Vous</span>}
                   </div>
