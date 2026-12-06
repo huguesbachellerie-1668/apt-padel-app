@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tournoi APT Padel — Dimanche 13 décembre 2026</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #f1f5f9;
+      color: #1e293b;
+      line-height: 1.55;
+      padding: 24px 16px;
+    }
+
+    .card {
+      max-width: 680px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.10);
+      border: 1px solid #dbeafe;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 60%, #2563eb 100%);
+      color: #ffffff;
+      padding: 32px 28px 28px;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.30);
+      color: #dbeafe;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      font-size: 28px;
+      font-weight: 900;
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+
+    .hero .date {
+      font-size: 17px;
+      font-weight: 700;
+      color: #bfdbfe;
+    }
+
+    .content {
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .intro {
+      font-size: 15px;
+      color: #334155;
+      text-align: center;
+    }
+
+    .section {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 18px 20px;
+    }
+
+    .section-blue {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #1e3a8a;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .rules-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 14.5px;
+      color: #334155;
+    }
+
+    .rules-list li {
+      padding-left: 22px;
+      position: relative;
+    }
+
+    .rules-list li::before {
+      content: "•";
+      color: #2563eb;
+      font-weight: 900;
+      font-size: 18px;
+      position: absolute;
+      left: 4px;
+      top: -2px;
+    }
+
+    .teams-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .team-pill {
+      background: #ffffff;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 13px;
+      color: #1e293b;
+    }
+
+    .team-pill strong {
+      color: #1d4ed8;
+    }
+
+    .highlights {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .highlight-box {
+      border-radius: 16px;
+      padding: 16px 18px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .highlight-wine {
+      background: #fff7ed;
+      border-color: #fed7aa;
+    }
+
+    .highlight-wine .section-title {
+      color: #9a3412;
+    }
+
+    .highlight-food {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+    }
+
+    .highlight-food .section-title {
+      color: #166534;
+    }
+
+    .highlight-box p {
+      font-size: 14px;
+      color: #334155;
+    }
+
+    .footer {
+      text-align: center;
+      padding-top: 6px;
+      font-size: 14px;
+      color: #475569;
+    }
+
+    .cta {
+      display: inline-block;
+      margin-top: 10px;
+      background: #1d4ed8;
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 14px;
+      padding: 11px 22px;
+      border-radius: 12px;
+    }
+
+    @media (max-width: 560px) {
+      .hero {
+        padding: 26px 20px;
+      }
+      .hero h1 {
+        font-size: 23px;
+      }
+      .content {
+        padding: 20px;
+      }
+      .teams-grid,
+      .highlights {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+      .card {
+        box-shadow: none;
+        border: 1px solid #cbd5e1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <article class="card">
+    <header class="hero">
+      <div class="badge">Atlantic Padel Team • Session Spéciale</div>
+      <h1>🏆 Tournoi APT — Paires Fixes</h1>
+      <p class="date">Dimanche 13 décembre 2026</p>
+    </header>
+
+    <div class="content">
+      <p class="intro">
+        Pour varier les plaisirs, la session du <strong>dimanche 13 décembre</strong> se jouera sous un format spécial <strong>Tournoi par équipes fixes</strong> !
+      </p>
+
+      <section class="section section-blue">
+        <h2 class="section-title">🎾 Les règles du tournoi</h2>
+        <ul class="rules-list">
+          <li>
+            <strong>Un seul partenaire toute la session :</strong> vous gardez le même coéquipier pour vos 3 matchs.
+          </li>
+          <li>
+            <strong>Des équipes équilibrées :</strong> les poules habituelles sont regroupées 2 par 2 (Poules 1 &amp; 2, Poules 3 &amp; 4, etc.) pour former 4 équipes fixes par binôme :
+            <div class="teams-grid">
+              <div class="team-pill"><strong>Équipe 1 :</strong> 1er Poule haute + 4e Poule basse</div>
+              <div class="team-pill"><strong>Équipe 2 :</strong> 2e Poule haute + 3e Poule basse</div>
+              <div class="team-pill"><strong>Équipe 3 :</strong> 3e Poule haute + 2e Poule basse</div>
+              <div class="team-pill"><strong>Équipe 4 :</strong> 4e Poule haute + 1er Poule basse</div>
+            </div>
+          </li>
+          <li>
+            <strong>3 rotations de 25 minutes :</strong> chaque équipe affronte les 3 autres équipes de son binôme sur les 2 terrains dédiés.
+          </li>
+          <li>
+            <strong>Classement habituel :</strong> les points sont comptés exactement comme lors d'une session classique (30 pts victoire, 20 pts nul, 10 pts défaite + jeux marqués) et comptent pour le championnat APT.
+          </li>
+        </ul>
+      </section>
+
+      <div class="highlights">
+        <section class="highlight-box highlight-wine">
+          <h2 class="section-title">🍷 Participation &amp; Récompenses</h2>
+          <p>
+            <strong>Droit d'entrée : 1 bouteille de vin</strong> par joueur.<br />
+            L'ensemble des bouteilles sera partagé entre les <strong>meilleures équipes du tournoi</strong> !
+          </p>
+        </section>
+
+        <section class="highlight-box highlight-food">
+          <h2 class="section-title">🍽️ Après-match convivial</h2>
+          <p>
+            Le tournoi sera suivi d'un <strong>service de plateaux de grignotage</strong> <em>(non offert, formule en cours de définition : assiettes de charcuterie, pizzas, grillades…)</em>.
+          </p>
+        </section>
+      </div>
+
+      <footer class="footer">
+        <p>Pensez à vous inscrire rapidement sur l'application APT !</p>
+        <a class="cta" href="https://apt-padel-app.vercel.app" target="_blank" rel="noopener noreferrer">
+          S'inscrire sur l'app APT 👉
+        </a>
+      </footer>
+    </div>
+  </article>
+</body>
+</html>
