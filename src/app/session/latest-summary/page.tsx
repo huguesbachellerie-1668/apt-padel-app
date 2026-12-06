@@ -30,8 +30,11 @@ export default async function LatestSessionSummary() {
   const usersBefore: any[] = [];
   const usersAfter: any[] = [];
 
+  const allSessionMatches = session.pools.flatMap(p => p.matches);
+
   for (const u of allUsers) {
     let sessionAverage = 0;
+    let pointsContribution = 0;
     let validMatches = 0;
     let playedInSession = false;
 
@@ -40,7 +43,7 @@ export default async function LatestSessionSummary() {
       if (pp) {
         playedInSession = true;
         let sessionPoints = 0;
-        for (const match of pool.matches) {
+        for (const match of allSessionMatches) {
           const isTeam1 = match.team1Player1Id === u.id || match.team1Player2Id === u.id;
           const isTeam2 = match.team2Player1Id === u.id || match.team2Player2Id === u.id;
           if (!isTeam1 && !isTeam2) continue;
@@ -55,7 +58,8 @@ export default async function LatestSessionSummary() {
           else if (myGames === theirGames) sessionPoints += 20;
           else sessionPoints += 10;
         }
-        sessionAverage = sessionPoints / 3;
+        pointsContribution = sessionPoints / 3;
+        sessionAverage = validMatches > 0 ? sessionPoints / validMatches : 0;
         break;
       }
     }
@@ -63,7 +67,7 @@ export default async function LatestSessionSummary() {
     let beforePoints = u.points || 0;
     let beforeMatches = u.totalMatches || 0;
     if (playedInSession) {
-      beforePoints -= sessionAverage;
+      beforePoints -= pointsContribution;
       beforeMatches -= validMatches;
     }
     const realSessionsBefore = beforeMatches / 3;

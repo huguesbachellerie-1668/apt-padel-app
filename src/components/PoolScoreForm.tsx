@@ -149,7 +149,8 @@ export default function PoolScoreForm({ pool, partnerPool, nextSession, canEditS
               const p2 = m.team1Player2.nickname || m.team1Player2.name.split(' ')[0];
               const p3 = m.team2Player1.nickname || m.team2Player1.name.split(' ')[0];
               const p4 = m.team2Player2.nickname || m.team2Player2.name.split(' ')[0];
-              text += `${p1} & ${p2}  *${s.t1} - ${s.t2}*  ${p3} & ${p4}\n`;
+              const isCancelled = parseInt(s.t1, 10) === 0 && parseInt(s.t2, 10) === 0;
+              text += `${p1} & ${p2}  *${s.t1} - ${s.t2}*${isCancelled ? ' (annulé)' : ''}  ${p3} & ${p4}\n`;
           }
       });
       const standings = allPlayers.map(pt => {
@@ -157,6 +158,7 @@ export default function PoolScoreForm({ pool, partnerPool, nextSession, canEditS
           let wins = 0;
           let draws = 0;
           let losses = 0;
+          let validMatches = 0;
           
           displayMatches.forEach(dm => {
               const m = dm.match;
@@ -172,26 +174,29 @@ export default function PoolScoreForm({ pool, partnerPool, nextSession, canEditS
               const theirGames = isTeam1 ? parseInt(s.t2) : parseInt(s.t1);
                                  
               if (!isNaN(myGames) && !isNaN(theirGames)) {
+                  if (myGames === 0 && theirGames === 0) return;
+                  validMatches++;
                   sessionPoints += myGames;
                   if (myGames > theirGames) { sessionPoints += 30; wins++; }
                   else if (myGames === theirGames) { sessionPoints += 20; draws++; }
                   else { sessionPoints += 10; losses++; }
               }
           });
-          return { player: pt.user, wins, draws, losses, sessionPoints };
+          const sessionAvg = validMatches > 0 ? sessionPoints / validMatches : 0;
+          return { player: pt.user, wins, draws, losses, validMatches, sessionPoints, sessionAvg };
       });
       
-      standings.sort((a, b) => b.sessionPoints - a.sessionPoints);
-      const topPlayers = standings.filter(s => s.wins === 3 || (s.wins === 2 && s.draws === 1));
-      const flopPlayers = standings.filter(s => s.losses === 3);
+      standings.sort((a, b) => b.sessionAvg - a.sessionAvg || b.sessionPoints - a.sessionPoints);
+      const topPlayers = standings.filter(s => s.validMatches === 3 && (s.wins === 3 || (s.wins === 2 && s.draws === 1)));
+      const flopPlayers = standings.filter(s => s.validMatches === 3 && s.losses === 3);
       
       if (topPlayers.length > 0 || flopPlayers.length > 0) {
           text += `\n`;
           if (topPlayers.length > 0) {
-              text += `🏆 *TOP* : ${topPlayers.map(tp => `${tp.player.nickname || tp.player.name.split(' ')[0]} (Moy: ${(tp.sessionPoints / 3).toFixed(2).replace('.', ',')})`).join(', ')}\n`;
+              text += `🏆 *TOP* : ${topPlayers.map(tp => `${tp.player.nickname || tp.player.name.split(' ')[0]} (Moy: ${tp.sessionAvg.toFixed(2).replace('.', ',')})`).join(', ')}\n`;
           }
           if (flopPlayers.length > 0) {
-              text += `💩 *FLOP* : ${flopPlayers.map(fp => `${fp.player.nickname || fp.player.name.split(' ')[0]} (Moy: ${(fp.sessionPoints / 3).toFixed(2).replace('.', ',')})`).join(', ')}\n`;
+              text += `💩 *FLOP* : ${flopPlayers.map(fp => `${fp.player.nickname || fp.player.name.split(' ')[0]} (Moy: ${fp.sessionAvg.toFixed(2).replace('.', ',')})`).join(', ')}\n`;
           }
       }
 

@@ -938,6 +938,7 @@ export default function TournamentSimulator({
               let draws = 0;
               let losses = 0;
               let gamesWon = 0;
+              let validMatches = 0;
 
               for (const match of group.matches) {
                 const isTeam1 =
@@ -953,10 +954,12 @@ export default function TournamentSimulator({
                 const g1 = parseInt(sc.t1, 10);
                 const g2 = parseInt(sc.t2, 10);
                 if (isNaN(g1) || isNaN(g2)) continue;
+                if (g1 === 0 && g2 === 0) continue; // Match annulé (forfait/blessure)
 
                 const myGames = isTeam1 ? g1 : g2;
                 const theirGames = isTeam1 ? g2 : g1;
 
+                validMatches++;
                 sessionPoints += myGames;
                 gamesWon += myGames;
 
@@ -972,6 +975,7 @@ export default function TournamentSimulator({
                 }
               }
 
+              const sessionAvg = validMatches > 0 ? sessionPoints / validMatches : 0;
               return {
                 player: pt.player,
                 poolLevel: pt.poolLevel,
@@ -979,16 +983,18 @@ export default function TournamentSimulator({
                 draws,
                 losses,
                 gamesWon,
-                sessionPoints
+                validMatches,
+                sessionPoints,
+                sessionAvg
               };
             });
 
-            standings.sort((a, b) => b.sessionPoints - a.sessionPoints);
+            standings.sort((a, b) => b.sessionAvg - a.sessionAvg || b.sessionPoints - a.sessionPoints);
 
             const topPlayer = standings.find(
-              s => s.wins === 3 || (s.wins === 2 && s.draws === 1)
+              s => s.validMatches === 3 && (s.wins === 3 || (s.wins === 2 && s.draws === 1))
             );
-            const flopPlayer = [...standings].reverse().find(s => s.losses === 3);
+            const flopPlayer = [...standings].reverse().find(s => s.validMatches === 3 && s.losses === 3);
 
             return (
               <div
@@ -1083,7 +1089,14 @@ export default function TournamentSimulator({
                                 +{s.sessionPoints}
                               </td>
                               <td className="px-4 py-3 text-right font-black text-blue-800 bg-blue-50/30 rounded-r-xl">
-                                {(s.sessionPoints / 3).toFixed(2).replace(".", ",")}
+                                {s.validMatches > 0 ? (
+                                  <span>
+                                    {s.sessionAvg.toFixed(2).replace(".", ",")}
+                                    {s.validMatches < 3 && (
+                                      <span className="text-[10px] font-bold text-gray-400 ml-1">({s.validMatches}m)</span>
+                                    )}
+                                  </span>
+                                ) : "-"}
                               </td>
                             </tr>
                           ))}
@@ -1167,7 +1180,7 @@ export default function TournamentSimulator({
                           </span>
                           <span className="text-green-600 font-bold ml-2">
                             (Moy:{" "}
-                            {(topPlayer.sessionPoints / 3).toFixed(2).replace(".", ",")})
+                            {topPlayer.sessionAvg.toFixed(2).replace(".", ",")})
                           </span>
                         </div>
                       </div>
@@ -1187,7 +1200,7 @@ export default function TournamentSimulator({
                           </span>
                           <span className="text-red-500 font-bold ml-2">
                             (Moy:{" "}
-                            {(flopPlayer.sessionPoints / 3).toFixed(2).replace(".", ",")})
+                            {flopPlayer.sessionAvg.toFixed(2).replace(".", ",")})
                           </span>
                         </div>
                         <span className="text-3xl">💩</span>

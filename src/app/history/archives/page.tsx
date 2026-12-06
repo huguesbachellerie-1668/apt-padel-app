@@ -50,6 +50,7 @@ export default async function ArchivesPage({ searchParams }: { searchParams: Pro
       const userStats: Record<string, any> = {};
 
       for (const session of sessionData) {
+        const allSessionMatches = session.pools.flatMap(p => p.matches);
         for (const pool of session.pools) {
           for (const poolPlayer of pool.players) {
             const userId = poolPlayer.userId;
@@ -78,7 +79,7 @@ export default async function ArchivesPage({ searchParams }: { searchParams: Pro
             let losses = 0;
             let validMatches = 0;
 
-            for (const match of pool.matches) {
+            for (const match of allSessionMatches) {
               const isTeam1 = match.team1Player1Id === userId || match.team1Player2Id === userId;
               const isTeam2 = match.team2Player1Id === userId || match.team2Player2Id === userId;
 
@@ -117,7 +118,7 @@ export default async function ArchivesPage({ searchParams }: { searchParams: Pro
       }
 
       ranking = Object.values(userStats).map(s => {
-        s.averagePoints = s.sessionsCount > 0 ? (s.points / s.sessionsCount) : 0;
+        s.averagePoints = s.validMatches > 0 ? (s.points / (s.validMatches / 3)) : 0;
         return s;
       }).filter(s => s.totalMatches > 0);
     }

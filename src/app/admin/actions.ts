@@ -630,6 +630,9 @@ export async function finishSessionAndCalculatePoints(sessionId: string, formDat
         }
       }
 
+      // Si aucun match valide n'a été joué (tous à 0-0), on ne modifie pas les stats du joueur
+      if (validMatches === 0) continue;
+
       // Un TOP ou FLOP n'est possible QUE si les 3 matchs ont été joués validement
       const isTop = validMatches === 3 && (wins === 3 || (wins === 2 && draws === 1));
       const isFlop = validMatches === 3 && losses === 3;

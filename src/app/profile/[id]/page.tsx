@@ -187,10 +187,11 @@ export default async function PlayerProfilePage({ params }: { params: Promise<{ 
 
   const chronologicalPools = [...currentSeasonPoolPlayers].reverse();
   let cumulativeSessionPoints = 0;
-  let realSessions = 0;
+  let realMatches = 0;
 
   for (const pp of chronologicalPools) {
     let sessionPoints = 0;
+    let validMatches = 0;
     for (const match of pp.pool.matches) {
       const isTeam1 = match.team1Player1Id === player.id || match.team1Player2Id === player.id;
       const isTeam2 = match.team2Player1Id === player.id || match.team2Player2Id === player.id;
@@ -199,7 +200,9 @@ export default async function PlayerProfilePage({ params }: { params: Promise<{ 
       const myGames = isTeam1 ? match.team1Games : match.team2Games;
       const theirGames = isTeam1 ? match.team2Games : match.team1Games;
       if (myGames === null || theirGames === null) continue;
+      if (myGames === 0 && theirGames === 0) continue; // Match annulé (forfait/blessure)
 
+      validMatches++;
       sessionPoints += myGames;
       if (myGames > theirGames) {
          sessionPoints += 30;
@@ -210,8 +213,11 @@ export default async function PlayerProfilePage({ params }: { params: Promise<{ 
       }
     }
     
+    if (validMatches === 0) continue;
+
     cumulativeSessionPoints += (sessionPoints / 3);
-    realSessions++;
+    realMatches += validMatches;
+    const realSessions = realMatches / 3;
     
     let currentAverage = 0;
     if (realSessions < 4 && ghostAverage > 0) {
@@ -245,7 +251,7 @@ export default async function PlayerProfilePage({ params }: { params: Promise<{ 
            const team1Ids = [match.team1Player1Id, match.team1Player2Id].filter(Boolean);
            const team2Ids = [match.team2Player1Id, match.team2Player2Id].filter(Boolean);
            
-           if (match.team1Games !== null && match.team2Games !== null) {
+           if (match.team1Games !== null && match.team2Games !== null && !(match.team1Games === 0 && match.team2Games === 0)) {
                for (const uid of team1Ids) {
                    const st = userStats.get(uid);
                    if (st) {
@@ -354,7 +360,7 @@ export default async function PlayerProfilePage({ params }: { params: Promise<{ 
            const team1Ids = [match.team1Player1Id, match.team1Player2Id].filter(Boolean);
            const team2Ids = [match.team2Player1Id, match.team2Player2Id].filter(Boolean);
            
-           if (match.team1Games !== null && match.team2Games !== null) {
+           if (match.team1Games !== null && match.team2Games !== null && !(match.team1Games === 0 && match.team2Games === 0)) {
                for (const uid of team1Ids) {
                    const st = userStats.get(uid);
                    if (st) {
@@ -363,6 +369,7 @@ export default async function PlayerProfilePage({ params }: { params: Promise<{ 
                        else if (match.team1Games === match.team2Games) pts += 20;
                        else pts += 10;
                        st.trackingPoints += (pts / 3);
+                       st.trackingSessions += (1 / 3);
                    }
                }
                for (const uid of team2Ids) {
@@ -373,21 +380,10 @@ export default async function PlayerProfilePage({ params }: { params: Promise<{ 
                        else if (match.team2Games === match.team1Games) pts += 20;
                        else pts += 10;
                        st.trackingPoints += (pts / 3);
+                       st.trackingSessions += (1 / 3);
                    }
                }
            }
-        }
-        
-        const poolPlayersIds = new Set();
-        for (const match of pool.matches) {
-           if (match.team1Player1Id) poolPlayersIds.add(match.team1Player1Id);
-           if (match.team1Player2Id) poolPlayersIds.add(match.team1Player2Id);
-           if (match.team2Player1Id) poolPlayersIds.add(match.team2Player1Id);
-           if (match.team2Player2Id) poolPlayersIds.add(match.team2Player2Id);
-        }
-        for (const uid of poolPlayersIds) {
-            const st = userStats.get(uid as string);
-            if (st) st.trackingSessions++;
         }
      }
      

@@ -117,7 +117,7 @@ export default async function SessionResultsPage({ params }: { params: Promise<{
   if (session.status === 'TERMINEE') {
       resultGroups.forEach(group => {
           const standings = group.players.map(pt => {
-              let sessionPoints = 0; let wins = 0; let draws = 0; let losses = 0;
+              let sessionPoints = 0; let wins = 0; let draws = 0; let losses = 0; let validMatches = 0;
               for (const match of group.matches) {
                   const isTeam1 = match.team1Player1Id === pt.userId || match.team1Player2Id === pt.userId;
                   const isTeam2 = match.team2Player1Id === pt.userId || match.team2Player2Id === pt.userId;
@@ -125,21 +125,24 @@ export default async function SessionResultsPage({ params }: { params: Promise<{
                   const myGames = isTeam1 ? match.team1Games : match.team2Games;
                   const theirGames = isTeam1 ? match.team2Games : match.team1Games;
                   if (myGames === null || theirGames === null) continue;
+                  if (myGames === 0 && theirGames === 0) continue;
+                  validMatches++;
                   sessionPoints += myGames;
                   if (myGames > theirGames) { sessionPoints += 30; wins++; }
                   else if (myGames === theirGames) { sessionPoints += 20; draws++; }
                   else { sessionPoints += 10; losses++; }
               }
-              return { player: pt.user, wins, draws, losses, sessionPoints };
+              const sessionAvg = validMatches > 0 ? sessionPoints / validMatches : 0;
+              return { player: pt.user, wins, draws, losses, validMatches, sessionPoints, sessionAvg };
           });
-          standings.sort((a, b) => b.sessionPoints - a.sessionPoints);
-          const topPlayers = standings.filter(s => s.wins === 3 || (s.wins === 2 && s.draws === 1));
-          const flopPlayers = standings.filter(s => s.losses === 3);
+          standings.sort((a, b) => b.sessionAvg - a.sessionAvg || b.sessionPoints - a.sessionPoints);
+          const topPlayers = standings.filter(s => s.validMatches === 3 && (s.wins === 3 || (s.wins === 2 && s.draws === 1)));
+          const flopPlayers = standings.filter(s => s.validMatches === 3 && s.losses === 3);
 
           if (topPlayers.length > 0 || flopPlayers.length > 0) {
               finalWhatsAppText += `\n🎾 *${group.title}* :\n`;
-              if (topPlayers.length > 0) finalWhatsAppText += `🏆 TOP : ${topPlayers.map(tp => `${tp.player.nickname || tp.player.name.split(' ')[0]} (Moy: ${(tp.sessionPoints / 3).toFixed(2).replace('.', ',')})`).join(', ')}\n`;
-              if (flopPlayers.length > 0) finalWhatsAppText += `💩 FLOP : ${flopPlayers.map(fp => `${fp.player.nickname || fp.player.name.split(' ')[0]} (Moy: ${(fp.sessionPoints / 3).toFixed(2).replace('.', ',')})`).join(', ')}\n`;
+              if (topPlayers.length > 0) finalWhatsAppText += `🏆 TOP : ${topPlayers.map(tp => `${tp.player.nickname || tp.player.name.split(' ')[0]} (Moy: ${tp.sessionAvg.toFixed(2).replace('.', ',')})`).join(', ')}\n`;
+              if (flopPlayers.length > 0) finalWhatsAppText += `💩 FLOP : ${flopPlayers.map(fp => `${fp.player.nickname || fp.player.name.split(' ')[0]} (Moy: ${fp.sessionAvg.toFixed(2).replace('.', ',')})`).join(', ')}\n`;
           }
       });
   }
@@ -215,6 +218,7 @@ export default async function SessionResultsPage({ params }: { params: Promise<{
               let draws = 0;
               let losses = 0;
               let gamesWon = 0;
+              let validMatches = 0;
               
               for (const match of group.matches) {
                 const isTeam1 = match.team1Player1Id === pt.userId || match.team1Player2Id === pt.userId;
@@ -226,7 +230,9 @@ export default async function SessionResultsPage({ params }: { params: Promise<{
                 const theirGames = isTeam1 ? match.team2Games : match.team1Games;
                 
                 if (myGames === null || theirGames === null) continue;
+                if (myGames === 0 && theirGames === 0) continue; // Match annulé (forfait/blessure)
                 
+                validMatches++;
                 sessionPoints += myGames;
                 gamesWon += myGames;
                 
@@ -238,13 +244,14 @@ export default async function SessionResultsPage({ params }: { params: Promise<{
                   sessionPoints += 10; losses++;
                 }
               }
-              return { player: pt.user, wins, draws, losses, gamesWon, sessionPoints };
+              const sessionAvg = validMatches > 0 ? sessionPoints / validMatches : 0;
+              return { player: pt.user, wins, draws, losses, gamesWon, validMatches, sessionPoints, sessionAvg };
             });
 
-            standings.sort((a, b) => b.sessionPoints - a.sessionPoints);
+            standings.sort((a, b) => b.sessionAvg - a.sessionAvg || b.sessionPoints - a.sessionPoints);
 
-            const topPlayers = standings.filter(s => s.wins === 3 || (s.wins === 2 && s.draws === 1));
-            const flopPlayers = standings.filter(s => s.losses === 3);
+            const topPlayers = standings.filter(s => s.validMatches === 3 && (s.wins === 3 || (s.wins === 2 && s.draws === 1)));
+            const flopPlayers = standings.filter(s => s.validMatches === 3 && s.losses === 3);
 
             return (
               <div key={group.id} id={group.id} className={`bg-white rounded-3xl shadow-sm border overflow-hidden mb-8 ${session.isTournament ? 'border-blue-200' : 'border-gray-200'}`}>
@@ -304,7 +311,16 @@ export default async function SessionResultsPage({ params }: { params: Promise<{
                               <td className="px-4 py-3 text-center font-bold text-red-500">{s.losses}</td>
                               <td className="px-4 py-3 text-center text-gray-500 font-medium">{s.gamesWon}</td>
                               <td className="px-4 py-3 text-center font-bold text-slate-800">+{s.sessionPoints}</td>
-                              <td className={`px-4 py-3 text-right font-black bg-slate-50/30 rounded-r-xl ${session.isTournament ? 'text-blue-800' : 'text-club-green'}`}>{(s.sessionPoints / 3).toFixed(2).replace('.', ',')}</td>
+                              <td className={`px-4 py-3 text-right font-black bg-slate-50/30 rounded-r-xl ${session.isTournament ? 'text-blue-800' : 'text-club-green'}`}>
+                                {s.validMatches > 0 ? (
+                                  <span>
+                                    {s.sessionAvg.toFixed(2).replace('.', ',')}
+                                    {s.validMatches < 3 && (
+                                      <span className="text-[10px] font-bold text-gray-400 ml-1">({s.validMatches}m)</span>
+                                    )}
+                                  </span>
+                                ) : '-'}
+                              </td>
                             </tr>
                           ))}
                         </tbody>
@@ -316,21 +332,28 @@ export default async function SessionResultsPage({ params }: { params: Promise<{
                   <div>
                     <h3 className="font-bold text-gray-800 mb-4 flex items-center gap-2">⚔️ Scores finaux</h3>
                     <div className="space-y-3">
-                      {group.matches.map(m => (
-                        <div key={m.id} className="bg-gray-50 p-3 rounded-xl border border-gray-100 flex items-center justify-between text-sm">
+                      {group.matches.map(m => {
+                        const isCancelled = m.team1Games === 0 && m.team2Games === 0;
+                        return (
+                        <div key={m.id} className={`p-3 rounded-xl border flex items-center justify-between text-sm ${isCancelled ? 'bg-gray-100/60 border-gray-200 opacity-70' : 'bg-gray-50 border-gray-100'}`}>
                           <div className="flex-1 text-right font-medium text-gray-700">
                             {m.team1Player1.nickname || m.team1Player1.name.split(' ')[0]} / {m.team1Player2.nickname || m.team1Player2.name.split(' ')[0]}
                           </div>
-                          <div className="px-4 font-black flex items-center gap-2 shrink-0">
-                            <span className={(m.team1Games || 0) > (m.team2Games || 0) ? 'text-green-500' : (m.team1Games || 0) < (m.team2Games || 0) ? 'text-red-500' : 'text-orange-500'}>{m.team1Games ?? 0}</span>
-                            <span className="text-gray-300">-</span>
-                            <span className={(m.team2Games || 0) > (m.team1Games || 0) ? 'text-green-500' : (m.team2Games || 0) < (m.team1Games || 0) ? 'text-red-500' : 'text-orange-500'}>{m.team2Games ?? 0}</span>
+                          <div className="px-4 font-black flex flex-col items-center shrink-0">
+                            <div className="flex items-center gap-2">
+                              <span className={isCancelled ? 'text-gray-400' : (m.team1Games || 0) > (m.team2Games || 0) ? 'text-green-500' : (m.team1Games || 0) < (m.team2Games || 0) ? 'text-red-500' : 'text-orange-500'}>{m.team1Games ?? 0}</span>
+                              <span className="text-gray-300">-</span>
+                              <span className={isCancelled ? 'text-gray-400' : (m.team2Games || 0) > (m.team1Games || 0) ? 'text-green-500' : (m.team2Games || 0) < (m.team1Games || 0) ? 'text-red-500' : 'text-orange-500'}>{m.team2Games ?? 0}</span>
+                            </div>
+                            {isCancelled && (
+                              <span className="text-[10px] font-bold uppercase tracking-wider text-gray-500 mt-0.5">Annulé</span>
+                            )}
                           </div>
                           <div className="flex-1 text-left font-medium text-gray-700">
                             {m.team2Player1.nickname || m.team2Player1.name.split(' ')[0]} / {m.team2Player2.nickname || m.team2Player2.name.split(' ')[0]}
                           </div>
                         </div>
-                      ))}
+                      );})}
                     </div>
                   </div>
                 </div>
@@ -344,7 +367,7 @@ export default async function SessionResultsPage({ params }: { params: Promise<{
                            <div>
                               <span className="font-bold text-gray-400 uppercase text-xs tracking-wider">TOP</span><br/>
                               <span className="font-black text-gray-800 text-base">
-                                {topPlayers.map(tp => `${tp.player.nickname || tp.player.name.split(' ')[0]} (${(tp.sessionPoints / 3).toFixed(2).replace('.', ',')})`).join(' & ')}
+                                {topPlayers.map(tp => `${tp.player.nickname || tp.player.name.split(' ')[0]} (${tp.sessionAvg.toFixed(2).replace('.', ',')})`).join(' & ')}
                               </span>
                            </div>
                         </div>
@@ -355,7 +378,7 @@ export default async function SessionResultsPage({ params }: { params: Promise<{
                            <div>
                               <span className="font-bold text-gray-400 uppercase text-xs tracking-wider">FLOP</span><br/>
                               <span className="font-black text-gray-800 text-base">
-                                {flopPlayers.map(fp => `${fp.player.nickname || fp.player.name.split(' ')[0]} (${(fp.sessionPoints / 3).toFixed(2).replace('.', ',')})`).join(' & ')}
+                                {flopPlayers.map(fp => `${fp.player.nickname || fp.player.name.split(' ')[0]} (${fp.sessionAvg.toFixed(2).replace('.', ',')})`).join(' & ')}
                               </span>
                            </div>
                            <span className="text-3xl">💩</span>
