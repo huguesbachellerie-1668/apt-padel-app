@@ -30,7 +30,7 @@ export default async function AdminTournoiPage() {
         orderBy: { date: "desc" },
         take: 8,
         include: {
-          registrations: { orderBy: { createdAt: "asc" } },
+          registrations: { where: { status: { not: "DESINSCRIT" } }, orderBy: { createdAt: "asc" } },
           reservations: { include: { club: true }, orderBy: { id: "asc" } }
         }
       })

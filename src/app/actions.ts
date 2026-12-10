@@ -10,16 +10,29 @@ export async function registerForSession(sessionId: string, formData?: FormData)
 
   const isReturningFromInjury = formData?.get('isReturningFromInjury') === 'true';
 
-  await prisma.registration.upsert({
-    where: { userId_sessionId: { userId: user.id, sessionId } },
-    update: { isReturningFromInjury },
-    create: {
-      userId: user.id,
-      sessionId,
-      status: 'INSCRIT',
-      isReturningFromInjury
-    }
+  const existing = await prisma.registration.findUnique({
+    where: { userId_sessionId: { userId: user.id, sessionId } }
   });
+
+  if (existing) {
+    await prisma.registration.update({
+      where: { id: existing.id },
+      data: {
+        status: 'INSCRIT',
+        isReturningFromInjury,
+        ...(existing.status === 'DESINSCRIT' ? { createdAt: new Date() } : {})
+      }
+    });
+  } else {
+    await prisma.registration.create({
+      data: {
+        userId: user.id,
+        sessionId,
+        status: 'INSCRIT',
+        isReturningFromInjury
+      }
+    });
+  }
 
   await prisma.activityLog.create({
     data: {
@@ -29,6 +42,7 @@ export async function registerForSession(sessionId: string, formData?: FormData)
   });
 
   revalidatePath('/');
+  revalidatePath(`/session/${sessionId}`);
 }
 
 export async function unregisterFromSession(sessionId: string) {
@@ -64,9 +78,21 @@ export async function unregisterFromSession(sessionId: string) {
     });
   }
 
-  await prisma.registration.deleteMany({
-    where: { userId: user.id, sessionId }
+  const existingReg = await prisma.registration.findUnique({
+    where: { userId_sessionId: { userId: user.id, sessionId } }
   });
+
+  if (existingReg?.hasPaid) {
+    // Le joueur a déjà payé : on conserve sa trace en bas de liste avec statut DESINSCRIT
+    await prisma.registration.update({
+      where: { id: existingReg.id },
+      data: { status: 'DESINSCRIT' }
+    });
+  } else {
+    await prisma.registration.deleteMany({
+      where: { userId: user.id, sessionId }
+    });
+  }
   
   await prisma.activityLog.create({
     data: {

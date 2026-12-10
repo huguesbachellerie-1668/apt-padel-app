@@ -14,7 +14,7 @@ export default async function HistoryPage() {
     orderBy: { date: 'desc' },
     include: {
       pools: true,
-      registrations: true,
+      registrations: { where: { status: { not: 'DESINSCRIT' } } },
       season: true
     }
   });

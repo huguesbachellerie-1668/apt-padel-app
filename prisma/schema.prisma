@@ -72,6 +72,7 @@ model Registration {
   sessionId             String
   status                String   @default("INSCRIT")
   isReturningFromInjury Boolean  @default(false)
+  hasPaid               Boolean  @default(false)
   createdAt             DateTime @default(now())
   session               Session  @relation(fields: [sessionId], references: [id])
   user                  User     @relation(fields: [userId], references: [id])

@@ -170,7 +170,7 @@ export async function generatePools(formData: FormData) {
     : Boolean(session.isTournament);
 
   const registrations = await prisma.registration.findMany({
-    where: { sessionId },
+    where: { sessionId, status: { not: 'DESINSCRIT' } },
     include: { user: true },
     orderBy: { createdAt: 'asc' }
   });

@@ -14,16 +14,29 @@ export async function manualRegisterForSession(sessionId: string, formData: Form
 
   const isReturningFromInjury = formData.get('isReturningFromInjury') === 'true';
 
-  await prisma.registration.upsert({
-    where: { userId_sessionId: { userId, sessionId } },
-    update: { isReturningFromInjury },
-    create: {
-      sessionId,
-      userId,
-      status: 'INSCRIT',
-      isReturningFromInjury
-    }
+  const existing = await prisma.registration.findUnique({
+    where: { userId_sessionId: { userId, sessionId } }
   });
+
+  if (existing) {
+    await prisma.registration.update({
+      where: { id: existing.id },
+      data: {
+        status: 'INSCRIT',
+        isReturningFromInjury,
+        ...(existing.status === 'DESINSCRIT' ? { createdAt: new Date() } : {})
+      }
+    });
+  } else {
+    await prisma.registration.create({
+      data: {
+        sessionId,
+        userId,
+        status: 'INSCRIT',
+        isReturningFromInjury
+      }
+    });
+  }
 
   revalidatePath(`/session/${sessionId}`);
   revalidatePath(`/`);
@@ -37,13 +50,46 @@ export async function manualUnregisterForSession(sessionId: string, formData: Fo
   const userId = formData.get('userId') as string;
   if (!userId) return;
 
-  await prisma.registration.delete({
+  const existing = await prisma.registration.findUnique({
     where: { userId_sessionId: { userId, sessionId } }
   });
+
+  if (!existing) return;
+
+  if (existing.hasPaid && existing.status !== 'DESINSCRIT') {
+    // Le joueur a payé : on le bascule en DESINSCRIT (affiché en bas de liste, case Payé toujours cochée)
+    await prisma.registration.update({
+      where: { id: existing.id },
+      data: { status: 'DESINSCRIT' }
+    });
+  } else {
+    await prisma.registration.delete({
+      where: { id: existing.id }
+    });
+  }
 
   revalidatePath(`/session/${sessionId}`);
   revalidatePath(`/`);
   revalidatePath('/admin');
+}
+
+export async function toggleRegistrationPaid(
+  sessionId: string,
+  registrationId: string,
+  hasPaid: boolean
+): Promise<{ ok: boolean; error?: string }> {
+  const currUser = await getSessionUser();
+  if (!currUser || !['PRESIDENT', 'ORGA', 'TRESORIER'].includes(currUser.role)) {
+    return { ok: false, error: "Action réservée aux administrateurs." };
+  }
+
+  await prisma.registration.update({
+    where: { id: registrationId },
+    data: { hasPaid }
+  });
+
+  revalidatePath(`/session/${sessionId}`);
+  return { ok: true };
 }
 
 export async function updatePoolSettings(poolId: string, sessionId: string, formData: FormData) {
@@ -100,7 +146,7 @@ export async function swapRegistrationOrder(sessionId: string, formData: FormDat
   if (!userId || !direction) return;
 
   const registrations = await prisma.registration.findMany({
-    where: { sessionId },
+    where: { sessionId, status: { not: 'DESINSCRIT' } },
     include: { user: true },
     orderBy: { createdAt: 'asc' }
   });

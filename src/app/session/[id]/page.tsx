@@ -9,6 +9,7 @@ import WhatsAppShareButton from "@/components/WhatsAppShareButton";
 import WhatsAppShareTextButton from "@/components/WhatsAppShareTextButton";
 import PoolCourtSelect from "@/components/PoolCourtSelect";
 import { AdminSwapProvider, AdminSwappablePlayerRow, SwappablePoolInfo } from "@/components/AdminPoolSwap";
+import PaymentCheckbox from "@/components/PaymentCheckbox";
 
 export default async function SessionDetailsPage({ params }: { params: Promise<{ id: string }> }) {
   const p = await params;
@@ -50,14 +51,17 @@ export default async function SessionDetailsPage({ params }: { params: Promise<{
   if (!session) return <div className="text-center p-10 font-bold text-gray-500">Session introuvable</div>;
 
   const isBoard = ['PRESIDENT', 'ORGA', 'TRESORIER'].includes(user.role);
+  const activeRegsRaw = session.registrations.filter(r => r.status !== 'DESINSCRIT');
+  const unregisteredPaid = session.registrations.filter(r => r.status === 'DESINSCRIT');
+
   const totalPlaces = session.courts * 4;
-  const registeredCount = session.registrations.length;
+  const registeredCount = activeRegsRaw.length;
   const placesLeft = Math.max(0, totalPlaces - registeredCount);
   const waitlistCount = Math.max(0, registeredCount - totalPlaces);
 
   let availableUsers: Prisma.UserGetPayload<Record<string, never>>[] = [];
   if (isBoard) {
-    const registeredIds = session.registrations.map(r => r.userId);
+    const registeredIds = activeRegsRaw.map(r => r.userId);
     const usersList = await prisma.user.findMany({
       where: { id: { notIn: registeredIds } }
     });
@@ -74,7 +78,7 @@ export default async function SessionDetailsPage({ params }: { params: Promise<{
   }
 
   type RegistrationWithPriority = typeof session.registrations[0] & { priorityType?: number };
-  const registrations = session.registrations as RegistrationWithPriority[];
+  const registrations = activeRegsRaw as RegistrationWithPriority[];
 
   registrations.forEach(reg => {
      const histStats = reg.user.historicalStats ? (typeof reg.user.historicalStats === 'object' ? reg.user.historicalStats : JSON.parse(reg.user.historicalStats as string)) : {};
@@ -409,8 +413,22 @@ export default async function SessionDetailsPage({ params }: { params: Promise<{
       <div id="capture-players-list" className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm mt-6">
          <div className="bg-gray-50 px-6 py-4 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
            <div>
-             <h2 className="font-bold text-gray-800 text-lg flex items-center justify-between">
+             <h2 className="font-bold text-gray-800 text-lg flex items-center gap-3 flex-wrap">
                <span>Liste des Inscrits ({registeredCount})</span>
+               {session.isTournament && isBoard && (() => {
+                 const paidActiveCount = registrations.filter(r => r.hasPaid).length;
+                 const paidUnregCount = unregisteredPaid.filter(r => r.hasPaid).length;
+                 return (
+                   <span className="inline-flex items-center gap-1.5 text-xs font-black bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1 rounded-full" data-html2canvas-ignore>
+                     💶 Payés : {paidActiveCount} / {registeredCount}
+                     {paidUnregCount > 0 && (
+                       <span className="text-red-600 ml-1">
+                         (+ {paidUnregCount} désinscrit{paidUnregCount > 1 ? 's' : ''})
+                       </span>
+                     )}
+                   </span>
+                 );
+               })()}
              </h2>
              <p className="text-xs text-gray-500 mt-1">L'ordre prioritaire sera appliqué lors de la fermeture des inscriptions par le Board</p>
            </div>
@@ -423,6 +441,16 @@ export default async function SessionDetailsPage({ params }: { params: Promise<{
              </div>
            )}
          </div>
+         {session.isTournament && isBoard && (
+           <div className="bg-blue-50/70 px-4 py-2.5 border-b border-blue-100 flex items-center gap-4 text-[11px] font-black uppercase tracking-wider text-blue-900" data-html2canvas-ignore>
+             <div className="w-8 text-center shrink-0">#</div>
+             <div className="flex-1">Joueur</div>
+             <div className="w-20 sm:w-28 text-center shrink-0">Payé</div>
+             {session.status !== 'TERMINEE' && (
+               <div className="w-28 sm:w-32 text-right shrink-0">Actions</div>
+             )}
+           </div>
+         )}
          <div className="divide-y divide-gray-100">
            {registrations.map((reg, idx: number) => {
              const isCurrentUser = reg.userId === user.id;
@@ -448,7 +476,7 @@ export default async function SessionDetailsPage({ params }: { params: Promise<{
                 <div className="flex-shrink-0 w-10 h-10 bg-white text-emerald-800 rounded-full flex items-center justify-center font-bold shadow-sm border border-gray-100">
                   {(reg.user.nickname || reg.user.name).charAt(0).toUpperCase()}
                 </div>
-                <div className="flex-1">
+                <div className="flex-1 min-w-0">
                   <div className="font-bold text-gray-900 flex items-center gap-2 flex-wrap">
                     <span className="text-lg flex items-center gap-1">
                       {reg.isReturningFromInjury && (
@@ -477,8 +505,18 @@ export default async function SessionDetailsPage({ params }: { params: Promise<{
                     )}
                   </div>
                 </div>
+                {session.isTournament && isBoard && (
+                  <div className="w-20 sm:w-28 flex justify-center shrink-0" data-html2canvas-ignore>
+                    <PaymentCheckbox
+                      sessionId={session.id}
+                      registrationId={reg.id}
+                      initialHasPaid={reg.hasPaid}
+                      playerName={reg.user.nickname || reg.user.name}
+                    />
+                  </div>
+                )}
                 {isBoard && session.status !== 'TERMINEE' && (
-                  <div className="flex items-center gap-2">
+                  <div className={`flex items-center justify-end gap-2 ${session.isTournament ? 'w-28 sm:w-32 shrink-0' : ''}`}>
                     {idx > 0 && registrations[idx - 1].priorityType === reg.priorityType && (
                       <form action={swapRegistrationOrder.bind(null, session.id)}>
                         <input type="hidden" name="userId" value={reg.userId} />
@@ -511,6 +549,59 @@ export default async function SessionDetailsPage({ params }: { params: Promise<{
            {registeredCount === 0 && (
              <div className="p-8 text-center text-gray-500 font-medium">
                Aucun inscrit pour le moment.
+             </div>
+           )}
+
+           {isBoard && unregisteredPaid.length > 0 && (
+             <div className="bg-red-50/40 border-t-2 border-red-200" data-html2canvas-ignore>
+               <div className="px-6 py-2.5 bg-red-100/70 text-xs font-black uppercase tracking-wider text-red-800 flex items-center gap-2">
+                 <span>⚠️ Désinscrits (suivi paiement / remboursement)</span>
+               </div>
+               <div className="divide-y divide-red-100">
+                 {unregisteredPaid.map(reg => (
+                   <div key={reg.id} className="flex items-center gap-4 p-4 border-l-4 border-red-400 bg-red-50/30">
+                     <div className="flex-shrink-0 w-8 text-center font-black text-red-400">
+                       —
+                     </div>
+                     <div className="flex-shrink-0 w-10 h-10 bg-white text-red-600 rounded-full flex items-center justify-center font-bold shadow-sm border border-red-100">
+                       {(reg.user.nickname || reg.user.name).charAt(0).toUpperCase()}
+                     </div>
+                     <div className="flex-1 min-w-0">
+                       <div className="font-bold text-gray-700 flex items-center gap-2 flex-wrap">
+                         <span className="text-lg line-through decoration-red-400 text-gray-500">
+                           {reg.user.nickname || reg.user.name}
+                         </span>
+                         {reg.user.nickname && <span className="text-sm font-medium text-gray-400">{reg.user.name}</span>}
+                         <span className="text-[10px] uppercase font-black bg-red-100 text-red-700 px-2 py-0.5 rounded-md border border-red-200">
+                           Désinscrit
+                         </span>
+                       </div>
+                       <div className="text-xs text-red-600/80 mt-1 font-medium">
+                         {reg.hasPaid ? 'A payé avant sa désinscription (à rembourser)' : 'Remboursé — vous pouvez supprimer cette ligne'}
+                       </div>
+                     </div>
+                     <div className="w-20 sm:w-28 flex justify-center shrink-0">
+                       <PaymentCheckbox
+                         sessionId={session.id}
+                         registrationId={reg.id}
+                         initialHasPaid={reg.hasPaid}
+                         playerName={reg.user.nickname || reg.user.name}
+                         isUnregistered={true}
+                       />
+                     </div>
+                     {session.status !== 'TERMINEE' && (
+                       <div className={`flex items-center justify-end gap-2 ${session.isTournament ? 'w-28 sm:w-32 shrink-0' : ''}`}>
+                         <form action={manualUnregisterForSession.bind(null, session.id)}>
+                           <input type="hidden" name="userId" value={reg.userId} />
+                           <SubmitButton pendingText="⏳" className="text-red-500 bg-white border border-red-200 hover:bg-red-600 hover:text-white p-2 text-sm rounded-lg transition-colors flex items-center justify-center shadow-sm" title="Supprimer définitivement de la liste">
+                             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                           </SubmitButton>
+                         </form>
+                       </div>
+                     )}
+                   </div>
+                 ))}
+               </div>
              </div>
            )}
          </div>

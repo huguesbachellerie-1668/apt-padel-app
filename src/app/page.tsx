@@ -42,7 +42,7 @@ export default async function Dashboard() {
   const sessionIds = activeSessions.map(s => s.id);
   const [allUserRegistrations, allUserPoolPlayers] = await Promise.all([
     prisma.registration.findMany({
-      where: { userId: user.id, sessionId: { in: sessionIds } }
+      where: { userId: user.id, sessionId: { in: sessionIds }, status: { not: 'DESINSCRIT' } }
     }),
     prisma.poolPlayer.findMany({
       where: { userId: user.id, pool: { sessionId: { in: sessionIds } } },

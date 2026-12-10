@@ -56,6 +56,11 @@ export async function registerPlayersNextSession(sessionId: string, userIds: str
        await prisma.registration.create({
           data: { sessionId, userId }
        });
+    } else if (existing.status === 'DESINSCRIT') {
+       await prisma.registration.update({
+          where: { id: existing.id },
+          data: { status: 'INSCRIT', createdAt: new Date() }
+       });
     }
   }
   revalidatePath(`/`);
