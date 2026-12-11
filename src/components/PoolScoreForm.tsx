@@ -54,6 +54,11 @@ export default function PoolScoreForm({ pool, partnerPool, nextSession, canEditS
       label: string;
       subLabel: string | null;
     }[] = [];
+    const teamOffset = Math.floor((poolA.level - 1) / 2) * 4;
+    const eq1 = teamOffset + 1;
+    const eq2 = teamOffset + 2;
+    const eq3 = teamOffset + 3;
+    const eq4 = teamOffset + 4;
     for (let rot = 1; rot <= 3; rot++) {
       const mA = poolA.matches.find(m => m.order === rot);
       const mB = poolB.matches.find(m => m.order === rot);
@@ -62,7 +67,7 @@ export default function PoolScoreForm({ pool, partnerPool, nextSession, canEditS
           formIndex: items.length + 1,
           match: mA,
           label: `Rotation ${rot} — Terrain ${poolA.level}`,
-          subLabel: rot === 1 ? 'Équipe 1 vs Équipe 4' : rot === 2 ? 'Équipe 1 vs Équipe 3' : 'Équipe 1 vs Équipe 2'
+          subLabel: rot === 1 ? `Équipe ${eq1} vs Équipe ${eq4}` : rot === 2 ? `Équipe ${eq1} vs Équipe ${eq3}` : `Équipe ${eq1} vs Équipe ${eq2}`
         });
       }
       if (mB) {
@@ -70,7 +75,7 @@ export default function PoolScoreForm({ pool, partnerPool, nextSession, canEditS
           formIndex: items.length + 1,
           match: mB,
           label: `Rotation ${rot} — Terrain ${poolB.level}`,
-          subLabel: rot === 1 ? 'Équipe 2 vs Équipe 3' : rot === 2 ? 'Équipe 2 vs Équipe 4' : 'Équipe 3 vs Équipe 4'
+          subLabel: rot === 1 ? `Équipe ${eq2} vs Équipe ${eq3}` : rot === 2 ? `Équipe ${eq2} vs Équipe ${eq4}` : `Équipe ${eq3} vs Équipe ${eq4}`
         });
       }
     }

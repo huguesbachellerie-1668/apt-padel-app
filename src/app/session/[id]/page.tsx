@@ -308,7 +308,8 @@ export default async function SessionDetailsPage({ params }: { params: Promise<{
                             let partnerInfo: { teamNumber: number; partnerName: string } | null = null;
                             if (isPairedTournament && partnerPool) {
                               const isOddPool = pool.level % 2 === 1;
-                              const teamNum = isOddPool ? idx + 1 : 4 - idx;
+                              const teamOffset = Math.floor((pairBaseLevel - 1) / 2) * 4;
+                              const teamNum = teamOffset + (isOddPool ? idx + 1 : 4 - idx);
                               const partnerIdx = 3 - idx;
                               const partnerPlayer = partnerPool.players[partnerIdx];
                               if (partnerPlayer) {

@@ -398,27 +398,28 @@ export default function TournamentSimulator({
       const cA = poolA.level;
       const cB = poolB.level;
 
+      const teamOffset = k * 4;
       const t1 = {
-        number: 1,
-        label: `Équipe 1 (#1 P${cA} + #4 P${cB})`,
+        number: teamOffset + 1,
+        label: `Équipe ${teamOffset + 1} (#1 P${cA} + #4 P${cB})`,
         p1: poolA.players[0],
         p2: poolB.players[3]
       };
       const t2 = {
-        number: 2,
-        label: `Équipe 2 (#2 P${cA} + #3 P${cB})`,
+        number: teamOffset + 2,
+        label: `Équipe ${teamOffset + 2} (#2 P${cA} + #3 P${cB})`,
         p1: poolA.players[1],
         p2: poolB.players[2]
       };
       const t3 = {
-        number: 3,
-        label: `Équipe 3 (#3 P${cA} + #2 P${cB})`,
+        number: teamOffset + 3,
+        label: `Équipe ${teamOffset + 3} (#3 P${cA} + #2 P${cB})`,
         p1: poolA.players[2],
         p2: poolB.players[1]
       };
       const t4 = {
-        number: 4,
-        label: `Équipe 4 (#4 P${cA} + #1 P${cB})`,
+        number: teamOffset + 4,
+        label: `Équipe ${teamOffset + 4} (#4 P${cA} + #1 P${cB})`,
         p1: poolA.players[3],
         p2: poolB.players[0]
       };
@@ -430,8 +431,8 @@ export default function TournamentSimulator({
           rotation: 1,
           courtNumber: cA,
           courtLabel: `Terrain ${cA}`,
-          team1Label: "Équipe 1",
-          team2Label: "Équipe 4",
+          team1Label: `Équipe ${t1.number}`,
+          team2Label: `Équipe ${t4.number}`,
           team1Players: [t1.p1, t1.p2],
           team2Players: [t4.p1, t4.p2]
         },
@@ -441,8 +442,8 @@ export default function TournamentSimulator({
           rotation: 1,
           courtNumber: cB,
           courtLabel: `Terrain ${cB}`,
-          team1Label: "Équipe 2",
-          team2Label: "Équipe 3",
+          team1Label: `Équipe ${t2.number}`,
+          team2Label: `Équipe ${t3.number}`,
           team1Players: [t2.p1, t2.p2],
           team2Players: [t3.p1, t3.p2]
         },
@@ -452,8 +453,8 @@ export default function TournamentSimulator({
           rotation: 2,
           courtNumber: cA,
           courtLabel: `Terrain ${cA}`,
-          team1Label: "Équipe 1",
-          team2Label: "Équipe 3",
+          team1Label: `Équipe ${t1.number}`,
+          team2Label: `Équipe ${t3.number}`,
           team1Players: [t1.p1, t1.p2],
           team2Players: [t3.p1, t3.p2]
         },
@@ -463,8 +464,8 @@ export default function TournamentSimulator({
           rotation: 2,
           courtNumber: cB,
           courtLabel: `Terrain ${cB}`,
-          team1Label: "Équipe 2",
-          team2Label: "Équipe 4",
+          team1Label: `Équipe ${t2.number}`,
+          team2Label: `Équipe ${t4.number}`,
           team1Players: [t2.p1, t2.p2],
           team2Players: [t4.p1, t4.p2]
         },
@@ -474,8 +475,8 @@ export default function TournamentSimulator({
           rotation: 3,
           courtNumber: cA,
           courtLabel: `Terrain ${cA}`,
-          team1Label: "Équipe 1",
-          team2Label: "Équipe 2",
+          team1Label: `Équipe ${t1.number}`,
+          team2Label: `Équipe ${t2.number}`,
           team1Players: [t1.p1, t1.p2],
           team2Players: [t2.p1, t2.p2]
         },
@@ -485,8 +486,8 @@ export default function TournamentSimulator({
           rotation: 3,
           courtNumber: cB,
           courtLabel: `Terrain ${cB}`,
-          team1Label: "Équipe 3",
-          team2Label: "Équipe 4",
+          team1Label: `Équipe ${t3.number}`,
+          team2Label: `Équipe ${t4.number}`,
           team1Players: [t3.p1, t3.p2],
           team2Players: [t4.p1, t4.p2]
         }

@@ -82,13 +82,14 @@ export default async function PoolPage({ params }: { params: Promise<{ id: strin
     select: { id: true, date: true }
   });
 
-  // Fixed teams for paired tournament
+  // Fixed teams for paired tournament (numérotées en cumulé 1..20)
+  const teamOffset = Math.floor((poolA.level - 1) / 2) * 4;
   const fixedTeams = isPairedTournament && poolB && poolA.players.length === 4 && poolB.players.length === 4
     ? [
-        { num: 1, pA: poolA.players[0], pB: poolB.players[3] },
-        { num: 2, pA: poolA.players[1], pB: poolB.players[2] },
-        { num: 3, pA: poolA.players[2], pB: poolB.players[1] },
-        { num: 4, pA: poolA.players[3], pB: poolB.players[0] },
+        { num: teamOffset + 1, pA: poolA.players[0], pB: poolB.players[3] },
+        { num: teamOffset + 2, pA: poolA.players[1], pB: poolB.players[2] },
+        { num: teamOffset + 3, pA: poolA.players[2], pB: poolB.players[1] },
+        { num: teamOffset + 4, pA: poolA.players[3], pB: poolB.players[0] },
       ]
     : [];
 
@@ -136,7 +137,7 @@ export default async function PoolPage({ params }: { params: Promise<{ id: strin
                 </h2>
                 <ul className="space-y-3">
                   {currentPool.players.map((p, idx) => {
-                    const teamNum = pIdx === 0 ? idx + 1 : 4 - idx;
+                    const teamNum = teamOffset + (pIdx === 0 ? idx + 1 : 4 - idx);
                     return (
                       <li key={p.userId} className="flex justify-between items-center font-medium bg-blue-50/40 p-3 rounded-xl border border-blue-100">
                         <div className="flex items-center gap-3">
