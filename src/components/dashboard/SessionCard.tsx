@@ -204,7 +204,7 @@ export default function SessionCard({
                     )}
                   </div>
                   <a href={`/pool/${userPoolPlayer.poolId}`} className={`block text-center text-white font-black py-4 px-6 rounded-xl transition-all transform hover:scale-105 shadow-md ${activeSession.isTournament ? 'bg-blue-700 hover:bg-blue-800' : 'bg-club-green hover:bg-emerald-700'}`}>
-                    Voir Ma Poule {activeSession.isTournament ? '(Binôme) ' : ''}👉
+                    Voir Ma Poule {activeSession.isTournament ? '(Bi-poule) ' : ''}👉
                   </a>
                 </div>
               ) : (

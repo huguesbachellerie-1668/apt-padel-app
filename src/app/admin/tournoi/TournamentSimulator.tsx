@@ -740,7 +740,7 @@ export default function TournamentSimulator({
         {!group.isOrphan && (
           <div className="bg-blue-50/70 border border-blue-200 rounded-3xl p-5">
             <h3 className="text-sm font-black uppercase tracking-wider text-blue-900 mb-3">
-              🤝 Les 4 Équipes fixes du binôme ({group.title})
+              🤝 Les 4 Équipes fixes de la bi-poule ({group.title})
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
               {group.teams.map(t => (
@@ -1030,7 +1030,7 @@ export default function TournamentSimulator({
                   {/* Standings Table */}
                   <div>
                     <h3 className="font-bold text-gray-800 mb-4 flex items-center gap-2">
-                      📊 Classement du binôme
+                      📊 Classement de la bi-poule
                     </h3>
                     <div className="overflow-x-auto">
                       <table className="w-full text-sm text-left">
@@ -1412,7 +1412,7 @@ export default function TournamentSimulator({
                       <span className="text-xs font-bold bg-blue-950/70 text-blue-200 px-2.5 py-1 rounded-full border border-blue-700">
                         {group?.isOrphan
                           ? "Classique"
-                          : `Binôme ${groupIdx + 1} (Poules ${group.courtNumbers[0]} & ${group.courtNumbers[1]})`}
+                          : `Bi-poule ${groupIdx + 1} (Poules ${group.courtNumbers[0]} & ${group.courtNumbers[1]})`}
                       </span>
                     </div>
 

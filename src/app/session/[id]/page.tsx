@@ -273,7 +273,7 @@ export default async function SessionDetailsPage({ params }: { params: Promise<{
                            <h3 className="font-bold text-lg">Poule #{pool.level}</h3>
                            {isPairedTournament && (
                              <span className="text-xs font-bold bg-indigo-950/70 text-blue-200 px-2.5 py-1 rounded-full border border-blue-600">
-                               Binôme {Math.ceil(pool.level / 2)} (Poules {pairBaseLevel} & {pairBaseLevel + 1})
+                               Bi-poule {Math.ceil(pool.level / 2)} (Poules {pairBaseLevel} & {pairBaseLevel + 1})
                              </span>
                            )}
                            {!isBoard && (
@@ -370,7 +370,7 @@ export default async function SessionDetailsPage({ params }: { params: Promise<{
                            </div>
                          ) : (
                            <a href={`/pool/${pool.id}`} className={`mt-2 text-center text-sm font-bold py-2.5 rounded-xl transition-colors border ${session.isTournament ? 'text-blue-700 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 border-blue-200' : 'text-orange-600 hover:text-orange-700 bg-orange-50 hover:bg-orange-100 border-orange-100'}`}>
-                             {isPairedTournament ? `Voir le binôme (Poules #${pairBaseLevel} & #${pairBaseLevel + 1}) et les matchs 👉` : 'Voir la poule et les matchs 👉'}
+                             {isPairedTournament ? `Voir la bi-poule (Poules #${pairBaseLevel} & #${pairBaseLevel + 1}) et les matchs 👉` : 'Voir la poule et les matchs 👉'}
                            </a>
                          )}
                       </div>
