@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Équipes du Tournoi APT — Dimanche 13 décembre 2026</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #f1f5f9;
+      color: #1e293b;
+      line-height: 1.45;
+      padding: 20px 14px 40px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 58%, #2563eb 100%);
+      color: #ffffff;
+      border-radius: 24px;
+      padding: 30px 24px 26px;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(30, 58, 138, 0.22);
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.30);
+      color: #dbeafe;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .hero h1 {
+      font-size: 28px;
+      font-weight: 900;
+      line-height: 1.2;
+      margin-bottom: 6px;
+    }
+
+    .hero .subtitle {
+      font-size: 16px;
+      font-weight: 700;
+      color: #bfdbfe;
+    }
+
+    .stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .stat-pill {
+      background: rgba(15, 23, 42, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #eff6ff;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 13px;
+      border-radius: 999px;
+    }
+
+    .search-bar {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+
+    .search-bar input {
+      border: none;
+      outline: none;
+      width: 100%;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: #1e293b;
+      background: transparent;
+    }
+
+    .search-bar input::placeholder {
+      color: #94a3b8;
+      font-weight: 500;
+    }
+
+    .binome-card {
+      background: #ffffff;
+      border-radius: 22px;
+      border: 1px solid #bfdbfe;
+      overflow: hidden;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
+      page-break-inside: avoid;
+    }
+
+    .binome-header {
+      background: linear-gradient(90deg, #1e40af 0%, #1e3a8a 100%);
+      color: #ffffff;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .binome-title {
+      font-size: 18px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .binome-pools-badge {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #dbeafe;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .teams-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      padding: 18px 20px;
+    }
+
+    .team-card {
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .team-card.highlighted {
+      background: #eff6ff;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+      transform: translateY(-1px);
+    }
+
+    .team-card.dimmed {
+      opacity: 0.35;
+    }
+
+    .team-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .team-badge {
+      background: #1d4ed8;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .team-pairing {
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748b;
+    }
+
+    .players-pair {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .player-chip {
+      flex: 1;
+      min-width: 120px;
+      background: #ffffff;
+      border: 1px solid #dbeafe;
+      border-radius: 12px;
+      padding: 8px 11px;
+    }
+
+    .player-nick {
+      font-size: 15.5px;
+      font-weight: 900;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .player-full {
+      font-size: 11px;
+      font-weight: 600;
+      color: #64748b;
+      margin-top: 1px;
+    }
+
+    .amp {
+      font-size: 16px;
+      font-weight: 900;
+      color: #2563eb;
+      flex-shrink: 0;
+    }
+
+    .rotations-bar {
+      background: #eff6ff;
+      border-top: 1px solid #dbeafe;
+      padding: 10px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 18px;
+      font-size: 12px;
+      color: #1e3a8a;
+      font-weight: 600;
+    }
+
+    .rotations-bar strong {
+      font-weight: 900;
+    }
+
+    .footer {
+      text-align: center;
+      padding: 8px 12px;
+      font-size: 13.5px;
+      color: #475569;
+    }
+
+    .footer .cta {
+      display: inline-block;
+      margin-top: 10px;
+      background: #1d4ed8;
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 14px;
+      padding: 11px 22px;
+      border-radius: 12px;
+    }
+
+    @media (max-width: 680px) {
+      .hero h1 {
+        font-size: 23px;
+      }
+      .teams-grid {
+        grid-template-columns: 1fr;
+        padding: 14px;
+      }
+      .binome-header {
+        padding: 12px 16px;
+      }
+      .rotations-bar {
+        padding: 10px 14px;
+        flex-direction: column;
+        gap: 4px;
+      }
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+      .search-bar,
+      .footer .cta {
+        display: none;
+      }
+      .binome-card {
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="hero">
+      <div class="badge">Atlantic Padel Team • Tournoi Paires Fixes</div>
+      <h1>🏆 Les 20 Équipes du Tournoi</h1>
+      <p class="subtitle">Dimanche 13 décembre 2026</p>
+      <div class="stats-row">
+        <span class="stat-pill">👥 40 joueurs • 20 paires fixes</span>
+        <span class="stat-pill">🎾 5 binômes (10 terrains)</span>
+        <span class="stat-pill">⏱️ 3 rotations de 25 min</span>
+        <span class="stat-pill">🍷 1 bouteille / joueur</span>
+      </div>
+    </header>
+
+    <div class="search-bar">
+      <span>🔍</span>
+      <input
+        id="playerSearch"
+        type="text"
+        placeholder="Tapez un prénom ou surnom pour trouver rapidement votre équipe..."
+        autocomplete="off"
+      />
+    </div>
+
+    <!-- BINÔME 1 : POULES 1 & 2 -->
+    <section class="binome-card">
+      <div class="binome-header">
+        <div class="binome-title">🎾 Binôme 1</div>
+        <span class="binome-pools-badge">Poules 1 &amp; 2</span>
+      </div>
+      <div class="teams-grid">
+        <div class="team-card" data-players="yannl2 yann lajus romaing romain">
+          <div class="team-header">
+            <span class="team-badge">Équipe 1</span>
+            <span class="team-pairing">#1 P1 + #4 P2</span>
+          </div>
+          <div class="players-pair">
+            <div class="player-chip">
+              <div class="player-nick">YannL2</div>
+              <div class="player-full">Yann LAJUS</div>
+            </div>
+            <span class="amp">&amp;</span>
+            <div class="player-chip">
+              <div class="player-nick">RomainG</div>
+              <div class="player-full">Romain</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="team-card" data-players="stéphane stephane herent laurent2 laurent tkoff">
+          <div class="team-header">
+            <span class="team-badge">Équipe 2</span>
+            <span class="team-pairing">#2 P1 + #3 P2</span>
+          </div>
+          <div class="players-pair">
+            <div class="player-chip">
+              <div class="player-nick">⭐⭐ Stéphane</div>
+              <div class="player-full">Stéphane HERENT</div>
+            </div>
+            <span class="amp">&amp;</span>
+            <div class="player-chip">
+              <div class="player-nick">Laurent2</div>
+              <div class="player-full">Laurent TKOFF</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="team-card" data-players="gauthier farbos vincentb vincent">
+          <div class="team-header">
+            <span class="team-badge">Équipe 3</span>
+            <span class="team-pairing">#3 P1 + #2 P2</span>
+          </div>
+          <div class="players-pair">
+            <div class="player-chip">
+              <div class="player-nick">Gauthier</div>
+              <div class="player-full">Gauthier FARBOS</div>
+            </div>
+            <span class="amp">&amp;</span>
+            <div class="player-chip">
+              <div class="player-nick">VincentB</div>
+              <div class="player-full">Vincent</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="team-card" data-players="paco pascal berger jeromeb3 jérôme jerome belin">
+          <div class="team-header">
+            <span class="team-badge">Équipe 4</span>
+            <span class="team-pairing">#4 P1 + #1 P2</span>
+          </div>
+          <div class="players-pair">
+            <div class="player-chip">
+              <div class="player-nick">Paco</div>
+              <div class="player-full">Pascal BERGER</div>
+            </div>
+            <span class="amp">&amp;</span>
+            <div class="player-chip">
+              <div class="player-nick">JEROMEB3</div>
+              <div class="player-full">Jérôme BELIN</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="rotations-bar">
+        <span><strong>Rot. 1 :</strong> Éq.1 vs Éq.2 • Éq.3 vs Éq.4</span>
+        <span><strong>Rot. 2 :</strong> Éq.1 vs Éq.3 • Éq.2 vs Éq.4</span>
+        <span><strong>Rot. 3 :</strong> Éq.1 vs Éq.4 • Éq.2 vs Éq.3</span>
+      </div>
+    </section>
+
+    <!-- BINÔME 2 : POULES 3 & 4 -->
+    <section class="binome-card">
+      <div class="binome-header">
+        <div class="binome-title">🎾 Binôme 2</div>
+        <span class="binome-pools-badge">Poules 3 &amp; 4</span>
+      </div>
+      <div class="teams-grid">
+        <div class="team-card" data-players="francks2 franck strummeyer grald gérald gerald agier">
+          <div class="team-header">
+            <span class="team-badge">Équipe 1</span>
+            <span class="team-pairing">#1 P3 + #4 P4</span>
+          </div>
+          <div class="players-pair">
+            <div class="player-chip">
+              <div class="player-nick">FranckS2</div>
+              <div class="player-full">Franck STRUMMEYER</div>
+            </div>
+            <span class="amp">&amp;</span>
+            <div class="player-chip">
+              <div class="player-nick">⭐ Grald</div>
+              <div class="player-full">Gérald AGIER</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="team-card" data-players="laurent1 laurent surdeau geoffrey delas">
+          <div class="team-header">
+            <span class="team-badge">Équipe 2</span>
+            <span class="team-pairing">#2 P3 + #3 P4</span>
+          </div>
+          <div class="players-pair">
+            <div class="player-chip">
+              <div class="player-nick">Laurent1</div>
+              <div class="player-full">Laurent SURDEAU</div>
+            </div>
+            <span class="amp">&amp;</span>
+            <div class="player-chip">
+              <div class="player-nick">Geoffrey</div>
+              <div class="player-full">Geoffrey DELAS</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="team-card" data-players="jean hiriart grandfab fabrice attane ferrand">
+          <div class="team-header">
+            <span class="team-badge">Équipe 3</span>
+            <span class="team-pairing">#3 P3 + #2 P4</span>
+          </div>
+          <div class="players-pair">
+            <div class="player-chip">
+              <div class="player-nick">Jean</div>
+              <div class="player-full">Jean HIRIART</div>
+            </div>
+            <span class="amp">&amp;</span>
+            <div class="player-chip">
+              <div class="player-nick">Grandfab</div>
+              <div class="player-full">Fabrice ATTANE FERRAND</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="team-card" data-players="pedroa pierreb pierre barouk">
+          <div class="team-header">
+            <span class="team-badge">Équipe 4</span>
+            <span class="team-pairing">#4 P3 + #1 P4</span>
+          </div>
+          <div class="players-pair">
+            <div class="player-chip">
+              <div class="player-nick">PedroA</div>
+              <div class="player-full">PedroA</div>
+            </div>
+            <span class="amp">&amp;</span>
+            <div class="player-chip">
+              <div class="player-nick">PierreB</div>
+              <div class="player-full">Pierre BAROUK</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="rotations-bar">
+        <span><strong>Rot. 1 :</strong> Éq.1 vs Éq.2 • Éq.3 vs Éq.4</span>
+        <span><strong>Rot. 2 :</strong> Éq.1 vs Éq.3 • Éq.2 vs Éq.4</span>
+        <span><strong>Rot. 3 :</strong> Éq.1 vs Éq.4 • Éq.2 vs Éq.3</span>
+      </div>
+    </section>
+
+    <!-- BINÔME 3 : POULES 5 & 6 -->
+    <section class="binome-card">
+      <div class="binome-header">
+        <div class="binome-title">🎾 Binôme 3</div>
+        <span class="binome-pools-badge">Poules 5 &amp; 6</span>
+      </div>
+      <div class="teams-grid">
+        <div class="team-card" data-players="manu emmanuel fontenas henri pech">
+          <div class="team-header">
+            <span class="team-badge">Équipe 1</span>
+            <span class="team-pairing">#1 P5 + #4 P6</span>
+          </div>
+          <div class="players-pair">
+            <div class="player-chip">
+              <div class="player-nick">Manu</div>
+              <div class="player-full">Emmanuel FONTENAS</div>
+            </div>
+            <span class="amp">&amp;</span>
+            <div class="player-chip">
+              <div class="player-nick">Henri</div>
+              <div class="player-full">Henri PECH</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="team-card" data-players="benoit benoît demaret issam el arrag">
+          <div class="team-header">
+            <span class="team-badge">Équipe 2</span>
+            <span class="team-pairing">#2 P5 + #3 P6</span>
+          </div>
+          <div class="players-pair">
+            <div class="player-chip">
+              <div class="player-nick">Benoit</div>
+              <div class="player-full">Benoît DEMARET</div>
+            </div>
+            <span class="amp">&amp;</span>
+            <div class="player-chip">
+              <div class="player-nick">Issam</div>
+              <div class="player-full">Issam EL ARRAG</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="team-card" data-players="arnaudc arnaud chambon philou roger">
+          <div class="team-header">
+            <span class="team-badge">Équipe 3</span>
+            <span class="team-pairing">#3 P5 + #2 P6</span>
+          </div>
+          <div class="players-pair">
+            <div class="player-chip">
+              <div class="player-nick">ArnaudC</div>
+              <div class="player-full">Arnaud CHAMBON</div>
+            </div>
+            <span class="amp">&amp;</span>
+            <div class="player-chip">
+              <div class="player-nick">Philou</div>
+              <div class="player-full">Philou ROGER</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="team-card" data-players="maxime bonpays victor m muhr">
+          <div class="team-header">
+            <span class="team-badge">Équipe 4</span>
+            <span class="team-pairing">#4 P5 + #1 P6</span>
+          </div>
+          <div class="players-pair">
+            <div class="player-chip">
+              <div class="player-nick">Maxime</div>
+              <div class="player-full">Maxime BONPAYS</div>
+            </div>
+            <span class="amp">&amp;</span>
+            <div class="player-chip">
+              <div class="player-nick">Victor M</div>
+              <div class="player-full">Victor MUHR</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="rotations-bar">
+        <span><strong>Rot. 1 :</strong> Éq.1 vs Éq.2 • Éq.3 vs Éq.4</span>
+        <span><strong>Rot. 2 :</strong> Éq.1 vs Éq.3 • Éq.2 vs Éq.4</span>
+        <span><strong>Rot. 3 :</strong> Éq.1 vs Éq.4 • Éq.2 vs Éq.3</span>
+      </div>
+    </section>
+
+    <!-- BINÔME 4 : POULES 7 & 8 -->
+    <section class="binome-card">
+      <div class="binome-header">
+        <div class="binome-title">🎾 Binôme 4</div>
+        <span class="binome-pools-badge">Poules 7 &amp; 8</span>
+      </div>
+      <div class="teams-grid">
+        <div class="team-card" data-players="anthony de la casa olivierd3 olivier decanniere">
+          <div class="team-header">
+            <span class="team-badge">Équipe 1</span>
+            <span class="team-pairing">#1 P7 + #4 P8</span>
+          </div>
+          <div class="players-pair">
+            <div class="player-chip">
+              <div class="player-nick">Anthony</div>
+              <div class="player-full">Anthony DE LA CASA</div>
+            </div>
+            <span class="amp">&amp;</span>
+            <div class="player-chip">
+              <div class="player-nick">OlivierD3</div>
+              <div class="player-full">Olivier DECANNIERE</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="team-card" data-players="boilolo olivier bouas laurent tifab fabrice camara">
+          <div class="team-header">
+            <span class="team-badge">Équipe 2</span>
+            <span class="team-pairing">#2 P7 + #3 P8</span>
+          </div>
+          <div class="players-pair">
+            <div class="player-chip">
+              <div class="player-nick">Boilolo</div>
+              <div class="player-full">Olivier BOUAS LAURENT</div>
+            </div>
+            <span class="amp">&amp;</span>
+            <div class="player-chip">
+              <div class="player-nick">Tifab</div>
+              <div class="player-full">Fabrice CAMARA</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="team-card" data-players="yannm1 yann masselot philippe farbos">
+          <div class="team-header">
+            <span class="team-badge">Équipe 3</span>
+            <span class="team-pairing">#3 P7 + #2 P8</span>
+          </div>
+          <div class="players-pair">
+            <div class="player-chip">
+              <div class="player-nick">YannM1</div>
+              <div class="player-full">Yann MASSELOT</div>
+            </div>
+            <span class="amp">&amp;</span>
+            <div class="player-chip">
+              <div class="player-nick">Philippe</div>
+              <div class="player-full">Philippe FARBOS</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="team-card" data-players="ericm2 eric mouchet pascal renaud">
+          <div class="team-header">
+            <span class="team-badge">Équipe 4</span>
+            <span class="team-pairing">#4 P7 + #1 P8</span>
+          </div>
+          <div class="players-pair">
+            <div class="player-chip">
+              <div class="player-nick">EricM2</div>
+              <div class="player-full">Eric MOUCHET</div>
+            </div>
+            <span class="amp">&amp;</span>
+            <div class="player-chip">
+              <div class="player-nick">Pascal</div>
+              <div class="player-full">Pascal RENAUD</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="rotations-bar">
+        <span><strong>Rot. 1 :</strong> Éq.1 vs Éq.2 • Éq.3 vs Éq.4</span>
+        <span><strong>Rot. 2 :</strong> Éq.1 vs Éq.3 • Éq.2 vs Éq.4</span>
+        <span><strong>Rot. 3 :</strong> Éq.1 vs Éq.4 • Éq.2 vs Éq.3</span>
+      </div>
+    </section>
+
+    <!-- BINÔME 5 : POULES 9 & 10 -->
+    <section class="binome-card">
+      <div class="binome-header">
+        <div class="binome-title">🎾 Binôme 5</div>
+        <span class="binome-pools-badge">Poules 9 &amp; 10</span>
+      </div>
+      <div class="teams-grid">
+        <div class="team-card" data-players="pierref pierre fontaine bruno g guimbard">
+          <div class="team-header">
+            <span class="team-badge">Équipe 1</span>
+            <span class="team-pairing">#1 P9 + #4 P10</span>
+          </div>
+          <div class="players-pair">
+            <div class="player-chip">
+              <div class="player-nick">PierreF</div>
+              <div class="player-full">Pierre FONTAINE</div>
+            </div>
+            <span class="amp">&amp;</span>
+            <div class="player-chip">
+              <div class="player-nick">Bruno G</div>
+              <div class="player-full">Bruno GUIMBARD</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="team-card" data-players="thomasd thomas demaret assurx philippe le roy">
+          <div class="team-header">
+            <span class="team-badge">Équipe 2</span>
+            <span class="team-pairing">#2 P9 + #3 P10</span>
+          </div>
+          <div class="players-pair">
+            <div class="player-chip">
+              <div class="player-nick">ThomasD</div>
+              <div class="player-full">Thomas DEMARET</div>
+            </div>
+            <span class="amp">&amp;</span>
+            <div class="player-chip">
+              <div class="player-nick">AssurX</div>
+              <div class="player-full">Philippe LE ROY</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="team-card" data-players="bacho hugues bachellerie sebl sébastien sebastien lansiaux">
+          <div class="team-header">
+            <span class="team-badge">Équipe 3</span>
+            <span class="team-pairing">#3 P9 + #2 P10</span>
+          </div>
+          <div class="players-pair">
+            <div class="player-chip">
+              <div class="player-nick">Bacho</div>
+              <div class="player-full">Hugues BACHELLERIE</div>
+            </div>
+            <span class="amp">&amp;</span>
+            <div class="player-chip">
+              <div class="player-nick">SebL</div>
+              <div class="player-full">Sébastien LANSIAUX</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="team-card" data-players="adrien demaret gino bonnaud">
+          <div class="team-header">
+            <span class="team-badge">Équipe 4</span>
+            <span class="team-pairing">#4 P9 + #1 P10</span>
+          </div>
+          <div class="players-pair">
+            <div class="player-chip">
+              <div class="player-nick">Adrien</div>
+              <div class="player-full">Adrien DEMARET</div>
+            </div>
+            <span class="amp">&amp;</span>
+            <div class="player-chip">
+              <div class="player-nick">Gino</div>
+              <div class="player-full">Gino BONNAUD</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="rotations-bar">
+        <span><strong>Rot. 1 :</strong> Éq.1 vs Éq.2 • Éq.3 vs Éq.4</span>
+        <span><strong>Rot. 2 :</strong> Éq.1 vs Éq.3 • Éq.2 vs Éq.4</span>
+        <span><strong>Rot. 3 :</strong> Éq.1 vs Éq.4 • Éq.2 vs Éq.3</span>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p>Retrouvez vos terrains, horaires et la saisie des scores directement sur l'application APT.</p>
+      <a class="cta" href="https://apt-padel-app.vercel.app" target="_blank" rel="noopener noreferrer">
+        Ouvrir l'application APT 👉
+      </a>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      var input = document.getElementById('playerSearch');
+      var cards = Array.prototype.slice.call(document.querySelectorAll('.team-card'));
+
+      function normalize(str) {
+        return (str || '')
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '');
+      }
+
+      input.addEventListener('input', function () {
+        var q = normalize(input.value.trim());
+        cards.forEach(function (card) {
+          if (!q) {
+            card.classList.remove('highlighted', 'dimmed');
+            return;
+          }
+          var hay = normalize(card.getAttribute('data-players'));
+          if (hay.indexOf(q) !== -1) {
+            card.classList.add('highlighted');
+            card.classList.remove('dimmed');
+          } else {
+            card.classList.remove('highlighted');
+            card.classList.add('dimmed');
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
