@@ -86,7 +86,7 @@ export default async function SessionResultsPage({ params }: { params: Promise<{
         resultGroups.push({
           id: `capture-pool-${poolA.id}`,
           isPaired: true,
-          title: `Bi-poule ${k + 1} : Poules #${poolA.level} & #${poolB.level}`,
+          title: `Méga Poule ${k + 1} : Poules #${poolA.level} & #${poolB.level}`,
           courtsLabel: `Terrains ${poolA.courtNumber} & ${poolB.courtNumber}`,
           shareLabel: `Scores Tournoi Poules ${poolA.level} & ${poolB.level}`,
           fileName: `scores-tournoi-poules-${poolA.level}-${poolB.level}.png`,
@@ -279,7 +279,7 @@ export default async function SessionResultsPage({ params }: { params: Promise<{
                   {/* Standings Table */}
                   <div>
                     <h3 className="font-bold text-gray-800 mb-4 flex items-center gap-2">
-                      📊 {group.isPaired ? 'Classement de la bi-poule' : 'Classement de la poule'}
+                      📊 {group.isPaired ? 'Classement de la Méga Poule' : 'Classement de la poule'}
                     </h3>
                     <div className="overflow-x-auto">
                       <table className="w-full text-sm text-left">

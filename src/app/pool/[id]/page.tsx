@@ -161,7 +161,7 @@ export default async function PoolPage({ params }: { params: Promise<{ id: strin
           {fixedTeams.length === 4 && (
             <div className="bg-blue-50 rounded-3xl border border-blue-200 p-5">
               <h3 className="text-sm font-black text-blue-900 uppercase tracking-wider mb-3">
-                🤝 Les 4 Équipes Fixes de la Bi-poule (Poules #{poolA.level} & #{poolB.level})
+                🤝 Les 4 Équipes Fixes de la Méga Poule (Poules #{poolA.level} & #{poolB.level})
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
                 {fixedTeams.map(ft => (
@@ -178,7 +178,7 @@ export default async function PoolPage({ params }: { params: Promise<{ id: strin
               </div>
               {isSeed1 && (
                 <div className="mt-4 p-3 bg-white text-blue-900 text-xs font-bold rounded-xl border border-blue-200">
-                  👑 Vous êtes Joueur #1 d'une des deux poules de la bi-poule. Vous pouvez saisir et valider les scores des 3 rotations (6 matchs).
+                  👑 Vous êtes Joueur #1 d'une des deux poules de la Méga Poule. Vous pouvez saisir et valider les scores des 3 rotations (6 matchs).
                 </div>
               )}
             </div>
