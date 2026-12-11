@@ -62,7 +62,7 @@ export default function PoolScoreForm({ pool, partnerPool, nextSession, canEditS
           formIndex: items.length + 1,
           match: mA,
           label: `Rotation ${rot} — Terrain ${poolA.level}`,
-          subLabel: rot === 1 ? 'Équipe 1 vs Équipe 2' : rot === 2 ? 'Équipe 1 vs Équipe 3' : 'Équipe 1 vs Équipe 4'
+          subLabel: rot === 1 ? 'Équipe 1 vs Équipe 4' : rot === 2 ? 'Équipe 1 vs Équipe 3' : 'Équipe 1 vs Équipe 2'
         });
       }
       if (mB) {
@@ -70,7 +70,7 @@ export default function PoolScoreForm({ pool, partnerPool, nextSession, canEditS
           formIndex: items.length + 1,
           match: mB,
           label: `Rotation ${rot} — Terrain ${poolB.level}`,
-          subLabel: rot === 1 ? 'Équipe 3 vs Équipe 4' : rot === 2 ? 'Équipe 2 vs Équipe 4' : 'Équipe 2 vs Équipe 3'
+          subLabel: rot === 1 ? 'Équipe 2 vs Équipe 3' : rot === 2 ? 'Équipe 2 vs Équipe 4' : 'Équipe 3 vs Équipe 4'
         });
       }
     }

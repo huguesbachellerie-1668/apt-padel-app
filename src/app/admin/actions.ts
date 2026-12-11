@@ -473,20 +473,20 @@ export async function generatePools(formData: FormData) {
       const eq4 = { p1: pA[3].id, p2: pB[0].id };
 
       // Terrain impair (poolA) :
-      // Rotation 1 : Éq.1 vs Éq.2
-      await prisma.match.create({ data: { poolId: poolA.id, order: 1, team1Player1Id: eq1.p1, team1Player2Id: eq1.p2, team2Player1Id: eq2.p1, team2Player2Id: eq2.p2 } });
+      // Rotation 1 : Éq.1 vs Éq.4
+      await prisma.match.create({ data: { poolId: poolA.id, order: 1, team1Player1Id: eq1.p1, team1Player2Id: eq1.p2, team2Player1Id: eq4.p1, team2Player2Id: eq4.p2 } });
       // Rotation 2 : Éq.1 vs Éq.3
       await prisma.match.create({ data: { poolId: poolA.id, order: 2, team1Player1Id: eq1.p1, team1Player2Id: eq1.p2, team2Player1Id: eq3.p1, team2Player2Id: eq3.p2 } });
-      // Rotation 3 : Éq.1 vs Éq.4
-      await prisma.match.create({ data: { poolId: poolA.id, order: 3, team1Player1Id: eq1.p1, team1Player2Id: eq1.p2, team2Player1Id: eq4.p1, team2Player2Id: eq4.p2 } });
+      // Rotation 3 : Éq.1 vs Éq.2
+      await prisma.match.create({ data: { poolId: poolA.id, order: 3, team1Player1Id: eq1.p1, team1Player2Id: eq1.p2, team2Player1Id: eq2.p1, team2Player2Id: eq2.p2 } });
 
       // Terrain pair (poolB) :
-      // Rotation 1 : Éq.3 vs Éq.4
-      await prisma.match.create({ data: { poolId: poolB.id, order: 1, team1Player1Id: eq3.p1, team1Player2Id: eq3.p2, team2Player1Id: eq4.p1, team2Player2Id: eq4.p2 } });
+      // Rotation 1 : Éq.2 vs Éq.3
+      await prisma.match.create({ data: { poolId: poolB.id, order: 1, team1Player1Id: eq2.p1, team1Player2Id: eq2.p2, team2Player1Id: eq3.p1, team2Player2Id: eq3.p2 } });
       // Rotation 2 : Éq.2 vs Éq.4
       await prisma.match.create({ data: { poolId: poolB.id, order: 2, team1Player1Id: eq2.p1, team1Player2Id: eq2.p2, team2Player1Id: eq4.p1, team2Player2Id: eq4.p2 } });
-      // Rotation 3 : Éq.2 vs Éq.3
-      await prisma.match.create({ data: { poolId: poolB.id, order: 3, team1Player1Id: eq2.p1, team1Player2Id: eq2.p2, team2Player1Id: eq3.p1, team2Player2Id: eq3.p2 } });
+      // Rotation 3 : Éq.3 vs Éq.4
+      await prisma.match.create({ data: { poolId: poolB.id, order: 3, team1Player1Id: eq3.p1, team1Player2Id: eq3.p2, team2Player1Id: eq4.p1, team2Player2Id: eq4.p2 } });
     }
 
     // Option A : Si nombre impair de poules, la dernière poule isolée joue en format classique

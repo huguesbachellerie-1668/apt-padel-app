@@ -397,13 +397,13 @@ export async function swapPoolPlayers(
           const eq3 = { p1: pA[2].userId, p2: pB[1].userId };
           const eq4 = { p1: pA[3].userId, p2: pB[0].userId };
 
-          await tx.match.create({ data: { poolId: pOdd.id, order: 1, team1Player1Id: eq1.p1, team1Player2Id: eq1.p2, team2Player1Id: eq2.p1, team2Player2Id: eq2.p2 } });
+          await tx.match.create({ data: { poolId: pOdd.id, order: 1, team1Player1Id: eq1.p1, team1Player2Id: eq1.p2, team2Player1Id: eq4.p1, team2Player2Id: eq4.p2 } });
           await tx.match.create({ data: { poolId: pOdd.id, order: 2, team1Player1Id: eq1.p1, team1Player2Id: eq1.p2, team2Player1Id: eq3.p1, team2Player2Id: eq3.p2 } });
-          await tx.match.create({ data: { poolId: pOdd.id, order: 3, team1Player1Id: eq1.p1, team1Player2Id: eq1.p2, team2Player1Id: eq4.p1, team2Player2Id: eq4.p2 } });
+          await tx.match.create({ data: { poolId: pOdd.id, order: 3, team1Player1Id: eq1.p1, team1Player2Id: eq1.p2, team2Player1Id: eq2.p1, team2Player2Id: eq2.p2 } });
 
-          await tx.match.create({ data: { poolId: pEven.id, order: 1, team1Player1Id: eq3.p1, team1Player2Id: eq3.p2, team2Player1Id: eq4.p1, team2Player2Id: eq4.p2 } });
+          await tx.match.create({ data: { poolId: pEven.id, order: 1, team1Player1Id: eq2.p1, team1Player2Id: eq2.p2, team2Player1Id: eq3.p1, team2Player2Id: eq3.p2 } });
           await tx.match.create({ data: { poolId: pEven.id, order: 2, team1Player1Id: eq2.p1, team1Player2Id: eq2.p2, team2Player1Id: eq4.p1, team2Player2Id: eq4.p2 } });
-          await tx.match.create({ data: { poolId: pEven.id, order: 3, team1Player1Id: eq2.p1, team1Player2Id: eq2.p2, team2Player1Id: eq3.p1, team2Player2Id: eq3.p2 } });
+          await tx.match.create({ data: { poolId: pEven.id, order: 3, team1Player1Id: eq3.p1, team1Player2Id: eq3.p2, team2Player1Id: eq4.p1, team2Player2Id: eq4.p2 } });
         }
       }
     }
