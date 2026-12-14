@@ -210,7 +210,15 @@ export default async function SessionResultsPage({ params }: { params: Promise<{
         </div>
       ) : (
         <div className="space-y-8">
-          {resultGroups.map(group => {
+          {(() => {
+            // Affiche en 1er la poule (ou Méga Poule) du joueur connecté, puis l'ordre normal
+            const myGroup = resultGroups.find(g => g.players.some(pt => pt.userId === user.id));
+            const displayedResultGroups = myGroup
+              ? [myGroup, ...resultGroups.filter(g => g.id !== myGroup.id)]
+              : resultGroups;
+            return displayedResultGroups;
+          })().map(group => {
+            const isMyGroup = group.players.some(pt => pt.userId === user.id);
             // Calculate standings
             const standings = group.players.map(pt => {
               let sessionPoints = 0;
@@ -254,10 +262,15 @@ export default async function SessionResultsPage({ params }: { params: Promise<{
             const flopPlayers = standings.filter(s => s.validMatches === 3 && s.losses === 3);
 
             return (
-              <div key={group.id} id={group.id} className={`bg-white rounded-3xl shadow-sm border overflow-hidden mb-8 ${session.isTournament ? 'border-blue-200' : 'border-gray-200'}`}>
+              <div key={group.id} id={group.id} className={`bg-white rounded-3xl shadow-sm border overflow-hidden mb-8 ${isMyGroup ? 'ring-2 ring-orange-300 border-orange-300' : (session.isTournament ? 'border-blue-200' : 'border-gray-200')}`}>
                 <div className={`${session.isTournament ? 'bg-blue-950' : 'bg-slate-800'} px-6 py-4 flex flex-col sm:flex-row justify-between sm:items-center gap-4 text-white`}>
-                   <div className="flex flex-wrap items-center gap-4">
+                   <div className="flex flex-wrap items-center gap-3">
                      <h2 className="font-black text-xl">{group.title}</h2>
+                     {isMyGroup && (
+                       <span className="text-xs font-black bg-orange-500 text-white px-2.5 py-1 rounded-full shadow-sm" data-html2canvas-ignore>
+                         ⭐ {group.isPaired ? 'Ma Méga Poule' : 'Ma poule'}
+                       </span>
+                     )}
                      <span className={`${session.isTournament ? 'bg-blue-800 border-blue-600' : 'bg-emerald-800 border-indigo-700'} px-4 py-1 rounded-full text-sm font-bold border flex items-center gap-1`}>
                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M4 5h16M4 19h16M4 5v14M20 5v14M12 5v14M4 12h16"></path></svg>
                        {group.courtsLabel}

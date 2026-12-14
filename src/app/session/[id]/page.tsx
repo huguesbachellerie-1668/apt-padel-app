@@ -241,6 +241,27 @@ export default async function SessionDetailsPage({ params }: { params: Promise<{
               };
             });
 
+            // Affiche en 1er la poule du joueur connecté (et sa poule partenaire en mode Tournoi), puis l'ordre normal
+            const userPool = session.pools.find(p => p.players.some(pt => pt.userId === user.id));
+            let displayedPools = session.pools;
+            if (userPool) {
+              if (session.isTournament) {
+                const userPartnerLevel = userPool.level % 2 === 1 ? userPool.level + 1 : userPool.level - 1;
+                const userPartnerPool = session.pools.find(p => p.level === userPartnerLevel);
+                const priorityIds = new Set<string>([userPool.id, ...(userPartnerPool ? [userPartnerPool.id] : [])]);
+                displayedPools = [
+                  userPool,
+                  ...(userPartnerPool ? [userPartnerPool] : []),
+                  ...session.pools.filter(p => !priorityIds.has(p.id))
+                ];
+              } else {
+                displayedPools = [
+                  userPool,
+                  ...session.pools.filter(p => p.id !== userPool.id)
+                ];
+              }
+            }
+
             return (
               <AdminSwapProvider
                 sessionId={session.id}
@@ -255,7 +276,8 @@ export default async function SessionDetailsPage({ params }: { params: Promise<{
                   </p>
                 )}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {session.pools.map(pool => {
+                  {displayedPools.map(pool => {
+                    const isMyPool = pool.players.some(pt => pt.userId === user.id);
                     const pairBaseLevel = pool.level % 2 === 1 ? pool.level : pool.level - 1;
                     const partnerLevel = pool.level % 2 === 1 ? pool.level + 1 : pool.level - 1;
                     const partnerPool = session.isTournament ? session.pools.find(p => p.level === partnerLevel) : undefined;
@@ -268,10 +290,15 @@ export default async function SessionDetailsPage({ params }: { params: Promise<{
                       : (pool.matches && pool.matches.length === 3 && pool.matches.every(m => m.team1Games !== null && m.team2Games !== null));
 
                     return (
-                    <div key={pool.id} id={`capture-pool-${pool.id}`} className={`bg-white rounded-2xl border shadow-sm overflow-hidden ${session.isTournament ? 'border-blue-200' : 'border-gray-200'}`}>
+                    <div key={pool.id} id={`capture-pool-${pool.id}`} className={`bg-white rounded-2xl border shadow-sm overflow-hidden ${isMyPool ? 'ring-2 ring-orange-300 border-orange-300' : (session.isTournament ? 'border-blue-200' : 'border-gray-200')}`}>
                        <div className={`${session.isTournament ? 'bg-blue-800' : 'bg-club-green'} px-5 py-3 flex flex-wrap justify-between items-center text-white gap-2`}>
                          <div className="flex flex-wrap items-center gap-2">
                            <h3 className="font-bold text-lg">Poule #{pool.level}</h3>
+                           {isMyPool && (
+                             <span className="text-[11px] font-black bg-orange-500 text-white px-2.5 py-0.5 rounded-full shadow-sm" data-html2canvas-ignore>
+                               ⭐ Ma poule
+                             </span>
+                           )}
                            {isPairedTournament && (
                              <span className="text-xs font-bold bg-indigo-950/70 text-blue-200 px-2.5 py-1 rounded-full border border-blue-600">
                                Méga Poule {Math.ceil(pool.level / 2)} (Poules {pairBaseLevel} & {pairBaseLevel + 1})
