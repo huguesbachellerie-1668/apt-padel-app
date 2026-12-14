@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { createSeason, archiveSeason, createSession, updateSessionStatus, generatePools, finishSessionAndCalculatePoints, reopenSession, deleteSession, updateSessionCourtsAction, updateGlobalSettings, createCourtReservation, deleteCourtReservation, updateReservationDefaultLevel, toggleSessionTournamentAction } from "./actions";
 import SubmitButton from "@/components/SubmitButton";
 import DeleteSessionButton from "./DeleteSessionButton";
+import CreateSessionToggle from "./CreateSessionToggle";
 
 export default async function AdminDashboard({ searchParams }: { searchParams: Promise<{ success?: string }> }) {
   const resolvedSearchParams = await searchParams;
@@ -151,37 +152,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
 
           {/* Sessions Management */}
           <div className="bg-white p-8 rounded-3xl shadow-sm border border-gray-100">
-            <h2 className="text-2xl font-bold text-gray-800 mb-6 flex items-center gap-2">
-              📅 Gestion des Sessions
-            </h2>
-            
-            <form action={createSession} className="flex flex-wrap gap-4 mb-8 bg-slate-50/50 p-6 rounded-2xl border border-slate-200 items-end">
-              <input type="hidden" name="seasonId" value={activeSeason.id} />
-              <div className="flex-1 flex flex-col sm:flex-row gap-4 min-w-[250px] bg-white p-3 rounded-2xl border border-slate-200/50 shadow-[inset_0_2px_4px_rgba(0,0,0,0.02)]">
-                <div className="flex-1">
-                  <label className="text-xs font-black text-club-green uppercase tracking-widest block mb-2 px-1">📅 Date</label>
-                  <input name="date_part" type="date" className="border-2 border-gray-100 bg-gray-50 p-2.5 rounded-xl w-full text-gray-800 font-bold focus:bg-white focus:border-blue-500 transition-colors" required />
-                </div>
-                <div className="flex-1">
-                  <label className="text-xs font-black text-club-green uppercase tracking-widest block mb-2 px-1">🕒 Heure</label>
-                  <input name="time_part" type="time" defaultValue="18:30" className="border-2 border-gray-100 bg-gray-50 p-2.5 rounded-xl w-full text-gray-800 font-bold focus:bg-white focus:border-blue-500 transition-colors" required />
-                </div>
-              </div>
-              <div className="w-[140px]">
-                <label className="block text-sm font-bold text-club-green mb-2">Terrains</label>
-                <input name="courts" type="number" min="1" max="20" defaultValue="1" className="border-2 border-gray-200 p-3 rounded-xl w-full text-gray-700 bg-white focus:border-blue-500 focus:ring-0" required />
-              </div>
-              <label className="flex items-center gap-2.5 bg-blue-50 hover:bg-blue-100/70 transition-colors border-2 border-blue-200 px-4 py-3 rounded-xl cursor-pointer select-none">
-                <input type="checkbox" name="isTournament" value="true" className="w-5 h-5 text-blue-700 rounded focus:ring-blue-500" />
-                <div className="flex flex-col">
-                  <span className="text-xs font-black text-blue-800 uppercase tracking-wider">🏆 Mode Tournoi</span>
-                  <span className="text-[10px] font-bold text-blue-600">Paires fixes (poules 2 par 2)</span>
-                </div>
-              </label>
-              <SubmitButton pendingText="Création..." className="bg-club-green text-white px-6 py-3 rounded-xl font-bold hover:bg-emerald-700 shadow-md transition-colors whitespace-nowrap">
-                + Créer la session
-              </SubmitButton>
-            </form>
+            <CreateSessionToggle seasonId={activeSeason.id} createSessionAction={createSession} />
 
             <div className="space-y-4">
               {activeSessions.map(session => (
@@ -308,7 +279,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
                   
                   {/* Gestion des Terrains Accordion */}
                   <div className="w-full mt-6 pt-4 border-t border-gray-100">
-                    <details className="group" open>
+                    <details className="group">
                       <summary className="flex cursor-pointer items-center justify-between font-bold text-sm text-indigo-800 bg-slate-100 hover:bg-indigo-100 p-3 rounded-xl transition-colors select-none">
                         <span>🏟️ Terrains assignés & Poules par défaut ({session.reservations?.length || 0})</span>
                         <span className="transition transform group-open:rotate-180">
@@ -436,40 +407,55 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
           </div>
 
           {closedSessions.length > 0 && (
-          <div className="bg-gray-50 p-8 rounded-3xl shadow-sm border border-gray-200 opacity-90 hover:opacity-100 transition-opacity">
-            <div className="flex justify-between items-center mb-6">
+          <details className="group bg-gray-50 p-6 sm:p-8 rounded-3xl shadow-sm border border-gray-200">
+            <summary className="flex cursor-pointer items-center justify-between gap-4 list-none select-none">
               <h2 className="text-xl font-bold text-gray-700 flex items-center gap-2">
                 🗄️ Sessions clôturées
+                <span className="text-xs font-bold bg-gray-200 text-gray-600 px-2.5 py-0.5 rounded-full">
+                  {closedSessions.length}
+                </span>
               </h2>
-              <a href="/history" className="text-sm font-bold text-indigo-700 hover:text-indigo-900 bg-indigo-100 hover:bg-indigo-200 border border-indigo-200 py-2 px-4 rounded-xl transition-colors">
-                 Historique du Club 👉
-              </a>
-            </div>
-            
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {closedSessions.map(session => (
-                <div key={session.id} className="border-2 border-gray-200 bg-white rounded-2xl p-5 flex flex-col sm:flex-row gap-4 justify-between items-center opacity-80 hover:opacity-100 transition-opacity shadow-sm">
-                  <div>
-                    <div className="font-black text-lg text-gray-800">
-                      {new Date(session.date).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}
+              <span className="transition-transform group-open:rotate-180 text-gray-500 bg-white border border-gray-200 p-2 rounded-xl shadow-2xs">
+                <svg fill="none" height="20" shapeRendering="geometricPrecision" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" width="20"><path d="M6 9l6 6 6-6"></path></svg>
+              </span>
+            </summary>
+
+            <div className="mt-6 space-y-4">
+              <div className="flex justify-end">
+                <a href="/history" className="text-sm font-bold text-indigo-700 hover:text-indigo-900 bg-indigo-100 hover:bg-indigo-200 border border-indigo-200 py-2 px-4 rounded-xl transition-colors">
+                   Historique du Club 👉
+                </a>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {closedSessions.map(session => (
+                  <div key={session.id} className="border-2 border-gray-200 bg-white rounded-2xl p-5 flex flex-col sm:flex-row gap-4 justify-between items-center opacity-80 hover:opacity-100 transition-opacity shadow-sm">
+                    <div>
+                      <div className="font-black text-lg text-gray-800">
+                        {new Date(session.date).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}
+                      </div>
+                      <div className="text-xs text-gray-500 font-bold bg-gray-100 px-2 py-0.5 rounded inline-block mt-1">Session {session.status.toLowerCase()}</div>
                     </div>
-                    <div className="text-xs text-gray-500 font-bold bg-gray-100 px-2 py-0.5 rounded inline-block mt-1">Session {session.status.toLowerCase()}</div>
+                    <a href={`/session/${session.id}/results`} className="text-club-clay font-bold bg-slate-50 px-4 py-2 rounded-xl text-sm border border-club-clay hover:bg-orange-700 hover:text-white transition-colors shadow-sm">
+                       Résultats 🏆
+                    </a>
                   </div>
-                  <a href={`/session/${session.id}/results`} className="text-club-clay font-bold bg-slate-50 px-4 py-2 rounded-xl text-sm border border-club-clay hover:bg-orange-700 transition-colors shadow-sm">
-                     Résultats 🏆
-                  </a>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
-          </div>
+          </details>
           )}
 
           {/* Paramètres Globaux */}
-          <div className="bg-white p-8 rounded-3xl shadow-sm border border-gray-100">
-            <h2 className="text-xl font-bold text-gray-800 mb-6 flex items-center gap-2">
-              ⚙️ Paramètres du Club
-            </h2>
-            <form action={updateGlobalSettings} className="flex flex-col gap-6 bg-gray-50 p-6 rounded-2xl border border-gray-200">
+          <details className="group bg-white p-6 sm:p-8 rounded-3xl shadow-sm border border-gray-100">
+            <summary className="flex cursor-pointer items-center justify-between gap-4 list-none select-none">
+              <h2 className="text-xl font-bold text-gray-800 flex items-center gap-2">
+                ⚙️ Paramètres du Club
+              </h2>
+              <span className="transition-transform group-open:rotate-180 text-gray-500 bg-gray-50 border border-gray-200 p-2 rounded-xl">
+                <svg fill="none" height="20" shapeRendering="geometricPrecision" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" width="20"><path d="M6 9l6 6 6-6"></path></svg>
+              </span>
+            </summary>
+            <form action={updateGlobalSettings} className="mt-6 flex flex-col gap-6 bg-gray-50 p-6 rounded-2xl border border-gray-200">
               
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full items-end">
                 <div className="flex-1 w-full">
@@ -519,15 +505,20 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
                 </div>
               </div>
             </form>
-          </div>
+          </details>
           
           {/* Gestion des Saisons */}
-          <div className="bg-white p-8 rounded-3xl shadow-sm border border-gray-100">
-            <h2 className="text-xl font-bold text-gray-800 mb-6 flex items-center gap-2">
-              📅 Gestion des Saisons
-            </h2>
+          <details className="group bg-white p-6 sm:p-8 rounded-3xl shadow-sm border border-gray-100">
+            <summary className="flex cursor-pointer items-center justify-between gap-4 list-none select-none">
+              <h2 className="text-xl font-bold text-gray-800 flex items-center gap-2">
+                📅 Gestion des Saisons
+              </h2>
+              <span className="transition-transform group-open:rotate-180 text-gray-500 bg-gray-50 border border-gray-200 p-2 rounded-xl">
+                <svg fill="none" height="20" shapeRendering="geometricPrecision" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" width="20"><path d="M6 9l6 6 6-6"></path></svg>
+              </span>
+            </summary>
             
-            <div className="flex flex-col gap-6">
+            <div className="mt-6 flex flex-col gap-6">
               {/* Clôture de la saison en cours */}
               <form action={archiveSeason} className="flex flex-col gap-4 bg-orange-50 p-6 rounded-2xl border border-orange-200">
                 <h3 className="text-lg font-bold text-orange-800">1. Clôturer la saison en cours</h3>
@@ -557,7 +548,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
                 <p className="text-xs text-gray-500 italic mt-2">Attention : démarrer une nouvelle saison désactivera l'ancienne. Le Dashboard basculera automatiquement sur la nouvelle.</p>
               </form>
             </div>
-          </div>
+          </details>
 
         </div>
       )}
