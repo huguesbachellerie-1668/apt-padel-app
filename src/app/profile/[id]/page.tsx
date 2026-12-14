@@ -3,6 +3,8 @@ import prisma from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import BackButton from "@/components/BackButton";
+import UserAvatar from "@/components/UserAvatar";
+import { AvatarCameraBadge } from "@/components/AvatarUploadControl";
 import dynamic from "next/dynamic";
 
 const PlayerStatsChart = dynamic(() => import("@/components/PlayerStatsChart"));
@@ -442,8 +444,21 @@ export default async function PlayerProfilePage({ params }: { params: Promise<{ 
       <div className="mb-8">
         <BackButton />
         <div className="flex items-center gap-6 mt-4">
-           <div className="w-24 h-24 bg-gradient-to-br from-blue-100 to-blue-200 text-emerald-800 rounded-full flex items-center justify-center font-black text-4xl shadow-sm border-4 border-white">
-             {player.name.charAt(0)}
+           <div className="relative shrink-0">
+             <UserAvatar
+               avatarUrl={player.avatarUrl}
+               name={player.name}
+               nickname={player.nickname}
+               className="w-24 h-24 text-4xl font-black border-4 border-white shadow-md"
+               fallbackClassName="bg-gradient-to-br from-blue-100 to-blue-200 text-emerald-800"
+             />
+             {(player.id === currentUser.id || ['PRESIDENT', 'ORGA', 'TRESORIER'].includes(currentUser.role)) && (
+               <AvatarCameraBadge
+                 targetUserId={player.id}
+                 currentAvatarUrl={player.avatarUrl}
+                 playerName={player.nickname || player.name}
+               />
+             )}
            </div>
            <div>
               <h1 className="text-4xl font-black text-club-green flex items-center gap-3">

@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { updateMyProfile, updateMyPassword } from '@/app/profileActions';
 import { Prisma } from '@prisma/client';
 import SubmitButton from '@/components/SubmitButton';
+import { ProfileAvatarUploader } from '@/components/AvatarUploadControl';
 
 export default function ProfileSettingsModal({ user }: { user: Prisma.UserGetPayload<Record<string, never>> }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -39,10 +40,15 @@ export default function ProfileSettingsModal({ user }: { user: Prisma.UserGetPay
     <>
       <button 
         onClick={() => setIsOpen(true)} 
-        className="ml-2 w-8 h-8 rounded-full bg-orange-500 hover:bg-white hover:text-orange-600 text-white flex items-center justify-center transition-colors shadow-sm border border-orange-400"
+        className="ml-2 w-8 h-8 rounded-full bg-orange-500 hover:bg-white hover:text-orange-600 text-white flex items-center justify-center transition-colors shadow-sm border border-orange-400 overflow-hidden"
         title="Mon Profil"
       >
-        <span className="text-xl leading-none" style={{ position: 'relative', top: '-1px' }}>👤</span>
+        {user.avatarUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={user.avatarUrl} alt={user.nickname || user.name} className="w-full h-full object-cover" />
+        ) : (
+          <span className="text-xl leading-none" style={{ position: 'relative', top: '-1px' }}>👤</span>
+        )}
       </button>
 
       {isOpen && typeof document !== 'undefined' && createPortal(
@@ -64,7 +70,14 @@ export default function ProfileSettingsModal({ user }: { user: Prisma.UserGetPay
 
             <div className="p-6 overflow-y-auto">
                 {activeTab === 'infos' && (
-                    <form action={handleProfile} className="flex flex-col gap-4">
+                    <div className="flex flex-col gap-4">
+                      <ProfileAvatarUploader
+                        userId={user.id}
+                        initialAvatarUrl={user.avatarUrl}
+                        name={user.name}
+                        nickname={user.nickname}
+                      />
+                      <form action={handleProfile} className="flex flex-col gap-4">
                         {profileMsg.text && (
                             <div className={`p-3 rounded-xl text-sm font-bold text-center ${profileMsg.type === 'error' ? 'bg-red-50 text-red-600 border border-red-200' : 'bg-green-50 text-green-600 border border-green-200'}`}>
                                 {profileMsg.text}
@@ -89,7 +102,8 @@ export default function ProfileSettingsModal({ user }: { user: Prisma.UserGetPay
                         <SubmitButton pendingText="Enregistrement..." className="mt-2 w-full bg-club-green hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl shadow-md transition-transform hover:scale-[1.02]">
                             Sauvegarder
                         </SubmitButton>
-                    </form>
+                      </form>
+                    </div>
                 )}
 
                 {activeTab === 'security' && (

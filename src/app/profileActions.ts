@@ -72,3 +72,40 @@ export async function updateMyPassword(formData: FormData) {
 
   return { success: true, message: "Mot de passe mis à jour avec succès !" };
 }
+
+export async function updateUserAvatar(
+  targetUserId: string,
+  avatarDataUrl: string | null
+): Promise<{ success?: boolean; error?: string }> {
+  const currUser = await getSessionUser();
+  if (!currUser) return { error: "Non authentifié." };
+
+  const isBoard = ['PRESIDENT', 'ORGA', 'TRESORIER'].includes(currUser.role);
+  if (currUser.id !== targetUserId && !isBoard) {
+    return { error: "Vous ne pouvez modifier que votre propre photo." };
+  }
+
+  if (avatarDataUrl !== null) {
+    const validPrefix = /^data:image\/(webp|jpeg|jpg|png);base64,/.test(avatarDataUrl);
+    if (!validPrefix) {
+      return { error: "Format d'image invalide." };
+    }
+    if (avatarDataUrl.length > 120000) {
+      return { error: "Image trop lourde après compression (max ~90 Ko)." };
+    }
+  }
+
+  await prisma.user.update({
+    where: { id: targetUserId },
+    data: { avatarUrl: avatarDataUrl }
+  });
+
+  revalidatePath('/');
+  revalidatePath('/directory');
+  revalidatePath('/ranking');
+  revalidatePath('/admin/joueurs');
+  revalidatePath(`/profile/${targetUserId}`);
+  revalidatePath('/session', 'layout');
+
+  return { success: true };
+}

@@ -10,6 +10,7 @@ import WhatsAppShareTextButton from "@/components/WhatsAppShareTextButton";
 import PoolCourtSelect from "@/components/PoolCourtSelect";
 import { AdminSwapProvider, AdminSwappablePlayerRow, SwappablePoolInfo } from "@/components/AdminPoolSwap";
 import PaymentCheckbox from "@/components/PaymentCheckbox";
+import UserAvatar from "@/components/UserAvatar";
 
 export default async function SessionDetailsPage({ params }: { params: Promise<{ id: string }> }) {
   const p = await params;
@@ -474,9 +475,13 @@ export default async function SessionDetailsPage({ params }: { params: Promise<{
                 <div className="flex-shrink-0 w-8 text-center font-black text-gray-400">
                   {idx + 1}
                 </div>
-                <div className="flex-shrink-0 w-10 h-10 bg-white text-emerald-800 rounded-full flex items-center justify-center font-bold shadow-sm border border-gray-100">
-                  {(reg.user.nickname || reg.user.name).charAt(0).toUpperCase()}
-                </div>
+                <UserAvatar
+                  avatarUrl={reg.user.avatarUrl}
+                  name={reg.user.name}
+                  nickname={reg.user.nickname}
+                  className="w-10 h-10 text-base border border-gray-100"
+                  fallbackClassName="bg-white text-emerald-800 border border-gray-100"
+                />
                 <div className="flex-1 min-w-0">
                   <div className="font-bold text-gray-900 flex items-center gap-2 flex-wrap">
                     <span className="text-lg flex items-center gap-1">
@@ -564,9 +569,13 @@ export default async function SessionDetailsPage({ params }: { params: Promise<{
                      <div className="flex-shrink-0 w-8 text-center font-black text-red-400">
                        —
                      </div>
-                     <div className="flex-shrink-0 w-10 h-10 bg-white text-red-600 rounded-full flex items-center justify-center font-bold shadow-sm border border-red-100">
-                       {(reg.user.nickname || reg.user.name).charAt(0).toUpperCase()}
-                     </div>
+                     <UserAvatar
+                       avatarUrl={reg.user.avatarUrl}
+                       name={reg.user.name}
+                       nickname={reg.user.nickname}
+                       className="w-10 h-10 text-base border border-red-100 opacity-75"
+                       fallbackClassName="bg-white text-red-600 border border-red-100"
+                     />
                      <div className="flex-1 min-w-0">
                        <div className="font-bold text-gray-700 flex items-center gap-2 flex-wrap">
                          <span className="text-lg line-through decoration-red-400 text-gray-500">

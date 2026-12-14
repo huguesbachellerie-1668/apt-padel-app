@@ -3,10 +3,13 @@
 import { useState } from 'react';
 import { updatePlayer, resetPasswordToDefault } from './actions';
 import SubmitButton from '@/components/SubmitButton';
+import UserAvatar from '@/components/UserAvatar';
+import { AvatarCameraBadge } from '@/components/AvatarUploadControl';
 import { Prisma } from '@prisma/client';
 
 export default function AdminPlayerList({ initialPlayers, initialClubs }: { initialPlayers: Prisma.UserGetPayload<Record<string, never>>[], initialClubs: Prisma.ClubGetPayload<Record<string, never>>[] }) {
   const [search, setSearch] = useState('');
+  const [localAvatars, setLocalAvatars] = useState<Record<string, string | null>>({});
   const players = initialPlayers;
   const user = initialPlayers[0]; // Assuming user logic needs adjustment, keeping context as provided
   
@@ -54,12 +57,29 @@ export default function AdminPlayerList({ initialPlayers, initialClubs }: { init
           const histStats = player.historicalStats as Record<string, number> | null;
           const hist2324 = histStats?.['2023-2024'] || '';
           const hist2425 = histStats?.['2024-2025'] || '';
+          const avatarUrl = player.id in localAvatars ? localAvatars[player.id] : player.avatarUrl;
 
           return (
             <form key={player.id} action={updatePlayer} className={`flex flex-col gap-4 p-5 md:p-6 mb-5 rounded-3xl border transition-all shadow-sm ${!canEdit ? 'bg-gray-50 border-gray-200 opacity-80' : 'bg-white hover:border-slate-300 border-gray-200 hover:shadow-md'}`}>
               <input type="hidden" name="id" value={player.id} />
               
               <div className="flex flex-wrap gap-4 items-start">
+                  <div className="flex flex-col items-center justify-center pt-5">
+                    <div className="relative shrink-0">
+                      <UserAvatar
+                        avatarUrl={avatarUrl}
+                        name={player.name}
+                        nickname={player.nickname}
+                        className="w-14 h-14 text-xl border-2 border-slate-200"
+                      />
+                      <AvatarCameraBadge
+                        targetUserId={player.id}
+                        currentAvatarUrl={avatarUrl}
+                        playerName={player.nickname || player.name}
+                        onUpdated={newUrl => setLocalAvatars(prev => ({ ...prev, [player.id]: newUrl }))}
+                      />
+                    </div>
+                  </div>
                   <div className="flex-[1.5] min-w-[150px]">
                       <label className="text-xs font-bold text-gray-500 uppercase block mb-1.5 flex items-center justify-between">Surnom <span>#1</span></label>
                       <input name="nickname" type="text" defaultValue={player.nickname || ''} disabled={!canEdit} className="w-full p-3.5 border-2 border-gray-200 rounded-xl text-base font-bold text-gray-900 bg-white focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-gray-100 transition-colors" />

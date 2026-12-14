@@ -15,6 +15,7 @@ model User {
   password            String?
   name                String
   nickname            String?
+  avatarUrl           String?
   role                String         @default("JOUEUR")
   points              Float          @default(0)
   averagePoints       Float          @default(0)

@@ -3,6 +3,7 @@ import prisma from "@/lib/prisma";
 import { redirect } from "next/navigation";
 
 import Link from "next/link";
+import UserAvatar from "@/components/UserAvatar";
 
 export default async function RankingPage() {
   const user = await getSessionUser();
@@ -69,6 +70,12 @@ export default async function RankingPage() {
                           title="Voir le profil et les statistiques" 
                           className="flex items-center gap-3 group hover:opacity-80 transition-opacity"
                         >
+                          <UserAvatar
+                            avatarUrl={player.avatarUrl}
+                            name={player.name}
+                            nickname={player.nickname}
+                            className="w-10 h-10 text-sm border border-slate-200"
+                          />
                           <div className="flex flex-wrap items-baseline gap-2">
                             <span className={`uppercase ${isCurrentUser ? 'group-hover:text-emerald-700' : 'group-hover:text-club-green'} transition-colors flex items-center gap-1`}>
                               {(player.stars || 0) > 0 && <span className="text-club-gold drop-shadow-sm">{'⭐'.repeat(player.stars)}</span>}

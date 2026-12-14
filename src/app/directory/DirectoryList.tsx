@@ -4,10 +4,14 @@ import { useState } from 'react';
 import { updateContactInfo } from './actions';
 import Link from 'next/link';
 import SubmitButton from '@/components/SubmitButton';
+import UserAvatar from '@/components/UserAvatar';
+import { AvatarCameraBadge } from '@/components/AvatarUploadControl';
 import { Prisma } from '@prisma/client';
 
 export default function DirectoryList({ players, user }: { players: Prisma.UserGetPayload<Record<string, never>>[], user: Prisma.UserGetPayload<Record<string, never>> }) {
   const [search, setSearch] = useState('');
+  const [localAvatars, setLocalAvatars] = useState<Record<string, string | null>>({});
+  const isBoard = ['PRESIDENT', 'ORGA', 'TRESORIER'].includes(user.role);
   
   const filteredPlayers = players.filter(p => 
     p.name.toLowerCase().includes(search.toLowerCase()) || 
@@ -28,12 +32,32 @@ export default function DirectoryList({ players, user }: { players: Prisma.UserG
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {filteredPlayers.map(player => (
+        {filteredPlayers.map(player => {
+          const avatarUrl = player.id in localAvatars ? localAvatars[player.id] : player.avatarUrl;
+          const canEditPhoto = player.id === user.id || isBoard;
+
+          return (
           <div key={player.id} className={`bg-white rounded-2xl shadow-sm border p-5 transition-shadow ${player.id === user.id ? 'border-orange-300 ring-2 ring-orange-100' : 'border-gray-100 hover:shadow-md'}`}>
             <div className="flex items-center gap-4 mb-4">
-              <Link href={`/profile/${player.id}`} className="shrink-0 w-12 h-12 bg-slate-100 text-emerald-800 rounded-full flex items-center justify-center font-bold text-xl shadow-sm border border-slate-200 hover:bg-blue-200 hover:scale-105 transition-all">
-                {(player.nickname || player.name).charAt(0).toUpperCase()}
-              </Link>
+              <div className="relative shrink-0">
+                <Link href={`/profile/${player.id}`} className="block hover:scale-105 transition-transform" title="Voir le profil">
+                  <UserAvatar
+                    avatarUrl={avatarUrl}
+                    name={player.name}
+                    nickname={player.nickname}
+                    className="w-14 h-14 text-xl border-2 border-slate-200"
+                    fallbackClassName="bg-slate-100 text-emerald-800 border-2 border-slate-200 hover:bg-blue-100 transition-colors"
+                  />
+                </Link>
+                {canEditPhoto && (
+                  <AvatarCameraBadge
+                    targetUserId={player.id}
+                    currentAvatarUrl={avatarUrl}
+                    playerName={player.nickname || player.name}
+                    onUpdated={newUrl => setLocalAvatars(prev => ({ ...prev, [player.id]: newUrl }))}
+                  />
+                )}
+              </div>
               <div className="flex-1 px-1">
                 <h3 className="font-bold text-gray-900 flex flex-wrap items-center gap-2">
                   <Link href={`/profile/${player.id}`} className="hover:text-club-green hover:underline transition-colors flex items-baseline gap-2">
@@ -91,7 +115,8 @@ export default function DirectoryList({ players, user }: { players: Prisma.UserG
             
             
           </div>
-        ))}
+          );
+        })}
       </div>
     </>
   );
