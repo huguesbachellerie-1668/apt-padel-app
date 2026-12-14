@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { getSessionUser } from "@/lib/auth";
@@ -9,14 +9,29 @@ import SubmitButton from '@/components/SubmitButton';
 import NavButton from '@/components/NavButton';
 import NextTopLoader from 'nextjs-toploader';
 import ProfileSettingsModal from '@/components/ProfileSettingsModal';
+import InstallAppBanner from '@/components/InstallAppBanner';
 import { Home, Trophy, CalendarDays, Users, ScrollText, Settings } from 'lucide-react';
 import Image from 'next/image';
 
 const inter = Inter({ subsets: ["latin"] });
 
+export const viewport: Viewport = {
+  themeColor: "#1b5e3a",
+  viewportFit: "cover",
+};
+
 export const metadata: Metadata = {
   title: "Atlantic Padel Team",
   description: "Application de gestion Padel pour l'APT",
+  applicationName: "APT Padel",
+  appleWebApp: {
+    capable: true,
+    title: "APT Padel",
+    statusBarStyle: "default",
+  },
+  formatDetection: {
+    telephone: false,
+  },
 };
 
 export default async function RootLayout({
@@ -49,15 +64,15 @@ export default async function RootLayout({
       <body suppressHydrationWarning className={`${inter.className} bg-slate-50 text-slate-800 min-h-screen pb-20`}>
         <NextTopLoader color="var(--color-club-green)" showSpinner={false} height={4} />
         {user && (
-          <header className="bg-white/90 backdrop-blur-md shadow-sm border-b border-slate-200 relative z-40 sticky top-0">
+          <header className="bg-white/90 backdrop-blur-md shadow-sm border-b border-slate-200 relative z-40 sticky top-0 pt-[env(safe-area-inset-top)]">
             <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="flex justify-between items-center h-16">
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 bg-slate-50 border border-slate-200 rounded-full flex items-center justify-center font-bold overflow-hidden p-1 relative shadow-sm">
+                <Link href="/" className="flex items-center gap-3 group" title="Retour à l'accueil">
+                  <div className="w-12 h-12 bg-slate-50 border border-slate-200 rounded-full flex items-center justify-center font-bold overflow-hidden p-1 relative shadow-sm group-hover:scale-105 transition-transform">
                     <Image src="/logo.png" alt="APT Logo" fill sizes="48px" className="object-contain p-1" priority />
                   </div>
-                  <span className="font-black tracking-widest text-lg uppercase hidden sm:block text-club-green">ATLANTIC PADEL TEAM</span>
-                </div>
+                  <span className="font-black tracking-widest text-lg uppercase hidden sm:block text-club-green group-hover:opacity-80 transition-opacity">ATLANTIC PADEL TEAM</span>
+                </Link>
                 <div className="flex items-center gap-4">
                   <span className="text-sm text-slate-500 flex items-center gap-1">
                     <span className="hidden sm:inline">Connecté :</span>
@@ -104,6 +119,7 @@ export default async function RootLayout({
         )}
         
         <main className="max-w-5xl mx-auto mt-6 px-4">
+          {user && <InstallAppBanner />}
           {children}
 
           {/* Footer Sponsors */}
