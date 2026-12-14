@@ -61,7 +61,7 @@ export default async function RootLayout({
 
   return (
     <html lang="fr">
-      <body suppressHydrationWarning className={`${inter.className} bg-slate-50 text-slate-800 min-h-screen pb-20`}>
+      <body suppressHydrationWarning className={`${inter.className} bg-slate-50 text-slate-800 min-h-screen pb-[calc(5rem+env(safe-area-inset-bottom))]`}>
         <NextTopLoader color="var(--color-club-green)" showSpinner={false} height={4} />
         {user && (
           <header className="bg-white/90 backdrop-blur-md shadow-sm border-b border-slate-200 relative z-40 sticky top-0 pt-[env(safe-area-inset-top)]">
@@ -106,15 +106,17 @@ export default async function RootLayout({
         
         {/* Nav Mobile Bottom Bar */}
         {user && (
-          <nav className="sm:hidden fixed bottom-0 left-0 w-full bg-white border-t border-slate-200 shadow-[0_-4px_20px_rgba(0,0,0,0.05)] z-50 flex justify-around items-center h-16 pb-[env(safe-area-inset-bottom)] text-slate-500">
-            <NavButton href="/" icon={<Home size={24} />} label="Accueil" isMobile={true} />
-            <NavButton href="/ranking" icon={<Trophy size={24} />} label="Classement" isMobile={true} />
-            <NavButton href="/history" icon={<CalendarDays size={24} />} label="Historique" isMobile={true} />
-            <NavButton href="/directory" icon={<Users size={24} />} label="Annuaire" isMobile={true} />
-            <NavButton href="/rules" icon={<ScrollText size={24} />} label="APT" hasNotification={hasUnreadNews} isMobile={true} />
-            {['PRESIDENT', 'ORGA', 'TRESORIER'].includes(user.role) && (
-              <NavButton href="/admin" icon={<Settings size={24} />} label="Admin" isMobile={true} className="text-club-clay" />
-            )}
+          <nav className="sm:hidden fixed bottom-0 left-0 w-full bg-white border-t border-slate-200 shadow-[0_-4px_20px_rgba(0,0,0,0.05)] z-50 pb-[env(safe-area-inset-bottom)] text-slate-500">
+            <div className="flex justify-around items-center h-16">
+              <NavButton href="/" icon={<Home size={24} />} label="Accueil" isMobile={true} />
+              <NavButton href="/ranking" icon={<Trophy size={24} />} label="Classement" isMobile={true} />
+              <NavButton href="/history" icon={<CalendarDays size={24} />} label="Historique" isMobile={true} />
+              <NavButton href="/directory" icon={<Users size={24} />} label="Annuaire" isMobile={true} />
+              <NavButton href="/rules" icon={<ScrollText size={24} />} label="APT" hasNotification={hasUnreadNews} isMobile={true} />
+              {['PRESIDENT', 'ORGA', 'TRESORIER'].includes(user.role) && (
+                <NavButton href="/admin" icon={<Settings size={24} />} label="Admin" isMobile={true} className="text-club-clay" />
+              )}
+            </div>
           </nav>
         )}
         
