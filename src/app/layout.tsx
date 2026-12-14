@@ -8,6 +8,7 @@ import prisma from "@/lib/prisma";
 import SubmitButton from '@/components/SubmitButton';
 import NavButton from '@/components/NavButton';
 import NextTopLoader from 'nextjs-toploader';
+import GlobalLoadingOverlay from '@/components/GlobalLoadingOverlay';
 import ProfileSettingsModal from '@/components/ProfileSettingsModal';
 import InstallAppBanner from '@/components/InstallAppBanner';
 import { Home, Trophy, CalendarDays, Users, ScrollText, Settings } from 'lucide-react';
@@ -63,6 +64,7 @@ export default async function RootLayout({
     <html lang="fr">
       <body suppressHydrationWarning className={`${inter.className} bg-slate-50 text-slate-800 min-h-screen pb-[calc(5rem+env(safe-area-inset-bottom))]`}>
         <NextTopLoader color="var(--color-club-green)" showSpinner={false} height={4} />
+        <GlobalLoadingOverlay />
         {user && (
           <header className="bg-white/90 backdrop-blur-md shadow-sm border-b border-slate-200 relative z-40 sticky top-0 pt-[env(safe-area-inset-top)]">
             <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">

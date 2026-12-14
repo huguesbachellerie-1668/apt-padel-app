@@ -1,8 +1,9 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import SubmitButton from '@/components/SubmitButton';
+import { useRouter } from 'next/navigation';
 import { saveScoresAction, registerPlayersNextSession } from '@/app/pool/[id]/actions';
+import { startManualLoading, showGlobalFeedback } from '@/components/GlobalLoadingOverlay';
 import { Prisma } from '@prisma/client';
 
 type PoolWithDetails = Prisma.PoolGetPayload<{
@@ -101,11 +102,40 @@ export default function PoolScoreForm({ pool, partnerPool, nextSession, canEditS
      return init;
   });
 
+  const router = useRouter();
   const [hasPromptedModal, setHasPromptedModal] = useState(allMatchesFinishedInitial); // if already finished before rendering, don't pop up again
   const [showModal, setShowModal] = useState(false);
+  const [finalizeStep, setFinalizeStep] = useState<'prepare' | 'saved'>('prepare');
+  const [finalizeError, setFinalizeError] = useState<string | null>(null);
   const [playersNextStatus, setPlayersNextStatus] = useState<Record<string, boolean>>({});
   const [isRegistering, setIsRegistering] = useState(false);
+  const [isSavingProvisional, setIsSavingProvisional] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
+
+  const syncScoresFromForm = () => {
+    if (!formRef.current) return { allFilled: false, newScores: {} as Record<number, {t1: string, t2: string}> };
+    const formData = new FormData(formRef.current);
+    let allFilled = true;
+    const newScores: Record<number, {t1: string, t2: string}> = {};
+    for (let i = 1; i <= totalExpectedMatches; i++) {
+      const t1 = (formData.get(`m${i}_t1`) as string) || '';
+      const t2 = (formData.get(`m${i}_t2`) as string) || '';
+      if (t1 === '' || t2 === '') {
+        allFilled = false;
+      } else {
+        newScores[i] = { t1, t2 };
+      }
+    }
+    setCurrentScores(newScores);
+    return { allFilled, newScores };
+  };
+
+  const openFinalizeModal = () => {
+    syncScoresFromForm();
+    setFinalizeStep('prepare');
+    setFinalizeError(null);
+    setShowModal(true);
+  };
 
   // Initialize checklist state securely
   useEffect(() => {
@@ -119,25 +149,12 @@ export default function PoolScoreForm({ pool, partnerPool, nextSession, canEditS
 
   // Listen to input changes dynamically without React formal state bindings
   const handleInputBlur = () => {
-     if (!formRef.current) return;
-     const formData = new FormData(formRef.current);
-     
-     let allFilled = true;
-     const newScores: Record<number, {t1: string, t2: string}> = {};
-     for (let i = 1; i <= totalExpectedMatches; i++) {
-        const t1 = formData.get(`m${i}_t1`) as string;
-        const t2 = formData.get(`m${i}_t2`) as string;
-        if (!t1 || !t2) {
-           allFilled = false;
-        } else {
-           newScores[i] = {t1, t2};
-        }
-     }
-
-     setCurrentScores(newScores);
+     const { allFilled } = syncScoresFromForm();
 
      if (allFilled && !hasPromptedModal) {
         setHasPromptedModal(true);
+        setFinalizeStep('prepare');
+        setFinalizeError(null);
         setShowModal(true);
      }
   };
@@ -221,19 +238,49 @@ export default function PoolScoreForm({ pool, partnerPool, nextSession, canEditS
       return text;
   };
 
-  const handleFinalize = async () => {
-    setIsRegistering(true);
-    
-    // 1. WhatsApp Share (déclenché immédiatement pour éviter les bloqueurs de pop-ups)
-    const textToShare = generateWhatsAppText();
-    if (navigator.share && navigator.canShare && navigator.canShare({ text: textToShare })) {
-        navigator.share({ title: "APT Padel", text: textToShare }).catch(e => console.log(e));
-    } else {
-        const encodedText = encodeURIComponent(textToShare);
-        window.open(`https://wa.me/?text=${encodedText}`, '_blank');
-    }
+  const handleSaveProvisional = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (isSavingProvisional || !formRef.current) return;
 
-    // 2. Enregistrement en base de données
+    syncScoresFromForm();
+    setIsSavingProvisional(true);
+    const stopLoader = startManualLoading({
+      title: 'Enregistrement des scores...',
+      subtitle: "Ne fermez pas l'application, transmission au serveur en cours...",
+      mode: 'sending',
+    });
+
+    try {
+      const formData = new FormData(formRef.current);
+      formData.set('redirect', 'false');
+      await saveScoresAction(formData);
+      router.refresh();
+      showGlobalFeedback('Scores provisoires bien enregistrés !', 'success');
+    } catch (err) {
+      console.error('Failed to save provisional scores', err);
+      showGlobalFeedback(
+        "Impossible d'enregistrer les scores (réseau faible ?). Vérifiez votre connexion et réessayez.",
+        'error'
+      );
+    } finally {
+      stopLoader();
+      setIsSavingProvisional(false);
+    }
+  };
+
+  const handleFinalize = async () => {
+    if (isRegistering) return;
+    syncScoresFromForm();
+    setFinalizeError(null);
+    setIsRegistering(true);
+
+    const stopLoader = startManualLoading({
+      title: 'Enregistrement des scores...',
+      subtitle: "Ne fermez pas l'application, transmission au serveur en cours...",
+      mode: 'sending',
+    });
+
+    // 1. Enregistrement D'ABORD en base de données (avant tout partage WhatsApp)
     try {
         if (nextSession) {
             const usersToRegister = Object.keys(playersNextStatus).filter(uid => playersNextStatus[uid]);
@@ -242,12 +289,30 @@ export default function PoolScoreForm({ pool, partnerPool, nextSession, canEditS
         
         if (formRef.current) {
             const formData = new FormData(formRef.current);
-            formData.set('redirect', 'true');
+            formData.set('redirect', 'false');
             await saveScoresAction(formData);
         }
+
+        // Confirmation serveur reçue : on passe à l'écran de confirmation + partage WhatsApp
+        setFinalizeStep('saved');
+        router.refresh();
+        showGlobalFeedback('Scores bien enregistrés sur le serveur !', 'success');
     } catch(e) {
         console.error("Failed to finalize", e);
+        setFinalizeError("Impossible de transmettre les scores au serveur (réseau faible ?). Vos scores n'ont pas été perdus : réessayez dès que vous captez.");
+    } finally {
+        stopLoader();
         setIsRegistering(false);
+    }
+  };
+
+  const handleShareWhatsApp = () => {
+    const textToShare = generateWhatsAppText();
+    if (navigator.share && navigator.canShare && navigator.canShare({ text: textToShare })) {
+      navigator.share({ title: "APT Padel", text: textToShare }).catch(e => console.log(e));
+    } else {
+      const encodedText = encodeURIComponent(textToShare);
+      window.open(`https://wa.me/?text=${encodedText}`, '_blank');
     }
   };
 
@@ -255,7 +320,7 @@ export default function PoolScoreForm({ pool, partnerPool, nextSession, canEditS
 
   return (
     <>
-      <form ref={formRef} action={saveScoresAction} className="space-y-8" onBlur={handleInputBlur}>
+      <form ref={formRef} onSubmit={handleSaveProvisional} className="space-y-8" onBlur={handleInputBlur}>
           <input type="hidden" name="poolId" value={pool.id} />
           {partnerPool && <input type="hidden" name="partnerPoolId" value={partnerPool.id} />}
           <input type="hidden" name="sessionId" value={pool.sessionId} />
@@ -311,7 +376,7 @@ export default function PoolScoreForm({ pool, partnerPool, nextSession, canEditS
               <div className="text-center pt-8 border-t border-gray-200">
                   {allMatchesFinishedInitial || hasPromptedModal ? (
                       <div className="flex flex-col items-center gap-4">
-                        <button type="button" onClick={() => setShowModal(true)} className={`${isTournamentStyle ? 'bg-blue-700 hover:bg-blue-800' : 'bg-green-500 hover:bg-green-600'} text-white font-black py-4 px-10 rounded-2xl shadow-xl transition-transform transform hover:scale-[1.02] text-lg w-full md:w-auto animate-bounce-short`}>
+                        <button type="button" onClick={openFinalizeModal} className={`${isTournamentStyle ? 'bg-blue-700 hover:bg-blue-800' : 'bg-green-500 hover:bg-green-600'} text-white font-black py-4 px-10 rounded-2xl shadow-xl transition-transform transform hover:scale-[1.02] text-lg w-full md:w-auto animate-bounce-short cursor-pointer`}>
                             ✅ Finaliser la session 👉
                         </button>
                       </div>
@@ -319,9 +384,13 @@ export default function PoolScoreForm({ pool, partnerPool, nextSession, canEditS
                       <>
                         <p className="text-gray-500 mb-4 text-sm font-medium">Assurez-vous que les scores des {totalExpectedMatches} matchs sont saisis.</p>
                         <input type="hidden" name="redirect" value="false" />
-                        <SubmitButton pendingText="Sauvegarde..." formAction={saveScoresAction} className={`${isTournamentStyle ? 'bg-blue-700 hover:bg-blue-800' : 'bg-orange-500 hover:bg-orange-600'} text-white font-black py-4 px-10 rounded-2xl shadow-xl transition-transform transform hover:scale-[1.02] text-lg w-full md:w-auto`}>
-                            💾 Enregistrer les scores provisoires
-                        </SubmitButton>
+                        <button
+                          type="submit"
+                          disabled={isSavingProvisional}
+                          className={`${isTournamentStyle ? 'bg-blue-700 hover:bg-blue-800' : 'bg-orange-500 hover:bg-orange-600'} text-white font-black py-4 px-10 rounded-2xl shadow-xl transition-transform transform hover:scale-[1.02] text-lg w-full md:w-auto disabled:opacity-60 cursor-pointer`}
+                        >
+                          {isSavingProvisional ? '⏳ Enregistrement en cours...' : '💾 Enregistrer les scores provisoires'}
+                        </button>
                       </>
                   )}
               </div>
@@ -332,56 +401,106 @@ export default function PoolScoreForm({ pool, partnerPool, nextSession, canEditS
       {showModal && (
         <div className="fixed inset-0 bg-gray-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
             <div className="bg-white rounded-3xl w-full max-w-lg overflow-hidden shadow-2xl animate-fade-in-up max-h-[90vh] flex flex-col">
-               <div className={`${isTournamentStyle ? 'bg-gradient-to-r from-blue-800 to-indigo-900' : 'bg-gradient-to-r from-club-green to-emerald-800'} p-6 text-white text-center relative shrink-0`}>
-                  <button onClick={() => setShowModal(false)} type="button" className="absolute top-4 right-4 text-white/70 hover:text-white transition-colors">
+               <div className={`${finalizeStep === 'saved' ? 'bg-gradient-to-r from-emerald-600 to-green-700' : isTournamentStyle ? 'bg-gradient-to-r from-blue-800 to-indigo-900' : 'bg-gradient-to-r from-club-green to-emerald-800'} p-6 text-white text-center relative shrink-0`}>
+                  <button onClick={() => !isRegistering && setShowModal(false)} type="button" disabled={isRegistering} className="absolute top-4 right-4 text-white/70 hover:text-white transition-colors disabled:opacity-40 cursor-pointer">
                       <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                   </button>
-                  <div className="text-4xl mb-3">✅</div>
-                  <h3 className="text-2xl font-black">Finalisation</h3>
-                  {nextSession && (
+                  <div className="text-4xl mb-3">{finalizeStep === 'saved' ? '🎉' : '✅'}</div>
+                  <h3 className="text-2xl font-black">
+                    {finalizeStep === 'saved' ? 'Scores enregistrés !' : 'Finalisation'}
+                  </h3>
+                  {finalizeStep === 'saved' ? (
+                    <p className="font-medium opacity-95 mt-1 text-sm">
+                      Toutes les données ont bien été reçues par le serveur.
+                    </p>
+                  ) : nextSession ? (
                      <p className="font-medium opacity-90 mt-1">Inscriptions pour la session du {new Date(nextSession.date).toLocaleDateString('fr-FR')}</p>
-                  )}
+                  ) : null}
                </div>
                
-               <div className="p-6 space-y-4 overflow-y-auto">
-                  {nextSession && allPlayers.map(p => {
-                     const isYes = playersNextStatus[p.userId] === true;
-                     return (
-                        <div key={p.userId} className="flex justify-between items-center p-3 sm:p-4 border border-gray-100 rounded-2xl bg-gray-50">
-                           <span className="font-bold text-gray-800 flex-1 flex items-center gap-1">
-                             {(p.user.stars || 0) > 0 && <span className="text-yellow-400 drop-shadow-sm">{'⭐'.repeat(p.user.stars)}</span>}
-                             {p.user.nickname || p.user.name}
-                           </span>
-                           <div className="flex bg-white rounded-full p-1 border border-gray-200 shadow-sm shrink-0">
-                              <button 
-                                 type="button"
-                                 onClick={() => setPlayersNextStatus(prev => ({...prev, [p.userId]: true}))}
-                                 className={`px-4 py-2 rounded-full font-bold text-sm transition-colors ${isYes ? 'bg-green-500 text-white' : 'text-gray-400 hover:bg-gray-100'}`}
-                              >
-                                Oui
-                              </button>
-                              <button 
-                                 type="button"
-                                 onClick={() => setPlayersNextStatus(prev => ({...prev, [p.userId]: false}))}
-                                 className={`px-4 py-2 rounded-full font-bold text-sm transition-colors ${!isYes ? 'bg-red-500 text-white' : 'text-gray-400 hover:bg-gray-100'}`}
-                              >
-                                Non
-                              </button>
-                           </div>
-                        </div>
-                     )
-                  })}
+               {finalizeStep === 'prepare' ? (
+                 <div className="p-6 space-y-4 overflow-y-auto">
+                    {nextSession && allPlayers.map(p => {
+                       const isYes = playersNextStatus[p.userId] === true;
+                       return (
+                          <div key={p.userId} className="flex justify-between items-center p-3 sm:p-4 border border-gray-100 rounded-2xl bg-gray-50">
+                             <span className="font-bold text-gray-800 flex-1 flex items-center gap-1">
+                               {(p.user.stars || 0) > 0 && <span className="text-yellow-400 drop-shadow-sm">{'⭐'.repeat(p.user.stars)}</span>}
+                               {p.user.nickname || p.user.name}
+                             </span>
+                             <div className="flex bg-white rounded-full p-1 border border-gray-200 shadow-sm shrink-0">
+                                <button 
+                                   type="button"
+                                   disabled={isRegistering}
+                                   onClick={() => setPlayersNextStatus(prev => ({...prev, [p.userId]: true}))}
+                                   className={`px-4 py-2 rounded-full font-bold text-sm transition-colors cursor-pointer ${isYes ? 'bg-green-500 text-white' : 'text-gray-400 hover:bg-gray-100'}`}
+                                >
+                                  Oui
+                                </button>
+                                <button 
+                                   type="button"
+                                   disabled={isRegistering}
+                                   onClick={() => setPlayersNextStatus(prev => ({...prev, [p.userId]: false}))}
+                                   className={`px-4 py-2 rounded-full font-bold text-sm transition-colors cursor-pointer ${!isYes ? 'bg-red-500 text-white' : 'text-gray-400 hover:bg-gray-100'}`}
+                                >
+                                  Non
+                                </button>
+                             </div>
+                          </div>
+                       )
+                    })}
 
-                  <div className="mt-8 space-y-4 pt-4 border-t border-gray-100">
-                     <button 
-                       onClick={handleFinalize} 
-                       disabled={isRegistering}
-                       className="w-full bg-[#25D366] hover:bg-[#1DA851] text-white font-black py-4 rounded-2xl shadow-lg transition-transform transform hover:scale-[1.02] disabled:opacity-50 flex items-center justify-center gap-2 text-lg"
-                     >
-                       {isRegistering ? 'Enregistrement en cours...' : '💬 Valider, Enregistrer et Partager'}
-                     </button>
-                  </div>
-               </div>
+                    {finalizeError && (
+                      <div className="bg-red-50 border border-red-200 text-red-700 text-sm font-bold p-3.5 rounded-2xl">
+                        ⚠️ {finalizeError}
+                      </div>
+                    )}
+
+                    <div className="mt-6 space-y-2.5 pt-4 border-t border-gray-100">
+                       <button 
+                         type="button"
+                         onClick={handleFinalize} 
+                         disabled={isRegistering}
+                         className={`w-full ${isTournamentStyle ? 'bg-blue-700 hover:bg-blue-800' : 'bg-club-green hover:bg-emerald-700'} text-white font-black py-4 rounded-2xl shadow-lg transition-transform transform hover:scale-[1.01] disabled:opacity-50 flex items-center justify-center gap-2 text-lg cursor-pointer`}
+                       >
+                         {isRegistering ? '⏳ Enregistrement en cours...' : '💾 Enregistrer les scores'}
+                       </button>
+                       <p className="text-center text-xs text-slate-500 font-medium">
+                         Les scores sont d&apos;abord enregistrés sur le serveur, puis vous pourrez partager sur WhatsApp.
+                       </p>
+                    </div>
+                 </div>
+               ) : (
+                 <div className="p-6 space-y-4">
+                    <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-center space-y-1">
+                      <p className="font-black text-emerald-900 text-base">
+                        ✅ Transmission terminée
+                      </p>
+                      <p className="text-xs font-medium text-emerald-800">
+                        Les scores{nextSession ? ' et les inscriptions à la prochaine session' : ''} sont bien sauvegardés. Vous pouvez maintenant publier sur WhatsApp.
+                      </p>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={handleShareWhatsApp}
+                      className="w-full bg-[#25D366] hover:bg-[#1DA851] text-white font-black py-4 rounded-2xl shadow-lg transition-transform transform hover:scale-[1.01] flex items-center justify-center gap-2 text-lg cursor-pointer"
+                    >
+                      💬 Partager sur WhatsApp
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowModal(false);
+                        router.push(`/session/${pool.sessionId}/results`);
+                      }}
+                      className="w-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-3.5 rounded-2xl transition-colors text-sm cursor-pointer"
+                    >
+                      📊 Voir les résultats de la session →
+                    </button>
+                 </div>
+               )}
             </div>
         </div>
       )}

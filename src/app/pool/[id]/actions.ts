@@ -37,11 +37,11 @@ export async function saveScoresAction(formData: FormData) {
   }
   if (sessionId) {
     revalidatePath(`/session/${sessionId}`);
+    revalidatePath(`/session/${sessionId}/results`);
   }
   revalidatePath(`/`);
   
   if (formData.get('redirect') === 'true' && sessionId) {
-    revalidatePath(`/session/${sessionId}/results`);
     redirect(`/session/${sessionId}/results`);
   }
 }

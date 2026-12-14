@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { toBlob } from 'html-to-image';
+import { startManualLoading, showGlobalFeedback } from '@/components/GlobalLoadingOverlay';
 
 type Props = {
   elementId?: string;
@@ -16,11 +17,18 @@ export default function WhatsAppShareButton({ elementId, elementIds, text, fileN
 
   const handleShare = async () => {
     if (isSharing) return;
+    let stopLoader: (() => void) | null = null;
     try {
       setIsSharing(true);
       
       const targetIds = elementIds || (elementId ? [elementId] : []);
       if (targetIds.length === 0) return setIsSharing(false);
+
+      stopLoader = startManualLoading({
+        title: targetIds.length > 1 ? 'Préparation des images...' : "Préparation de l'image...",
+        subtitle: 'Génération du visuel pour WhatsApp...',
+        mode: 'receiving',
+      });
 
       const files: File[] = [];
       for (let i = 0; i < targetIds.length; i++) {
@@ -44,8 +52,11 @@ export default function WhatsAppShareButton({ elementId, elementIds, text, fileN
         }
       }
 
+      stopLoader();
+      stopLoader = null;
+
       if (files.length === 0) {
-        alert("Erreur: Impossible de générer la moindre image.");
+        showGlobalFeedback("Impossible de générer l'image pour le partage.", 'error');
         setIsSharing(false);
         return;
       }
@@ -85,8 +96,9 @@ export default function WhatsAppShareButton({ elementId, elementIds, text, fileN
       }
     } catch (error) {
       console.error(error);
-      alert("Erreur détaillée : " + (error instanceof Error ? error.message : String(error)));
+      showGlobalFeedback("Erreur lors de la préparation du partage : " + (error instanceof Error ? error.message : String(error)), 'error');
     } finally {
+      if (stopLoader) stopLoader();
       setIsSharing(false);
     }
   };
