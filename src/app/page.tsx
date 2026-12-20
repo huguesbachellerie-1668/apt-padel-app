@@ -26,7 +26,10 @@ export default async function Dashboard() {
       orderBy: { date: 'asc' },
       include: {
         pools: {
-          include: { matches: true, courtReservation: true }
+          include: {
+            matches: true,
+            courtReservation: { include: { club: true } }
+          }
         },
         reservations: true
       }
@@ -48,7 +51,7 @@ export default async function Dashboard() {
       where: { userId: user.id, pool: { sessionId: { in: sessionIds } } },
       include: { 
         pool: {
-          include: { courtReservation: true }
+          include: { courtReservation: { include: { club: true } } }
         } 
       }
     })

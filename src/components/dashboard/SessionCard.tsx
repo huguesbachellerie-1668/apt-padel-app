@@ -7,7 +7,10 @@ import { Prisma } from '@prisma/client';
 type SessionWithPools = Prisma.SessionGetPayload<{
   include: {
     pools: {
-      include: { matches: true, courtReservation: true }
+      include: {
+        matches: true,
+        courtReservation: { include: { club: true } }
+      }
     },
     reservations: true
   }
@@ -17,7 +20,7 @@ type UserRegistration = Prisma.RegistrationGetPayload<Record<string, never>>;
 type UserPoolPlayer = Prisma.PoolPlayerGetPayload<{
   include: {
     pool: {
-      include: { courtReservation: true }
+      include: { courtReservation: { include: { club: true } } }
     }
   }
 }>;
@@ -174,93 +177,103 @@ export default function SessionCard({
         <a href={`/session/${activeSession.id}`} className={`block text-center text-lg font-black text-white shadow-md py-4 rounded-xl transition-all hover:scale-[1.02] ${activeSession.isTournament ? 'bg-blue-700 hover:bg-blue-800' : 'bg-club-green hover:bg-emerald-700'}`}>
             🔎  Voir la Session {activeSession.isTournament ? '(Mode Tournoi) ' : ''}👉
         </a>
-      </section>
 
-      {/* Grid Layout for Matches & Results if generated */}
-      {activeSession.status === 'POULES_GENEREES' && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          
-          {/* Card 2: My Matches Input */}
-          <section className={`${activeSession.isTournament ? 'bg-blue-50 border-blue-200' : 'bg-emerald-50 border-emerald-100'} border rounded-3xl shadow-sm p-6 text-slate-800 relative overflow-hidden group flex flex-col`}>
-              <div className={`absolute -top-10 -right-10 w-32 h-32 opacity-20 rounded-full blur-2xl group-hover:scale-150 transition-transform duration-700 ${activeSession.isTournament ? 'bg-blue-300' : 'bg-emerald-200'}`}></div>
-              <h2 className={`text-xl font-black mb-6 flex items-center gap-2 relative z-10 ${activeSession.isTournament ? 'text-blue-800' : 'text-emerald-800'}`}>
-                <span className="text-2xl">🎾</span> Saisie des Scores
-              </h2>
-              {userPoolPlayer ? (
-                <div className="space-y-4 relative z-10 flex flex-col h-full justify-between">
-                  <div className={`bg-white/60 p-5 border rounded-2xl backdrop-blur-sm flex flex-col gap-1 ${activeSession.isTournament ? 'border-blue-200' : 'border-emerald-100'}`}>
-                    <p className={`text-3xl font-black mb-2 ${activeSession.isTournament ? 'text-blue-800' : 'text-emerald-800'}`}>Poule #{userPoolPlayer.pool.level}</p>
-                    {userPoolPlayer.pool.courtReservation && (
-                      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mt-1">
-                          <div className={`bg-white px-4 py-3 rounded-xl border shadow-sm flex items-center justify-center gap-2 text-xl font-black ${activeSession.isTournament ? 'text-blue-700 border-blue-100' : 'text-emerald-700 border-emerald-100'}`}>
-                            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M4 5h16M4 19h16M4 5v14M20 5v14M12 5v14M4 12h16"></path></svg> 
-                            {userPoolPlayer.pool.courtReservation.name}
-                          </div>
-                          <div className={`bg-white px-4 py-3 rounded-xl border shadow-sm flex items-center justify-center gap-2 text-xl font-black ${activeSession.isTournament ? 'text-blue-700 border-blue-100' : 'text-emerald-700 border-emerald-100'}`}>
-                            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg> 
-                            {userPoolPlayer.pool.courtReservation.startTime}
-                          </div>
-                      </div>
-                    )}
-                  </div>
-                  <a href={`/pool/${userPoolPlayer.poolId}`} className={`block text-center text-white font-black py-4 px-6 rounded-xl transition-all transform hover:scale-105 shadow-md ${activeSession.isTournament ? 'bg-blue-700 hover:bg-blue-800' : 'bg-club-green hover:bg-emerald-700'}`}>
-                    Voir Ma Poule {activeSession.isTournament ? '(Méga Poule) ' : ''}👉
-                  </a>
-                </div>
-              ) : (
-                <div className="bg-slate-100/50 p-5 border border-slate-200 rounded-2xl text-sm font-bold text-slate-500 h-full flex items-center justify-center text-center">
-                  Reposez-vous bien. Revenez la semaine prochaine pour jouer sur les terrains !
-                </div>
-              )}
-          </section>
-
-          {/* Card 3: Session Results / Rankings */}
-          <section className="bg-slate-50 border border-slate-200 rounded-3xl shadow-sm p-6 text-slate-800 relative overflow-hidden group flex flex-col">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-slate-200 opacity-20 rounded-full blur-3xl group-hover:bg-slate-300 transition-colors"></div>
+        {/* Blocs Saisie des Scores & Résultats intégrés dans le bloc de la Session */}
+        {activeSession.status === 'POULES_GENEREES' && (
+          <div className="mt-6 pt-6 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-5">
             
-            <div className="relative z-10 flex-1 flex flex-col">
-              <h2 className="text-xl font-black mb-6 flex items-center gap-2 text-slate-800">
-                <span className="text-2xl">🏆</span> Résultats
-              </h2>
-              <div className="space-y-4 relative z-10 flex flex-col h-full justify-between">
-                {(hasFinishedPool || allPoolsFinished) && (
-                  <div className="bg-white/10 p-5 border border-white/20 rounded-2xl backdrop-blur-sm flex items-center justify-center text-center flex-1">
-                    {allPoolsFinished ? (
-                      <div className="font-bold text-club-gold">
-                        <span className="text-4xl block mb-3 drop-shadow-[0_0_10px_rgba(251,191,36,0.5)]">🎉</span>
-                        Tous les scores sont validés !<br/>Le classement final est prêt.
+            {/* Sous-bloc : Saisie des Scores */}
+            <div className={`${activeSession.isTournament ? 'bg-blue-50 border-blue-200' : 'bg-emerald-50 border-emerald-100'} border rounded-2xl shadow-sm p-5 text-slate-800 relative overflow-hidden group flex flex-col`}>
+                <div className={`absolute -top-10 -right-10 w-32 h-32 opacity-20 rounded-full blur-2xl group-hover:scale-150 transition-transform duration-700 ${activeSession.isTournament ? 'bg-blue-300' : 'bg-emerald-200'}`}></div>
+                <h3 className={`text-xl font-black mb-4 flex items-center gap-2 relative z-10 ${activeSession.isTournament ? 'text-blue-800' : 'text-emerald-800'}`}>
+                  <span className="text-2xl">🎾</span> Saisie des Scores
+                </h3>
+                {userPoolPlayer ? (
+                  <div className="space-y-4 relative z-10 flex flex-col h-full justify-between">
+                    <div className={`bg-white/75 p-4 border rounded-2xl backdrop-blur-sm flex flex-col gap-2.5 ${activeSession.isTournament ? 'border-blue-200' : 'border-emerald-100'}`}>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p className={`text-2xl sm:text-3xl font-black ${activeSession.isTournament ? 'text-blue-800' : 'text-emerald-800'}`}>
+                          Poule #{userPoolPlayer.pool.level}
+                        </p>
+                        {userPoolPlayer.pool.courtReservation?.club?.name && (
+                          <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-black border shadow-2xs ${activeSession.isTournament ? 'bg-blue-100/80 text-blue-900 border-blue-200' : 'bg-emerald-100/80 text-emerald-900 border-emerald-200'}`}>
+                            <span>📍</span>
+                            <span>{userPoolPlayer.pool.courtReservation.club.name}</span>
+                          </span>
+                        )}
                       </div>
-                    ) : (
-                      <div className="font-bold text-slate-500">
-                        Certaines poules se sont terminées.<br/>Les résultats tombent en direct !
-                      </div>
-                    )}
+                      {userPoolPlayer.pool.courtReservation && (
+                        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                            <div className={`bg-white px-4 py-2.5 rounded-xl border shadow-sm flex items-center justify-center gap-1.5 text-lg font-black ${activeSession.isTournament ? 'text-blue-700 border-blue-100' : 'text-emerald-700 border-emerald-100'}`}>
+                              <span className="text-sm font-bold opacity-75">Court n°</span>
+                              <span>{userPoolPlayer.pool.courtReservation.name}</span>
+                            </div>
+                            <div className={`bg-white px-4 py-2.5 rounded-xl border shadow-sm flex items-center justify-center gap-2 text-lg font-black ${activeSession.isTournament ? 'text-blue-700 border-blue-100' : 'text-emerald-700 border-emerald-100'}`}>
+                              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg> 
+                              <span>{userPoolPlayer.pool.courtReservation.startTime}</span>
+                            </div>
+                        </div>
+                      )}
+                    </div>
+                    <a href={`/pool/${userPoolPlayer.poolId}`} className={`block text-center text-white font-black py-4 px-6 rounded-xl transition-all transform hover:scale-[1.02] shadow-md ${activeSession.isTournament ? 'bg-blue-700 hover:bg-blue-800' : 'bg-club-green hover:bg-emerald-700'}`}>
+                      Voir Ma Poule {activeSession.isTournament ? '(Méga Poule) ' : ''}👉
+                    </a>
                   </div>
-                )}
-                {allPoolsFinished ? (
-                  <a href={`/session/${activeSession.id}/results`} className={`block text-center font-black py-4 px-6 rounded-xl transition-transform transform hover:scale-105 shadow-sm bg-club-gold text-slate-900 hover:bg-yellow-500`}>
-                    Consulter les résultats définitifs
-                  </a>
                 ) : (
-                  <div className="bg-slate-100 text-center font-bold py-4 px-6 rounded-xl text-slate-400 cursor-not-allowed border border-slate-200">
-                    Les résultats seront disponibles à la fin de toutes les poules
+                  <div className="bg-slate-100/50 p-5 border border-slate-200 rounded-2xl text-sm font-bold text-slate-500 h-full flex items-center justify-center text-center">
+                    Reposez-vous bien. Revenez la semaine prochaine pour jouer sur les terrains !
                   </div>
                 )}
+            </div>
+
+            {/* Sous-bloc : Résultats */}
+            <div className="bg-slate-50 border border-slate-200 rounded-2xl shadow-sm p-5 text-slate-800 relative overflow-hidden group flex flex-col">
+              <div className="absolute top-0 right-0 w-32 h-32 bg-slate-200 opacity-20 rounded-full blur-3xl group-hover:bg-slate-300 transition-colors"></div>
+              
+              <div className="relative z-10 flex-1 flex flex-col">
+                <h3 className="text-xl font-black mb-4 flex items-center gap-2 text-slate-800">
+                  <span className="text-2xl">🏆</span> Résultats
+                </h3>
+                <div className="space-y-4 relative z-10 flex flex-col h-full justify-between">
+                  {(hasFinishedPool || allPoolsFinished) && (
+                    <div className="bg-white/60 p-5 border border-slate-200/70 rounded-2xl backdrop-blur-sm flex items-center justify-center text-center flex-1">
+                      {allPoolsFinished ? (
+                        <div className="font-bold text-club-gold">
+                          <span className="text-4xl block mb-3 drop-shadow-[0_0_10px_rgba(251,191,36,0.5)]">🎉</span>
+                          Tous les scores sont validés !<br/>Le classement final est prêt.
+                        </div>
+                      ) : (
+                        <div className="font-bold text-slate-500">
+                          Certaines poules se sont terminées.<br/>Les résultats tombent en direct !
+                        </div>
+                      )}
+                    </div>
+                  )}
+                  {allPoolsFinished ? (
+                    <a href={`/session/${activeSession.id}/results`} className="block text-center font-black py-4 px-6 rounded-xl transition-transform transform hover:scale-[1.02] shadow-sm bg-club-gold text-slate-900 hover:bg-yellow-500">
+                      Consulter les résultats définitifs
+                    </a>
+                  ) : (
+                    <div className="bg-slate-100 text-center font-bold py-4 px-6 rounded-xl text-slate-400 cursor-not-allowed border border-slate-200">
+                      Les résultats seront disponibles à la fin de toutes les poules
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
-          </section>
-        </div>
-      )}
+          </div>
+        )}
 
-      {/* Obsolete Pools Message */}
-      {activeSession.status === 'POULES_EN_ATTENTE' && (
-        <div className="bg-red-50 border border-red-200 rounded-3xl p-8 text-center text-red-700 shadow-sm relative overflow-hidden">
-            <div className="text-4xl mb-4 animate-bounce">🚨</div>
-            <h2 className="text-2xl font-black mb-2">NOUVELLES POULES EN ATTENTE</h2>
-            <p className="font-bold mb-1">Un ou plusieurs joueurs se sont désinscrits à la dernière minute.</p>
-            <p className="text-red-600">Les anciennes poules sont devenues obsolètes et seront recalculées par l&apos;équipe d&apos;organisation au plus vite.</p>
-        </div>
-      )}
+        {/* Obsolete Pools Message */}
+        {activeSession.status === 'POULES_EN_ATTENTE' && (
+          <div className="mt-6 bg-red-50 border border-red-200 rounded-2xl p-6 text-center text-red-700 shadow-sm relative overflow-hidden">
+              <div className="text-4xl mb-3 animate-bounce">🚨</div>
+              <h3 className="text-xl font-black mb-2">NOUVELLES POULES EN ATTENTE</h3>
+              <p className="font-bold mb-1 text-sm">Un ou plusieurs joueurs se sont désinscrits à la dernière minute.</p>
+              <p className="text-red-600 text-sm">Les anciennes poules sont devenues obsolètes et seront recalculées par l&apos;équipe d&apos;organisation au plus vite.</p>
+          </div>
+        )}
+      </section>
     </div>
   );
 }
