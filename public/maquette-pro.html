@@ -2330,7 +2330,13 @@
                 <div>
                   <span class="badge badge-tournoi" style="margin-bottom:6px;">${me.role} · Rang #4</span>
                   <h1 class="hero-title">${me.nick.toUpperCase()} ${STAR_SVG}</h1>
-                  <div style="font-size:13px;color:rgba(255,255,255,0.8);">${me.name} · ${me.phone} · ${me.email}</div>
+                  <div style="font-size:13px;color:rgba(255,255,255,0.8);">${me.name} · Membre depuis septembre 2023</div>
+                  <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;">
+                    <span class="badge" style="background:rgba(255,255,255,0.12);color:#fff;border:1px solid rgba(255,255,255,0.18);">Actuelle : 29,42 pts</span>
+                    <span class="badge" style="background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.85);border:1px solid rgba(255,255,255,0.14);">2025-2026 : 29,05 pts</span>
+                    <span class="badge" style="background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.85);border:1px solid rgba(255,255,255,0.14);">2024-2025 : ${me.hist2425 || '29,10'} pts</span>
+                    <span class="badge" style="background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.85);border:1px solid rgba(255,255,255,0.14);">2023-2024 : ${me.hist2324 || '28,20'} pts</span>
+                  </div>
                 </div>
               </div>
               <div style="position:relative;z-index:2;text-align:right;">
@@ -2341,66 +2347,192 @@
               </div>
             </div>
 
-            <div class="card-pad grid-2">
-              <div>
-                <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);margin-bottom:10px;">Évolution de la moyenne</div>
-                <svg viewBox="0 0 320 120" style="width:100%;height:auto;background:var(--surface-soft);border:1px solid var(--border);border-radius:14px;padding:10px;">
-                  <defs>
-                    <linearGradient id="gArea" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stop-color="#1C82C9" stop-opacity="0.28"/>
-                      <stop offset="100%" stop-color="#1C82C9" stop-opacity="0"/>
-                    </linearGradient>
-                  </defs>
-                  <path d="M12 92 L62 78 L112 82 L162 56 L212 48 L262 34 L308 24 L308 110 L12 110 Z" fill="url(#gArea)"/>
-                  <path d="M12 92 L62 78 L112 82 L162 56 L212 48 L262 34 L308 24" fill="none" stroke="#1C82C9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-                  <circle cx="308" cy="24" r="5" fill="#F06D16" stroke="#fff" stroke-width="2"/>
-                </svg>
-              </div>
-              <div class="stack-sm">
-                <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);">Bilan matchs (36 joués)</div>
-                <div style="display:flex;align-items:center;gap:18px;background:var(--surface-soft);border:1px solid var(--border);border-radius:14px;padding:14px 16px;">
-                  <!-- Camembert SVG (Victoires 64% / Nuls 14% / Défaites 22%) -->
-                  <div style="position:relative;width:108px;height:108px;flex-shrink:0;">
-                    <svg viewBox="0 0 120 120" style="width:108px;height:108px;transform:rotate(-90deg);">
-                      <circle cx="60" cy="60" r="44" fill="none" stroke="#E2E8F0" stroke-width="18" />
-                      <!-- Victoires : 63.9% (176.6 / 276.5) -->
-                      <circle cx="60" cy="60" r="44" fill="none" stroke="#0E8F5B" stroke-width="18" stroke-dasharray="176.6 276.5" stroke-dashoffset="0" />
-                      <!-- Nuls : 13.9% (38.4 / 276.5) -->
-                      <circle cx="60" cy="60" r="44" fill="none" stroke="#E5A410" stroke-width="18" stroke-dasharray="38.4 276.5" stroke-dashoffset="-176.6" />
-                      <!-- Défaites : 22.2% (61.5 / 276.5) -->
-                      <circle cx="60" cy="60" r="44" fill="none" stroke="#DC2626" stroke-width="18" stroke-dasharray="61.5 276.5" stroke-dashoffset="-215.0" />
-                    </svg>
-                    <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;">
-                      <span class="font-display tabular" style="font-size:24px;font-weight:800;color:var(--navy-900);line-height:1;">64%</span>
-                      <span style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:var(--text-muted);margin-top:2px;">Victoires</span>
-                    </div>
+            <!-- 3 KPIS + CAMEMBERT BILAN MATCHS -->
+            <div class="card-pad stack-md">
+              <div class="grid-2" style="gap:14px;">
+                <!-- Camembert Bilan matchs -->
+                <div style="display:flex;flex-direction:column;gap:8px;">
+                  <div style="font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);">
+                    Bilan matchs (36 joués · 194 jeux)
                   </div>
-                  <!-- Légende détaillée -->
-                  <div style="flex:1;display:flex;flex-direction:column;gap:8px;font-size:12.5px;">
-                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-                      <span style="display:inline-flex;align-items:center;gap:7px;font-weight:700;color:var(--navy-900);">
-                        <span style="width:10px;height:10px;border-radius:3px;background:#0E8F5B;display:inline-block;"></span>
-                        Victoires
-                      </span>
-                      <span class="tabular" style="font-weight:800;color:#0E8F5B;">23 · 64%</span>
+                  <div style="display:flex;align-items:center;gap:18px;background:var(--surface-soft);border:1px solid var(--border);border-radius:16px;padding:14px 16px;flex:1;">
+                    <div style="position:relative;width:108px;height:108px;flex-shrink:0;">
+                      <svg viewBox="0 0 120 120" style="width:108px;height:108px;transform:rotate(-90deg);">
+                        <circle cx="60" cy="60" r="44" fill="none" stroke="#E2E8F0" stroke-width="18" />
+                        <circle cx="60" cy="60" r="44" fill="none" stroke="#0E8F5B" stroke-width="18" stroke-dasharray="176.6 276.5" stroke-dashoffset="0" />
+                        <circle cx="60" cy="60" r="44" fill="none" stroke="#E5A410" stroke-width="18" stroke-dasharray="38.4 276.5" stroke-dashoffset="-176.6" />
+                        <circle cx="60" cy="60" r="44" fill="none" stroke="#DC2626" stroke-width="18" stroke-dasharray="61.5 276.5" stroke-dashoffset="-215.0" />
+                      </svg>
+                      <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;">
+                        <span class="font-display tabular" style="font-size:24px;font-weight:800;color:var(--navy-900);line-height:1;">64%</span>
+                        <span style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:var(--text-muted);margin-top:2px;">Victoires</span>
+                      </div>
                     </div>
-                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-                      <span style="display:inline-flex;align-items:center;gap:7px;font-weight:700;color:var(--navy-900);">
-                        <span style="width:10px;height:10px;border-radius:3px;background:#E5A410;display:inline-block;"></span>
-                        Nuls
-                      </span>
-                      <span class="tabular" style="font-weight:800;color:#B47B05;">5 · 14%</span>
-                    </div>
-                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-                      <span style="display:inline-flex;align-items:center;gap:7px;font-weight:700;color:var(--navy-900);">
-                        <span style="width:10px;height:10px;border-radius:3px;background:#DC2626;display:inline-block;"></span>
-                        Défaites
-                      </span>
-                      <span class="tabular" style="font-weight:800;color:#DC2626;">8 · 22%</span>
+                    <div style="flex:1;display:flex;flex-direction:column;gap:8px;font-size:12.5px;">
+                      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                        <span style="display:inline-flex;align-items:center;gap:7px;font-weight:700;color:var(--navy-900);">
+                          <span style="width:10px;height:10px;border-radius:3px;background:#0E8F5B;display:inline-block;"></span>Victoires
+                        </span>
+                        <span class="tabular" style="font-weight:800;color:#0E8F5B;">23 · 64%</span>
+                      </div>
+                      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                        <span style="display:inline-flex;align-items:center;gap:7px;font-weight:700;color:var(--navy-900);">
+                          <span style="width:10px;height:10px;border-radius:3px;background:#E5A410;display:inline-block;"></span>Nuls
+                        </span>
+                        <span class="tabular" style="font-weight:800;color:#B47B05;">5 · 14%</span>
+                      </div>
+                      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                        <span style="display:inline-flex;align-items:center;gap:7px;font-weight:700;color:var(--navy-900);">
+                          <span style="width:10px;height:10px;border-radius:3px;background:#DC2626;display:inline-block;"></span>Défaites
+                        </span>
+                        <span class="tabular" style="font-weight:800;color:#DC2626;">8 · 22%</span>
+                      </div>
                     </div>
                   </div>
                 </div>
+
+                <!-- Meilleure Poule + Sessions + Matchs -->
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                  <div style="background:var(--surface-soft);border:1px solid var(--border);border-radius:16px;padding:16px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;">
+                    <span style="font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);">Meilleure Poule</span>
+                    <span style="font-size:10px;color:var(--text-muted);margin-bottom:4px;">Saison 2026-2027</span>
+                    <span class="font-display tabular" style="font-size:42px;font-weight:800;color:var(--court-600);line-height:1;">#1</span>
+                    <span style="font-size:11px;color:var(--text-secondary);margin-top:4px;">Niveau max atteint</span>
+                  </div>
+                  <div style="background:var(--surface-soft);border:1px solid var(--border);border-radius:16px;padding:16px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;">
+                    <span style="font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);">Sessions jouées</span>
+                    <span style="font-size:10px;color:var(--text-muted);margin-bottom:4px;">Saison 2026-2027</span>
+                    <span class="font-display tabular" style="font-size:42px;font-weight:800;color:var(--navy-900);line-height:1;">12</span>
+                    <span style="font-size:11px;color:var(--text-secondary);margin-top:4px;">4 TOP · 1 FLOP</span>
+                  </div>
+                </div>
               </div>
+
+              <!-- MEILLEUR PARTENAIRE & LA BÊTE NOIRE -->
+              <div class="grid-2" style="gap:14px;">
+                <div style="background:linear-gradient(135deg,#F2FBF7 0%,#E6F7F0 100%);border:1px solid #BCE9D6;border-radius:18px;padding:18px;display:flex;align-items:center;justify-content:space-between;gap:14px;">
+                  <div>
+                    <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:#0E8F5B;display:flex;align-items:center;gap:6px;">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                      Meilleur Partenaire
+                    </div>
+                    <div class="font-display" style="font-size:30px;font-weight:800;color:#0A5C3B;line-height:1.1;margin-top:4px;">PACO</div>
+                    <div style="font-size:13px;font-weight:700;color:#147850;margin-top:2px;">9 victoires remportées ensemble</div>
+                    <div style="font-size:11px;font-weight:600;color:#1E9665;margin-top:2px;">11 matchs joués en équipe (82% victoires)</div>
+                  </div>
+                  <div class="avatar-circle lg slate">PA</div>
+                </div>
+
+                <div style="background:linear-gradient(135deg,#FFF7F7 0%,#FEECEB 100%);border:1px solid #FECACA;border-radius:18px;padding:18px;display:flex;align-items:center;justify-content:space-between;gap:14px;">
+                  <div>
+                    <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:#DC2626;display:flex;align-items:center;gap:6px;">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                      La Bête Noire
+                    </div>
+                    <div class="font-display" style="font-size:30px;font-weight:800;color:#991B1B;line-height:1.1;margin-top:4px;">HUGOD</div>
+                    <div style="font-size:13px;font-weight:700;color:#B91C1C;margin-top:2px;">6 défaites en face à face</div>
+                    <div style="font-size:11px;font-weight:600;color:#DC2626;margin-top:2px;">Joué contre 8 fois cette saison</div>
+                  </div>
+                  <div class="avatar-circle lg gold">HD</div>
+                </div>
+              </div>
+
+              <!-- LES 2 COURBES : ÉVOLUTION DE LA MOYENNE + ÉVOLUTION DU CLASSEMENT -->
+              <div class="grid-2" style="gap:14px;">
+                <div>
+                  <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;">
+                    <span style="font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);">Évolution de la moyenne</span>
+                    <span class="tabular" style="font-size:12px;font-weight:800;color:var(--court-600);">27,8 → 29,42 pts</span>
+                  </div>
+                  <svg viewBox="0 0 320 132" style="width:100%;height:auto;background:var(--surface-soft);border:1px solid var(--border);border-radius:16px;padding:10px;">
+                    <defs>
+                      <linearGradient id="gArea" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#1C82C9" stop-opacity="0.28"/>
+                        <stop offset="100%" stop-color="#1C82C9" stop-opacity="0"/>
+                      </linearGradient>
+                    </defs>
+                    <line x1="28" y1="24" x2="308" y2="24" stroke="#E2E8F0" stroke-dasharray="3 3"/>
+                    <line x1="28" y1="62" x2="308" y2="62" stroke="#E2E8F0" stroke-dasharray="3 3"/>
+                    <line x1="28" y1="100" x2="308" y2="100" stroke="#E2E8F0" stroke-dasharray="3 3"/>
+                    <text x="4" y="28" fill="#7F91AA" font-size="9" font-weight="700">30</text>
+                    <text x="4" y="66" fill="#7F91AA" font-size="9" font-weight="700">28</text>
+                    <text x="4" y="104" fill="#7F91AA" font-size="9" font-weight="700">26</text>
+                    <path d="M32 92 L78 78 L124 82 L170 56 L216 48 L262 34 L304 26 L304 110 L32 110 Z" fill="url(#gArea)"/>
+                    <path d="M32 92 L78 78 L124 82 L170 56 L216 48 L262 34 L304 26" fill="none" stroke="#1C82C9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="304" cy="26" r="5" fill="#1C82C9" stroke="#fff" stroke-width="2"/>
+                    <text x="32" y="124" fill="#7F91AA" font-size="9" font-weight="600">Oct</text>
+                    <text x="164" y="124" fill="#7F91AA" font-size="9" font-weight="600">Nov</text>
+                    <text x="288" y="124" fill="#7F91AA" font-size="9" font-weight="600">Déc</text>
+                  </svg>
+                </div>
+
+                <div>
+                  <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;">
+                    <span style="font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);">Évolution du classement</span>
+                    <span class="tabular" style="font-size:12px;font-weight:800;color:var(--pala-600);">#9 → #4 (+5)</span>
+                  </div>
+                  <svg viewBox="0 0 320 132" style="width:100%;height:auto;background:var(--surface-soft);border:1px solid var(--border);border-radius:16px;padding:10px;">
+                    <defs>
+                      <linearGradient id="gRank" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#F06D16" stop-opacity="0.24"/>
+                        <stop offset="100%" stop-color="#F06D16" stop-opacity="0"/>
+                      </linearGradient>
+                    </defs>
+                    <line x1="28" y1="20" x2="308" y2="20" stroke="#E2E8F0" stroke-dasharray="3 3"/>
+                    <line x1="28" y1="58" x2="308" y2="58" stroke="#E2E8F0" stroke-dasharray="3 3"/>
+                    <line x1="28" y1="96" x2="308" y2="96" stroke="#E2E8F0" stroke-dasharray="3 3"/>
+                    <text x="4" y="24" fill="#7F91AA" font-size="9" font-weight="700">#1</text>
+                    <text x="4" y="62" fill="#7F91AA" font-size="9" font-weight="700">#5</text>
+                    <text x="2" y="100" fill="#7F91AA" font-size="9" font-weight="700">#10</text>
+                    <path d="M32 88 L78 80 L124 72 L170 64 L216 58 L262 50 L304 46 L304 110 L32 110 Z" fill="url(#gRank)"/>
+                    <path d="M32 88 L78 80 L124 72 L170 64 L216 58 L262 50 L304 46" fill="none" stroke="#F06D16" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="304" cy="46" r="5" fill="#F06D16" stroke="#fff" stroke-width="2"/>
+                    <text x="32" y="124" fill="#7F91AA" font-size="9" font-weight="600">Oct</text>
+                    <text x="164" y="124" fill="#7F91AA" font-size="9" font-weight="600">Nov</text>
+                    <text x="288" y="124" fill="#7F91AA" font-size="9" font-weight="600">Déc</text>
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ARCHIVES DU JOUEUR -->
+          <div class="card card-pad stack-sm">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+              <div>
+                <div class="section-eyebrow">Historique individuel</div>
+                <h2 class="font-display" style="font-size:26px;font-weight:800;color:var(--navy-900);">ARCHIVES DU JOUEUR</h2>
+              </div>
+              <span class="badge badge-neutral">12 sessions enregistrées</span>
+            </div>
+            <div class="stack-sm" style="gap:10px;">
+              ${[
+                { pool: 2, date: 'Dimanche 13 décembre 2026', seed: 2, court: '4', venue: 'BigPadel', avg: '31,67', tournoi: true },
+                { pool: 2, date: 'Dimanche 6 décembre 2026', seed: 1, court: '2', venue: '4 Padel M', avg: '29,33', tournoi: false },
+                { pool: 1, date: 'Dimanche 29 novembre 2026', seed: 4, court: '1', venue: '4 Padel M', avg: '26,67', tournoi: false },
+                { pool: 2, date: 'Dimanche 22 novembre 2026', seed: 2, court: '5', venue: 'BigPadel', avg: '32,00', tournoi: false }
+              ].map(a => `
+                <div onclick="go('results')" style="cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-radius:16px;border:1px solid var(--border);background:var(--surface-soft);transition:all 0.15s ease;">
+                  <div style="display:flex;align-items:center;gap:14px;">
+                    <div class="font-display" style="background:var(--navy-900);color:#fff;font-size:20px;font-weight:800;padding:8px 14px;border-radius:12px;min-width:86px;text-align:center;">
+                      POULE #${a.pool}
+                    </div>
+                    <div>
+                      <div style="font-size:14.5px;font-weight:800;color:var(--navy-900);display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+                        ${a.date}
+                        ${a.tournoi ? '<span class="badge badge-court" style="font-size:10px;padding:2px 7px;">Tournoi</span>' : ''}
+                      </div>
+                      <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">
+                        Seed #${a.seed} · Court n° ${a.court} · ${a.venue}
+                      </div>
+                    </div>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:12px;">
+                    <span class="tabular" style="font-size:14px;font-weight:800;color:var(--court-600);">${a.avg} pts</span>
+                    <span style="color:var(--pala-600);">${ARROW_SVG}</span>
+                  </div>
+                </div>
+              `).join('')}
             </div>
           </div>
         </div>
