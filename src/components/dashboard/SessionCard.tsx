@@ -12,7 +12,9 @@ type SessionWithPools = Prisma.SessionGetPayload<{
         courtReservation: { include: { club: true } }
       }
     },
-    reservations: true
+    reservations: {
+      include: { club: true }
+    }
   }
 }>;
 
@@ -59,6 +61,28 @@ export default function SessionCard({
   let sessionTitle = isToday ? "Session Aujourd'hui" : (index === 0 ? "Prochaine Session" : "Session Suivante");
   if (isPast) sessionTitle = "Dernière Session jouée";
 
+  const rawDatePart = new Date(activeSession.date).toLocaleDateString('fr-FR', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long'
+  });
+  const datePart = rawDatePart.charAt(0).toUpperCase() + rawDatePart.slice(1);
+
+  const earliestResTime = activeSession.reservations && activeSession.reservations.length > 0
+    ? [...activeSession.reservations].map(r => r.startTime).filter(Boolean).sort()[0]
+    : null;
+  const timePart = earliestResTime
+    ? earliestResTime.replace(':', 'h')
+    : new Date(activeSession.date).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }).replace(':', 'h');
+
+  const sessionClubNames = Array.from(
+    new Set(
+      (activeSession.reservations || [])
+        .map(r => r.club?.name)
+        .filter((name): name is string => Boolean(name))
+    )
+  );
+
   return (
     <div className="space-y-6">
       {index > 0 && <hr className="my-10 border-slate-200" />}
@@ -83,18 +107,13 @@ export default function SessionCard({
         </div>
         
         <div className="flex flex-wrap items-center gap-3 mb-5">
-          <p className={`text-md font-black capitalize p-3 rounded-xl border inline-block m-0 ${activeSession.isTournament ? 'text-blue-800 bg-blue-50 border-blue-200' : 'text-club-green bg-club-green-light/50 border-club-green-light'}`}>
-             {(() => {
-               const datePart = new Date(activeSession.date).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
-               const earliestResTime = activeSession.reservations && activeSession.reservations.length > 0
-                 ? [...activeSession.reservations].map(r => r.startTime).filter(Boolean).sort()[0]
-                 : null;
-               const timePart = earliestResTime
-                 ? earliestResTime.replace(':', 'h')
-                 : new Date(activeSession.date).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }).replace(':', 'h');
-               return `${datePart} à partir de ${timePart}`;
-             })()}
-          </p>
+          <div className={`text-md font-black p-3.5 rounded-xl border inline-flex flex-col gap-0.5 leading-snug ${activeSession.isTournament ? 'text-blue-800 bg-blue-50 border-blue-200' : 'text-club-green bg-club-green-light/50 border-club-green-light'}`}>
+            <span>{datePart}</span>
+            {sessionClubNames.length > 0 && (
+              <span>{sessionClubNames.join(' / ')}</span>
+            )}
+            <span>À partir de {timePart}</span>
+          </div>
         </div>
 
         {activeSession.status === 'INSCRIPTIONS_OUVERTES' && !isToday && (
@@ -174,19 +193,21 @@ export default function SessionCard({
           </div>
         )}
         
-        <a href={`/session/${activeSession.id}`} className={`block text-center text-lg font-black text-white shadow-md py-4 rounded-xl transition-all hover:scale-[1.02] ${activeSession.isTournament ? 'bg-blue-700 hover:bg-blue-800' : 'bg-club-green hover:bg-emerald-700'}`}>
-            🔎  Voir la Session {activeSession.isTournament ? '(Mode Tournoi) ' : ''}👉
-        </a>
+        {activeSession.status !== 'POULES_GENEREES' && (
+          <a href={`/session/${activeSession.id}`} className={`block text-center text-lg font-black text-white shadow-md py-4 rounded-xl transition-all hover:scale-[1.02] ${activeSession.isTournament ? 'bg-blue-700 hover:bg-blue-800' : 'bg-club-green hover:bg-emerald-700'}`}>
+              🔎  Voir la Session {activeSession.isTournament ? '(Mode Tournoi) ' : ''}👉
+          </a>
+        )}
 
-        {/* Blocs Saisie des Scores & Résultats intégrés dans le bloc de la Session */}
+        {/* Blocs Ma Poule & Résultats intégrés dans le bloc de la Session */}
         {activeSession.status === 'POULES_GENEREES' && (
-          <div className="mt-6 pt-6 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             
-            {/* Sous-bloc : Saisie des Scores */}
+            {/* Sous-bloc : Ma Poule */}
             <div className={`${activeSession.isTournament ? 'bg-blue-50 border-blue-200' : 'bg-emerald-50 border-emerald-100'} border rounded-2xl shadow-sm p-5 text-slate-800 relative overflow-hidden group flex flex-col`}>
                 <div className={`absolute -top-10 -right-10 w-32 h-32 opacity-20 rounded-full blur-2xl group-hover:scale-150 transition-transform duration-700 ${activeSession.isTournament ? 'bg-blue-300' : 'bg-emerald-200'}`}></div>
                 <h3 className={`text-xl font-black mb-4 flex items-center gap-2 relative z-10 ${activeSession.isTournament ? 'text-blue-800' : 'text-emerald-800'}`}>
-                  <span className="text-2xl">🎾</span> Saisie des Scores
+                  <span className="text-2xl">🎾</span> Ma Poule
                 </h3>
                 {userPoolPlayer ? (
                   <div className="space-y-4 relative z-10 flex flex-col h-full justify-between">
@@ -215,13 +236,23 @@ export default function SessionCard({
                         </div>
                       )}
                     </div>
-                    <a href={`/pool/${userPoolPlayer.poolId}`} className={`block text-center text-white font-black py-4 px-6 rounded-xl transition-all transform hover:scale-[1.02] shadow-md ${activeSession.isTournament ? 'bg-blue-700 hover:bg-blue-800' : 'bg-club-green hover:bg-emerald-700'}`}>
-                      Voir Ma Poule {activeSession.isTournament ? '(Méga Poule) ' : ''}👉
-                    </a>
+                    <div className="space-y-3">
+                      <a href={`/pool/${userPoolPlayer.poolId}`} className={`block text-center text-white font-black py-4 px-6 rounded-xl transition-all transform hover:scale-[1.02] shadow-md ${activeSession.isTournament ? 'bg-blue-700 hover:bg-blue-800' : 'bg-club-green hover:bg-emerald-700'}`}>
+                        Voir Ma Poule {activeSession.isTournament ? '(Méga Poule) ' : ''}👉
+                      </a>
+                      <a href={`/session/${activeSession.id}`} className={`block text-center text-base font-black py-3.5 px-6 rounded-xl border-2 transition-all hover:scale-[1.02] shadow-sm bg-white ${activeSession.isTournament ? 'text-blue-800 border-blue-200 hover:bg-blue-50' : 'text-club-green border-emerald-200 hover:bg-emerald-50/70'}`}>
+                        🔎 Voir la Session {activeSession.isTournament ? '(Mode Tournoi) ' : ''}👉
+                      </a>
+                    </div>
                   </div>
                 ) : (
-                  <div className="bg-slate-100/50 p-5 border border-slate-200 rounded-2xl text-sm font-bold text-slate-500 h-full flex items-center justify-center text-center">
-                    Reposez-vous bien. Revenez la semaine prochaine pour jouer sur les terrains !
+                  <div className="space-y-4 relative z-10 flex flex-col h-full justify-between">
+                    <div className="bg-slate-100/50 p-5 border border-slate-200 rounded-2xl text-sm font-bold text-slate-500 flex-1 flex items-center justify-center text-center">
+                      Reposez-vous bien. Revenez la semaine prochaine pour jouer sur les terrains !
+                    </div>
+                    <a href={`/session/${activeSession.id}`} className={`block text-center text-base font-black text-white shadow-md py-3.5 px-6 rounded-xl transition-all hover:scale-[1.02] ${activeSession.isTournament ? 'bg-blue-700 hover:bg-blue-800' : 'bg-club-green hover:bg-emerald-700'}`}>
+                      🔎 Voir la Session {activeSession.isTournament ? '(Mode Tournoi) ' : ''}👉
+                    </a>
                   </div>
                 )}
             </div>

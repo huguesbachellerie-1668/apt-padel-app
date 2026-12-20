@@ -31,7 +31,9 @@ export default async function Dashboard() {
             courtReservation: { include: { club: true } }
           }
         },
-        reservations: true
+        reservations: {
+          include: { club: true }
+        }
       }
     })
   ]);
