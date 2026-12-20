@@ -42,31 +42,54 @@ export default async function PlayerProfilePage({ params }: { params: Promise<{ 
 
   if (!player) return <div className="text-center p-10 font-bold text-gray-500">Joueur introuvable</div>;
 
-  // Fetch all completed pools/matches for this user
-  const poolPlayers = await prisma.poolPlayer.findMany({
-    where: { 
-      userId: player.id,
-      pool: { session: { status: 'TERMINEE' } }
-    },
-    orderBy: {
-      pool: { session: { date: 'desc' } }
-    },
-    include: {
-      pool: {
-        include: {
-          session: true,
-          matches: {
-            include: {
-              team1Player1: true,
-              team1Player2: true,
-              team2Player1: true,
-              team2Player2: true
-            }
+  // Fetch all completed pools for this user AND all matches where this user actually played
+  // (Crucial for Tournament mode where a player's 3 matches span both pools of a Méga Poule!)
+  const [poolPlayers, playerMatches] = await Promise.all([
+    prisma.poolPlayer.findMany({
+      where: { 
+        userId: player.id,
+        pool: { session: { status: 'TERMINEE' } }
+      },
+      orderBy: {
+        pool: { session: { date: 'desc' } }
+      },
+      include: {
+        pool: {
+          include: {
+            session: true
           }
         }
       }
-    }
-  });
+    }),
+    prisma.match.findMany({
+      where: {
+        pool: { session: { status: 'TERMINEE', isCounted: true } },
+        OR: [
+          { team1Player1Id: player.id },
+          { team1Player2Id: player.id },
+          { team2Player1Id: player.id },
+          { team2Player2Id: player.id }
+        ]
+      },
+      include: {
+        pool: {
+          select: { sessionId: true, level: true }
+        },
+        team1Player1: true,
+        team1Player2: true,
+        team2Player1: true,
+        team2Player2: true
+      }
+    })
+  ]);
+
+  const matchesBySessionId = new Map<string, typeof playerMatches>();
+  for (const m of playerMatches) {
+    const sid = m.pool.sessionId;
+    const list = matchesBySessionId.get(sid) || [];
+    list.push(m);
+    matchesBySessionId.set(sid, list);
+  }
 
   const teammateStats = new Map<string, { user: Prisma.UserGetPayload<Record<string, never>>, totalPoints: number, matchesPlayed: number, winsTogether: number }>();
   const opponentStats = new Map<string, { user: Prisma.UserGetPayload<Record<string, never>>, lossesAgainst: number, matchesAgainst: number }>();
@@ -90,7 +113,8 @@ export default async function PlayerProfilePage({ params }: { params: Promise<{ 
   for (const pp of currentSeasonPoolPlayers) {
     if (pp.pool.level < bestPoolReached) bestPoolReached = pp.pool.level;
 
-    for (const match of pp.pool.matches) {
+    const sessionMatches = matchesBySessionId.get(pp.pool.sessionId) || [];
+    for (const match of sessionMatches) {
       const isTeam1 = match.team1Player1Id === player.id || match.team1Player2Id === player.id;
       const isTeam2 = match.team2Player1Id === player.id || match.team2Player2Id === player.id;
       if (!isTeam1 && !isTeam2) continue;
@@ -194,7 +218,8 @@ export default async function PlayerProfilePage({ params }: { params: Promise<{ 
   for (const pp of chronologicalPools) {
     let sessionPoints = 0;
     let validMatches = 0;
-    for (const match of pp.pool.matches) {
+    const sessionMatches = matchesBySessionId.get(pp.pool.sessionId) || [];
+    for (const match of sessionMatches) {
       const isTeam1 = match.team1Player1Id === player.id || match.team1Player2Id === player.id;
       const isTeam2 = match.team2Player1Id === player.id || match.team2Player2Id === player.id;
       if (!isTeam1 && !isTeam2) continue;
@@ -541,9 +566,9 @@ export default async function PlayerProfilePage({ params }: { params: Promise<{ 
                   {bestTeammate.user.nickname || bestTeammate.user.name}
                 </Link>
                 <p className="text-green-600 font-medium mt-2">
-                  <strong className="text-green-800">{bestTeammate.winsTogether} victoires</strong> remportées ensemble !
+                  <strong className="text-green-800">{bestTeammate.winsTogether} {bestTeammate.winsTogether > 1 ? 'victoires' : 'victoire'}</strong> {bestTeammate.winsTogether > 1 ? 'remportées' : 'remportée'} ensemble !
                 </p>
-                <p className="text-xs text-green-500/80 mt-1 uppercase tracking-wider font-bold">Joué {bestTeammate.matchesPlayed} matchs en équipe</p>
+                <p className="text-xs text-green-500/80 mt-1 uppercase tracking-wider font-bold">Joué {bestTeammate.matchesPlayed} {bestTeammate.matchesPlayed > 1 ? 'matchs' : 'match'} en équipe</p>
               </div>
             ) : (
               <div className="text-gray-400 text-sm italic">Pas encore assez de matchs joués.</div>
@@ -560,7 +585,7 @@ export default async function PlayerProfilePage({ params }: { params: Promise<{ 
                   {nemesis.user.nickname || nemesis.user.name}
                 </Link>
                 <p className="text-red-600 font-medium mt-2">
-                  <strong className="text-red-800">{nemesis.lossesAgainst} défaites</strong> en face à face.
+                  <strong className="text-red-800">{nemesis.lossesAgainst} {nemesis.lossesAgainst > 1 ? 'défaites' : 'défaite'}</strong> en face à face.
                 </p>
                 <p className="text-xs text-red-500/80 mt-1 uppercase tracking-wider font-bold">Joué contre {nemesis.matchesAgainst} fois</p>
               </div>

@@ -43,7 +43,7 @@ export default function StatsCard({ user, rank }: StatsCardProps) {
         </div>
         <a href={`/profile/${user.id}`} className="bg-slate-50 hover:bg-slate-100 rounded-2xl p-4 flex flex-col items-center justify-center shadow-sm transform transition-transform hover:scale-105 border border-slate-200">
           <UserIcon className="text-slate-500 mb-1" size={28} />
-          <span className="text-xs text-slate-600 uppercase font-black tracking-widest text-center mt-1">Stats Complètes</span>
+          <span className="text-xs text-slate-600 uppercase font-black tracking-widest text-center mt-1">Mes stats</span>
         </a>
       </div>
 
