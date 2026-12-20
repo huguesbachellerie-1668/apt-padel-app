@@ -1317,7 +1317,7 @@
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="#E5A410"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
                 </span>
               </div>
-              <button class="btn btn-outline btn-sm" style="padding:7px 10px;" onclick="showToast('Déconnexion')" title="Se déconnecter">
+              <button class="btn btn-outline btn-sm" style="padding:7px 10px;" onclick="go('login')" title="Voir l'écran de Connexion (Déconnexion)">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
               </button>
             </div>
@@ -1441,6 +1441,7 @@
       adminAddPlayerOpen: false,
       adminAddClubOpen: false,
       profileModalTab: 'infos',
+      archiveSeason: '2026-2027',
       adminCreateOpen: false,
       timerSeconds: 25 * 60,
       timerRunning: false,
@@ -1476,6 +1477,21 @@
       { id: 'r4', clubName: '4 Padel M', city: 'Mérignac', name: '4', startTime: '18:00', defaultPoolLevel: 4 },
       { id: 'r5', clubName: '4 Padel M', city: 'Mérignac', name: '5', startTime: '18:00', defaultPoolLevel: 5 },
       { id: 'r6', clubName: '4 Padel M', city: 'Mérignac', name: '6', startTime: '18:00', defaultPoolLevel: 6 }
+    ];
+
+    const clubNews = [
+      { id: 'n1', title: 'Bilan du Grand Tournoi du 13 Décembre', date: '14/12/2026', active: true, content: '40 joueurs réunis sur 10 terrains en Méga Poules à paires fixes ! Merci à tous pour l’ambiance conviviale autour des plateaux après les matchs.' }
+    ];
+    const clubSponsors = [
+      { id: 's1', name: '4Padel Mérignac', website: 'https://4padel.fr', active: true },
+      { id: 's2', name: 'BigPadel Bordeaux', website: 'https://bigpadel.fr', active: true },
+      { id: 's3', name: 'Brasserie Atlantique', website: '', active: true },
+      { id: 's4', name: 'ProShop Padel 33', website: '', active: true }
+    ];
+    const clubGoodies = [
+      { id: 'g1', name: 'T-shirt technique APT Bordeaux', price: 25, desc: 'Respirant marine & orange, blason brodé.', active: true },
+      { id: 'g2', name: 'Sweat Club Marine / Orange', price: 45, desc: 'Coton premium, capuche doublée.', active: true },
+      { id: 'g3', name: 'Casquette APT', price: 18, desc: 'Visière courbée, logo officiel.', active: true }
     ];
 
     const INJURY_SVG = `<svg class="injury-cross" viewBox="0 0 24 24" fill="currentColor" aria-label="Retour blessure"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6V3z"/></svg>`;
@@ -1519,9 +1535,9 @@
       state.screen = screen;
       document.querySelectorAll('[data-nav]').forEach(el => {
         const key = el.getAttribute('data-nav');
-        const activeKey = (screen === 'pool' || screen === 'session' || screen === 'results')
+        const activeKey = (screen === 'pool' || screen === 'session' || screen === 'results' || screen === 'latestSummary')
           ? 'home'
-          : (screen === 'profile' ? 'ranking' : (screen === 'adminPlayers' || screen === 'adminClubs' ? 'admin' : screen));
+          : (screen === 'profile' ? 'ranking' : (screen === 'archives' ? 'history' : (screen === 'adminPlayers' || screen === 'adminClubs' || screen === 'adminComm' ? 'admin' : screen)));
         el.classList.toggle('active', key === activeKey);
       });
       render();
@@ -1640,7 +1656,7 @@
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
                   Stats complètes
                 </button>
-                <button class="btn btn-navy btn-sm" onclick="go('results')">
+                <button class="btn btn-navy btn-sm" onclick="go('latestSummary')">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
                   Stats de la session
                 </button>
@@ -2065,6 +2081,12 @@
             <div class="stat-tile"><div class="stat-label">Remplaçants</div><div class="stat-value tabular" style="color:var(--loss-600);">2</div></div>
           </div>
 
+          <!-- LISTE D'ATTENTE -->
+          <div style="background:var(--pala-100);border:1px solid var(--pala-200);border-radius:16px;padding:12px 16px;display:flex;align-items:center;gap:12px;">
+            <span class="badge badge-pala">Liste d'attente</span>
+            <span style="font-size:13px;font-weight:700;color:var(--navy-900);">Ne peuvent pas jouer cette session : AlexR, MaxB</span>
+          </div>
+
           <!-- POULES : MA POULE AFFICHÉE EN PREMIER -->
           <div class="grid-2">
             <!-- Ma Poule (En premier) -->
@@ -2129,6 +2151,23 @@
                 <button class="btn btn-outline btn-block btn-sm" onclick="go('pool')">Voir la poule ${ARROW_SVG}</button>
               </div>
             </div>
+          </div>
+
+          <!-- GESTION DES INSCRIPTIONS (ADMIN) -->
+          <div class="card card-pad stack-sm" style="background:#F8FBFF;border-color:var(--court-200);">
+            <div style="font-size:14px;font-weight:800;color:var(--navy-900);">Gestion des inscriptions (Admin)</div>
+            <form onsubmit="event.preventDefault();showToast('Joueur inscrit à la session !');" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+              <select class="input-field" style="flex:1;min-width:180px;">
+                <option value="">-- Sélectionner un joueur à inscrire --</option>
+                <option>Thomas Martin (TomM)</option>
+                <option>Alexandre Roux (AlexR)</option>
+                <option>Maxime Blanc (MaxB)</option>
+              </select>
+              <label style="display:inline-flex;align-items:center;gap:6px;padding:9px 12px;border-radius:11px;border:1px solid #FECACA;background:var(--loss-100);font-size:12.5px;font-weight:700;color:var(--loss-600);cursor:pointer;">
+                <input type="checkbox" style="accent-color:#DC2626;" /> ${INJURY_SVG} Retour blessure
+              </label>
+              <button type="submit" class="btn btn-primary btn-sm">Inscrire</button>
+            </form>
           </div>
 
           <!-- LISTE DES INSCRITS (AVEC COLONNE PAYÉ EN MODE TOURNOI) -->
@@ -2266,6 +2305,7 @@
                   <th style="text-align:center;">Tops</th>
                   <th style="text-align:center;">Flops</th>
                   <th style="text-align:center;">Sessions</th>
+                  <th style="text-align:center;">Matchs</th>
                   <th style="text-align:right;">Pts totaux</th>
                 </tr>
               </thead>
@@ -2294,6 +2334,7 @@
                     <td class="tabular" style="text-align:center;font-weight:700;color:var(--win-600);">${p.tops || '–'}</td>
                     <td class="tabular" style="text-align:center;font-weight:700;color:var(--loss-600);">${p.flops || '–'}</td>
                     <td class="tabular" style="text-align:center;font-weight:600;color:var(--text-secondary);">${p.sessions}</td>
+                    <td class="tabular" style="text-align:center;font-weight:600;color:var(--text-secondary);">${p.matches}</td>
                     <td class="tabular" style="text-align:right;font-weight:700;color:var(--navy-900);">${p.pts}</td>
                   </tr>
                 `).join('')}
@@ -2541,36 +2582,101 @@
     }
 
     // =========================================================================
-    // VUE 7 : HISTORIQUE & ARCHIVES
+    // VUE 7 : HISTORIQUE & STATISTIQUES DU CLUB
     // =========================================================================
     function renderHistory() {
-      const hist = [
-        { date: 'Dimanche 13 décembre 2026', venue: 'BigPadel', pools: 10, tournoi: true },
-        { date: 'Dimanche 6 décembre 2026', venue: '4 Padel M', pools: 7, tournoi: false },
-        { date: 'Dimanche 29 novembre 2026', venue: '4 Padel M', pools: 6, tournoi: false },
-        { date: 'Dimanche 22 novembre 2026', venue: 'BigPadel', pools: 8, tournoi: false }
+      const seasonsHist = [
+        {
+          name: 'Saison 2026-2027',
+          open: true,
+          sessions: [
+            { date: 'Dimanche 13 décembre 2026', venue: 'BigPadel', pools: 10, tournoi: true, counted: true },
+            { date: 'Dimanche 6 décembre 2026', venue: '4 Padel M', pools: 7, tournoi: false, counted: true },
+            { date: 'Dimanche 29 novembre 2026', venue: '4 Padel M', pools: 6, tournoi: false, counted: true },
+            { date: 'Dimanche 22 novembre 2026', venue: 'BigPadel', pools: 8, tournoi: false, counted: false }
+          ]
+        },
+        {
+          name: 'Saison 2025-2026',
+          open: false,
+          sessions: [
+            { date: 'Dimanche 28 juin 2026', venue: 'BigPadel', pools: 8, tournoi: false, counted: true },
+            { date: 'Dimanche 21 juin 2026', venue: '4 Padel M', pools: 7, tournoi: false, counted: true }
+          ]
+        }
       ];
+
       return `
         <div class="stack-md screen-fade">
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;">
             <div>
-              <div class="section-eyebrow">Saison 2026-2027</div>
-              <h1 class="section-title">Historique des sessions</h1>
+              <div class="section-eyebrow">Records & Archives APT</div>
+              <h1 class="section-title">Statistiques & Historique</h1>
             </div>
-            <button class="btn btn-outline btn-sm" onclick="showToast('Archives des saisons précédentes (2025-2026)')">Archives saisons</button>
+            <button class="btn btn-court btn-sm" onclick="go('archives')">Voir les classements annuels ${ARROW_SVG}</button>
           </div>
-          <div class="stack-sm">
-            ${hist.map(h => `
-              <div class="card" style="padding:16px 20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
-                <div>
-                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                    <span style="font-size:15px;font-weight:800;color:var(--navy-900);">${h.date}</span>
-                    ${h.tournoi ? '<span class="badge badge-court">Tournoi</span>' : '<span class="badge badge-neutral">Classique</span>'}
-                  </div>
-                  <div style="font-size:12.5px;color:var(--text-secondary);margin-top:3px;">${h.venue} · ${h.pools} poules · Terminée</div>
-                </div>
-                <button class="btn btn-outline btn-sm" onclick="go('results')">Voir résultats ${ARROW_SVG}</button>
+
+          <!-- 4 KPIS DU CLUB (SESSIONS, MATCHS, MEMBRES, TOP 3 ASSIDUITÉ) -->
+          <div class="grid-4">
+            <div class="stat-tile" style="background:linear-gradient(145deg,var(--navy-900),var(--navy-800));color:#fff;border-color:var(--navy-800);">
+              <div class="stat-label" style="color:rgba(255,255,255,0.65);">Sessions totales</div>
+              <div class="stat-value tabular" style="color:#fff;">46</div>
+              <div class="stat-sub" style="color:#93D5FF;">Depuis 2024</div>
+            </div>
+            <div class="stat-tile" style="background:linear-gradient(145deg,var(--pala-600),var(--pala-500));color:#fff;border-color:var(--pala-600);">
+              <div class="stat-label" style="color:rgba(255,255,255,0.75);">Matchs joués</div>
+              <div class="stat-value tabular" style="color:#fff;">942</div>
+              <div class="stat-sub" style="color:rgba(255,255,255,0.88);">3 matchs / poule</div>
+            </div>
+            <div class="stat-tile" style="background:linear-gradient(145deg,var(--court-600),var(--court-500));color:#fff;border-color:var(--court-600);">
+              <div class="stat-label" style="color:rgba(255,255,255,0.75);">Membres actifs</div>
+              <div class="stat-value tabular" style="color:#fff;">54</div>
+              <div class="stat-sub" style="color:rgba(255,255,255,0.88);">Communauté APT</div>
+            </div>
+            <div class="stat-tile" style="gap:6px;">
+              <div class="stat-label" style="color:var(--pala-600);">Top 3 Assiduité</div>
+              <div style="display:flex;flex-direction:column;gap:4px;font-size:12px;">
+                <div style="display:flex;justify-content:space-between;font-weight:700;"><span>1. HugoD</span><span class="tabular" style="color:var(--court-600);">38 sess.</span></div>
+                <div style="display:flex;justify-content:space-between;font-weight:700;"><span>2. Bacho</span><span class="tabular" style="color:var(--court-600);">36 sess.</span></div>
+                <div style="display:flex;justify-content:space-between;font-weight:700;"><span>3. Paco</span><span class="tabular" style="color:var(--court-600);">34 sess.</span></div>
               </div>
+            </div>
+          </div>
+
+          <!-- ARCHIVES DES DIMANCHES PAR SAISON -->
+          <div class="stack-sm">
+            ${seasonsHist.map(sh => `
+              <details class="pro-accordion" ${sh.open ? 'open' : ''}>
+                <summary>
+                  <span>${sh.name} <span class="badge badge-neutral" style="margin-left:8px;">${sh.sessions.length} sessions</span></span>
+                  <span class="acc-chevron">▾</span>
+                </summary>
+                <div class="acc-body grid-2" style="gap:12px;">
+                  ${sh.sessions.map(h => `
+                    <div onclick="go('results')" style="cursor:pointer;padding:14px 16px;border-radius:16px;border:1px solid var(--border);background:var(--surface-soft);display:flex;flex-direction:column;gap:10px;">
+                      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+                        <span style="font-size:14.5px;font-weight:800;color:var(--navy-900);">${h.date}</span>
+                        ${h.tournoi ? '<span class="badge badge-court">Tournoi</span>' : '<span class="badge badge-neutral">Classique</span>'}
+                      </div>
+                      ${!h.counted ? '<span class="badge badge-danger" style="width:fit-content;font-size:10px;">Non comptabilisée pour le classement</span>' : ''}
+                      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center;">
+                        <div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:7px;">
+                          <div class="font-display tabular" style="font-size:22px;font-weight:800;color:var(--navy-900);line-height:1;">${h.pools}</div>
+                          <div style="font-size:10px;font-weight:700;text-transform:uppercase;color:var(--text-muted);">Terrains</div>
+                        </div>
+                        <div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:7px;">
+                          <div class="font-display tabular" style="font-size:22px;font-weight:800;color:var(--pala-600);line-height:1;">${h.pools * 4}</div>
+                          <div style="font-size:10px;font-weight:700;text-transform:uppercase;color:var(--text-muted);">Joueurs</div>
+                        </div>
+                      </div>
+                      <div style="font-size:12px;font-weight:700;color:var(--court-600);display:flex;justify-content:space-between;align-items:center;">
+                        <span>${h.venue}</span>
+                        <span>Voir le palmarès →</span>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </details>
             `).join('')}
           </div>
         </div>
@@ -2578,7 +2684,120 @@
     }
 
     // =========================================================================
-    // VUE 8 : ANNUAIRE DES JOUEURS
+    // VUE 7B : ARCHIVES DES SAISONS (CLASSEMENTS ANNUELS)
+    // =========================================================================
+    function renderArchives() {
+      const is26 = state.archiveSeason === '2026-2027';
+      return `
+        <div class="stack-md screen-fade">
+          <div>
+            <button class="btn btn-outline btn-sm" onclick="go('history')" style="margin-bottom:10px;">← Retour à l'historique</button>
+            <div class="section-eyebrow">Palmarès historique</div>
+            <h1 class="section-title">Archives des Saisons</h1>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn ${is26 ? 'btn-navy' : 'btn-outline'} btn-sm" onclick="state.archiveSeason='2026-2027';render();">Saison 2026-2027 (En cours)</button>
+            <button class="btn ${!is26 ? 'btn-navy' : 'btn-outline'} btn-sm" onclick="state.archiveSeason='2025-2026';render();">Saison 2025-2026</button>
+          </div>
+          <div class="pro-table-wrap">
+            <table class="pro-table">
+              <thead>
+                <tr>
+                  <th>Rang</th><th>Joueur</th><th style="text-align:center;">Moyenne</th><th style="text-align:center;">Victoires</th><th style="text-align:center;">Win Rate</th><th style="text-align:center;">Tops</th><th style="text-align:center;">Flops</th><th style="text-align:center;">Sessions</th><th style="text-align:center;">Matchs</th><th style="text-align:right;">Pts</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${players.map((p, idx) => {
+                  const avg = is26 ? p.avg : (p.avg - 0.65);
+                  const wins = Math.round(p.matches * (0.72 - idx * 0.04));
+                  const wr = Math.round((wins / p.matches) * 100);
+                  return `
+                    <tr class="${p.isMe ? 'is-me-row' : ''}" onclick="go('profile')" style="cursor:pointer;">
+                      <td class="tabular" style="font-weight:800;">${idx + 1}</td>
+                      <td style="font-weight:800;color:var(--navy-900);">${p.stars ? STAR_SVG.repeat(p.stars) : ''} ${p.nick}</td>
+                      <td class="tabular" style="text-align:center;font-weight:800;color:var(--court-600);">${avg.toFixed(2).replace('.', ',')}</td>
+                      <td class="tabular" style="text-align:center;font-weight:700;color:var(--win-600);">${wins}</td>
+                      <td class="tabular" style="text-align:center;font-weight:700;color:var(--navy-900);">${wr}%</td>
+                      <td class="tabular" style="text-align:center;font-weight:700;color:var(--pala-600);">${p.tops || '–'}</td>
+                      <td class="tabular" style="text-align:center;font-weight:700;color:var(--loss-600);">${p.flops || '–'}</td>
+                      <td class="tabular" style="text-align:center;">${p.sessions}</td>
+                      <td class="tabular" style="text-align:center;">${p.matches}</td>
+                      <td class="tabular" style="text-align:right;font-weight:700;">${p.pts}</td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // VUE 7C : BILAN DE LA DERNIÈRE SESSION (/session/latest-summary)
+    // =========================================================================
+    function renderLatestSummary() {
+      const rows = [
+        { nick: 'Bacho', beforeRank: 6, afterRank: 4, beforeAvg: 28.80, sessAvg: 32.33, afterAvg: 29.42, isMe: true },
+        { nick: 'HugoD', beforeRank: 1, afterRank: 1, beforeAvg: 31.30, sessAvg: 32.00, afterAvg: 31.42 },
+        { nick: 'Paco', beforeRank: 2, afterRank: 2, beforeAvg: 30.72, sessAvg: 31.33, afterAvg: 30.85 },
+        { nick: 'RomainG', beforeRank: 4, afterRank: 3, beforeAvg: 29.60, sessAvg: 30.67, afterAvg: 29.90 },
+        { nick: 'Stéphane', beforeRank: 3, afterRank: 5, beforeAvg: 29.10, sessAvg: 26.33, afterAvg: 28.75 },
+        { nick: 'NicoB', beforeRank: null, afterRank: 7, beforeAvg: 0, sessAvg: 27.60, afterAvg: 27.60 }
+      ];
+      return `
+        <div class="stack-md screen-fade">
+          <div>
+            <button class="btn btn-outline btn-sm" onclick="go('home')" style="margin-bottom:10px;">← Retour à l'accueil</button>
+            <div class="section-eyebrow">Comparatif avant / après session</div>
+            <h1 class="section-title">Bilan de la session du 13 décembre</h1>
+          </div>
+          <div class="pro-table-wrap">
+            <table class="pro-table">
+              <thead>
+                <tr>
+                  <th style="text-align:center;">Cl. Sess.</th>
+                  <th>Joueur</th>
+                  <th style="text-align:center;">Class. Avant</th>
+                  <th style="text-align:center;">Class. Après</th>
+                  <th style="text-align:center;">Évolution</th>
+                  <th style="text-align:right;">Moy. Avant</th>
+                  <th style="text-align:right;color:var(--court-600);">Pts Session</th>
+                  <th style="text-align:right;">Moy. Après</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows.map((r, i) => {
+                  const diff = r.beforeRank ? r.beforeRank - r.afterRank : null;
+                  const evoBadge = diff === null
+                    ? '<span class="badge badge-pala">Entrée</span>'
+                    : diff > 0
+                      ? `<span class="badge badge-live">+${diff}</span>`
+                      : diff < 0
+                        ? `<span class="badge badge-danger">${diff}</span>`
+                        : '<span class="badge badge-neutral">0</span>';
+                  return `
+                    <tr class="${r.isMe ? 'is-me-row' : ''}">
+                      <td class="tabular" style="text-align:center;font-weight:800;color:var(--text-muted);">${i + 1}</td>
+                      <td style="font-weight:800;color:var(--navy-900);">${r.nick}</td>
+                      <td class="tabular" style="text-align:center;color:var(--text-secondary);">${r.beforeRank ?? 'NC'}</td>
+                      <td class="tabular" style="text-align:center;font-weight:800;color:var(--navy-900);">${r.afterRank}</td>
+                      <td style="text-align:center;">${evoBadge}</td>
+                      <td class="tabular" style="text-align:right;color:var(--text-secondary);">${r.beforeAvg.toFixed(2).replace('.', ',')}</td>
+                      <td class="tabular" style="text-align:right;font-weight:800;color:var(--court-600);background:#F4F9FE;">${r.sessAvg.toFixed(2).replace('.', ',')}</td>
+                      <td class="tabular" style="text-align:right;font-weight:800;color:var(--navy-900);">${r.afterAvg.toFixed(2).replace('.', ',')}</td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // VUE 8 : ANNUAIRE DES JOUEURS (COMPLET : 3 TUILES + TÉL + EMAIL + PHOTO + STATS)
     // =========================================================================
     function renderDirectory() {
       const q = state.dirQuery.toLowerCase();
@@ -2586,29 +2805,64 @@
       return `
         <div class="stack-md screen-fade">
           <div>
-            <div class="section-eyebrow">Membres du club</div>
+            <div class="section-eyebrow">Membres du club (${players.length})</div>
             <h1 class="section-title">Annuaire APT</h1>
           </div>
           <input type="search" class="input-field" placeholder="Rechercher un joueur par surnom ou nom..." value="${state.dirQuery}" oninput="state.dirQuery=this.value;render();" />
           <div class="grid-2">
             ${list.map(p => `
-              <div class="card" style="padding:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;">
-                <div style="display:flex;align-items:center;gap:12px;cursor:pointer;" onclick="go('profile')">
-                  <div class="avatar-circle lg ${p.tone}">${p.av}</div>
-                  <div>
-                    <div style="font-size:15px;font-weight:800;color:var(--navy-900);display:flex;align-items:center;gap:6px;">
-                      ${p.nick}
-                      ${p.role !== 'JOUEUR' ? `<span class="badge badge-pala" style="font-size:9.5px;padding:1px 6px;">${p.role}</span>` : ''}
+              <div class="card card-pad stack-sm" style="${p.isMe ? 'border-color:var(--pala-200);box-shadow:var(--shadow-md);' : ''}">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+                  <div style="display:flex;align-items:center;gap:12px;cursor:pointer;" onclick="go('profile')">
+                    <div style="position:relative;">
+                      <div class="avatar-circle lg ${p.tone}">${p.av}</div>
+                      <button type="button" onclick="event.stopPropagation();showToast('Modifier la photo de ${p.nick} (200×200 WebP)')" style="position:absolute;bottom:-2px;right:-2px;width:22px;height:22px;border-radius:50%;background:var(--navy-900);color:#fff;border:2px solid #fff;display:flex;align-items:center;justify-content:center;cursor:pointer;" title="Modifier la photo">
+                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+                      </button>
                     </div>
-                    <div style="font-size:12px;color:var(--text-secondary);">${p.name}</div>
-                    <div style="font-size:12px;font-weight:700;color:var(--court-600);margin-top:2px;">${p.phone}</div>
+                    <div>
+                      <div style="font-size:15px;font-weight:800;color:var(--navy-900);display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                        ${p.stars ? STAR_SVG.repeat(p.stars) : ''} ${p.nick}
+                        ${p.isMe ? '<span class="badge badge-pala" style="font-size:9.5px;padding:1px 6px;">Vous</span>' : ''}
+                        ${p.role !== 'JOUEUR' ? `<span class="badge badge-court" style="font-size:9.5px;padding:1px 6px;">${p.role}</span>` : ''}
+                      </div>
+                      <div style="font-size:12px;color:var(--text-secondary);">${p.name}</div>
+                    </div>
+                  </div>
+                  <button class="btn btn-outline btn-sm" onclick="go('profile')" title="Voir les statistiques">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+                  </button>
+                </div>
+
+                <!-- 3 mini-tuiles : Sessions / Moyenne / Inscrit -->
+                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;">
+                  <div style="background:var(--surface-soft);border:1px solid var(--border);border-radius:11px;padding:8px 6px;">
+                    <div class="font-display tabular" style="font-size:21px;font-weight:800;color:var(--navy-900);line-height:1;">${p.sessions}</div>
+                    <div style="font-size:9.5px;font-weight:800;text-transform:uppercase;color:var(--text-muted);margin-top:2px;">Sessions</div>
+                  </div>
+                  <div style="background:var(--pala-100);border:1px solid var(--pala-200);border-radius:11px;padding:8px 6px;">
+                    <div class="font-display tabular" style="font-size:21px;font-weight:800;color:var(--pala-600);line-height:1;">${p.avg.toFixed(2).replace('.', ',')}</div>
+                    <div style="font-size:9.5px;font-weight:800;text-transform:uppercase;color:var(--pala-600);margin-top:2px;">Moyenne</div>
+                  </div>
+                  <div style="background:var(--court-100);border:1px solid var(--court-200);border-radius:11px;padding:8px 6px;">
+                    <div class="font-display" style="font-size:17px;font-weight:800;color:var(--court-600);line-height:1.2;">${(p.createdAt || '2024-09').slice(0,7)}</div>
+                    <div style="font-size:9.5px;font-weight:800;text-transform:uppercase;color:var(--court-600);margin-top:2px;">Inscrit</div>
                   </div>
                 </div>
-                <div style="display:flex;gap:6px;">
-                  <button class="btn btn-outline btn-sm" onclick="showToast('Appel vers ${p.nick}')" title="Appeler">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-                  </button>
-                  <button class="btn btn-whatsapp btn-sm" onclick="showToast('WhatsApp vers ${p.nick}')" title="WhatsApp">WA</button>
+
+                <!-- Téléphone & Email -->
+                <div style="background:var(--surface-soft);border:1px solid var(--border);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;font-size:12.5px;">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                    <span style="display:inline-flex;align-items:center;gap:7px;font-weight:700;color:var(--navy-900);">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--court-600)" stroke-width="2.2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                      ${p.phone || 'Non renseigné'}
+                    </span>
+                    <button class="btn btn-whatsapp btn-sm" style="padding:4px 9px;font-size:11px;" onclick="showToast('WhatsApp vers ${p.nick}')">WA</button>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:7px;color:var(--text-secondary);font-weight:600;word-break:break-all;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2.2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                    ${p.email || 'Non renseigné'}
+                  </div>
                 </div>
               </div>
             `).join('')}
@@ -2618,48 +2872,95 @@
     }
 
     // =========================================================================
-    // VUE 9 : APT (LE CLUB : NEWS, RÈGLEMENT, SPONSORS, BOUTIQUE)
+    // VUE 9 : APT (LE CLUB : NEWS, BOARD, BOUTIQUE, RÈGLEMENT COMPLET)
     // =========================================================================
     function renderClub() {
+      const activeNews = clubNews.filter(n => n.active);
+      const activeGoodies = clubGoodies.filter(g => g.active);
       return `
         <div class="stack-md screen-fade">
           <div>
-            <div class="section-eyebrow">Vie du club</div>
+            <div class="section-eyebrow">Vie du club & Règlement</div>
             <h1 class="section-title">Atlantic Padel Team</h1>
           </div>
 
-          <div class="card card-pad stack-sm" style="border-left:4px solid var(--pala-500);">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <span class="badge badge-pala">Nouvelle actualité</span>
-              <span style="font-size:12px;color:var(--text-muted);font-weight:600;">14 déc. 2026</span>
+          <!-- ANNONCES DE LA DIRECTION -->
+          ${activeNews.map(item => `
+            <div class="session-hero-card">
+              <div class="session-hero-banner" style="border-left:5px solid var(--pala-500);">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;position:relative;z-index:2;margin-bottom:8px;">
+                  <span class="badge badge-pala" style="background:var(--pala-500);color:#fff;border:none;">Annonce de la direction</span>
+                  <span style="font-size:12px;color:rgba(255,255,255,0.75);font-weight:700;">${item.date}</span>
+                </div>
+                <h2 style="font-size:20px;font-weight:800;color:#fff;position:relative;z-index:2;margin-bottom:6px;">${item.title}</h2>
+                <p style="font-size:13.5px;color:rgba(255,255,255,0.88);line-height:1.55;position:relative;z-index:2;">${item.content}</p>
+              </div>
             </div>
-            <h2 style="font-size:18px;font-weight:800;color:var(--navy-900);">Bilan du Grand Tournoi du 13 Décembre</h2>
-            <p style="font-size:13.5px;color:var(--text-secondary);line-height:1.55;">
-              40 joueurs réunis sur 10 terrains en Méga Poules à paires fixes ! Merci à tous pour l'ambiance conviviale autour des plateaux après les matchs.
-            </p>
+          `).join('')}
+
+          <!-- L'APT & LE BOARD ADMINISTRATIF -->
+          <div class="card card-pad" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px;background:linear-gradient(135deg,#F4F9FE,#FFFFFF);border-color:var(--court-200);">
+            <div>
+              <div class="section-eyebrow">Le club</div>
+              <div style="font-size:14px;color:var(--text-secondary);margin-top:6px;line-height:1.6;">
+                Créé le : <strong style="color:var(--navy-900);">1er Sept. 2018</strong><br/>
+                Communauté : <strong style="color:var(--navy-900);">54 joueurs</strong>
+              </div>
+            </div>
+            <div style="flex:1;min-width:240px;background:#fff;border:1px solid var(--border);border-radius:16px;padding:14px 16px;">
+              <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);margin-bottom:10px;">Le Board Administratif</div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                <span style="display:inline-flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border-radius:999px;border:1px solid var(--border);background:var(--surface-soft);font-size:12.5px;font-weight:700;">
+                  <span class="badge" style="background:var(--pala-500);color:#fff;font-size:10px;">Président</span> Hugues Bachellerie
+                </span>
+                <span style="display:inline-flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border-radius:999px;border:1px solid var(--border);background:var(--surface-soft);font-size:12.5px;font-weight:700;">
+                  <span class="badge badge-court" style="font-size:10px;">Vice-Président</span> Benoît
+                </span>
+                <span style="display:inline-flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border-radius:999px;border:1px solid var(--border);background:var(--surface-soft);font-size:12.5px;font-weight:700;">
+                  <span class="badge badge-neutral" style="font-size:10px;">Trésorier</span> François Martin (Paco)
+                </span>
+              </div>
+            </div>
           </div>
 
-          <div class="grid-2">
-            <div class="card card-pad stack-sm">
-              <div class="section-eyebrow">Règlement officiel</div>
-              <div style="font-size:14px;color:var(--text-secondary);line-height:1.6;">
-                • Victoire : <strong>30 pts + jeux</strong> · Nul : <strong>20 pts + jeux</strong> · Défaite : <strong>10 pts + jeux</strong><br/>
-                • Retour blessure : descente d'une poule plafonnée (+3 puis +1)<br/>
-                • Match annulé (0-0 blessure) : exclu de la moyenne
-              </div>
-            </div>
-            <div class="card card-pad stack-sm">
-              <div class="section-eyebrow">Boutique Goodies APT</div>
-              <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--surface-soft);border-radius:12px;border:1px solid var(--border);">
-                <span style="font-weight:700;font-size:13.5px;">T-shirt technique APT Bordeaux</span>
-                <span class="tabular" style="font-weight:800;color:var(--court-600);">25 €</span>
-              </div>
-              <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--surface-soft);border-radius:12px;border:1px solid var(--border);">
-                <span style="font-weight:700;font-size:13.5px;">Sweat Club Marine / Orange</span>
-                <span class="tabular" style="font-weight:800;color:var(--court-600);">45 €</span>
-              </div>
+          <!-- LA BOUTIQUE APT -->
+          <div class="stack-sm">
+            <div class="section-eyebrow">La Boutique APT</div>
+            <div class="grid-2" style="gap:12px;">
+              ${activeGoodies.map(gd => `
+                <div class="card card-pad" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+                  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
+                    <div>
+                      <div style="font-size:15px;font-weight:800;color:var(--navy-900);">${gd.name}</div>
+                      <div style="font-size:12.5px;color:var(--text-secondary);margin-top:3px;">${gd.desc}</div>
+                    </div>
+                    <span class="font-display tabular" style="background:var(--court-100);color:var(--court-600);border:1px solid var(--court-200);font-size:22px;font-weight:800;padding:6px 12px;border-radius:12px;flex-shrink:0;">${gd.price}€</span>
+                  </div>
+                  <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--pala-600);border-top:1px solid var(--border);padding-top:10px;text-align:center;">
+                    Pour commander : Voir avec le Board
+                  </div>
+                </div>
+              `).join('')}
             </div>
           </div>
+
+          <!-- RÈGLEMENT OFFICIEL COMPLET -->
+          <details class="pro-accordion" open>
+            <summary>Règlement Officiel de l'APT (36 articles) <span class="acc-chevron">▾</span></summary>
+            <div class="acc-body" style="font-size:13.5px;color:var(--text-secondary);line-height:1.65;">
+              <ol style="padding-left:18px;display:flex;flex-direction:column;gap:8px;">
+                <li><strong>Organisation :</strong> 1 président fondateur (Bacho), 1 vice-président (Benoît), 1 trésorier (Paco).</li>
+                <li><strong>Fair-play & Cartons :</strong> 2 cartons jaunes = 1 carton rouge (1 mois d'exclusion), 2 rouges = exclusion définitive. Remis à 0 en fin de saison.</li>
+                <li><strong>Format :</strong> 3 matchs de 25 min par poule de 4 (#1&#4 vs #2&#3, #1&#3 vs #2&#4, #1&#2 vs #3&#4) + <strong>Point en or</strong> sur le dernier jeu après 25 min.</li>
+                <li><strong>Barème :</strong> Victoire = <strong>30 pts + jeux</strong> · Nul = <strong>20 pts + jeux</strong> · Défaite = <strong>10 pts + jeux</strong>.</li>
+                <li><strong>Bouclier début de saison & Plafonnement :</strong> moyenne lissée sur les 3 premières sessions ; variation plafonnée à ±3 poules (+1 si retour de blessure).</li>
+                <li><strong>Blessure en cours de match :</strong> 10 pts + jeux pour le blessé, 30 pts + 6 jeux pour l'adversaire ; matchs suivants annulés (0-0) et exclus de la moyenne.</li>
+                <li><strong>Priorités & Désinscription :</strong> session précédente → membres APT → nouveaux. Annulation après vendredi 20h00 sans remplaçant = carton jaune.</li>
+                <li><strong>Convivialité Big Padel :</strong> 1 bière offerte par joueur dès 4 terrains réservés (sinon à offrir à Bacho, Benoît ou Paco !).</li>
+                <li><strong>Accès :</strong> https://apt-padel-app.vercel.app · Mot de passe par défaut : <strong>Apt2026!</strong></li>
+              </ol>
+            </div>
+          </details>
         </div>
       `;
     }
@@ -2710,7 +3011,7 @@
                 <div style="font-size:14px;font-weight:800;color:var(--navy-900);">Communication & Vitrine</div>
                 <div style="font-size:12px;color:var(--text-secondary);">News, Sponsors et Boutique Goodies</div>
               </div>
-              <button class="btn btn-outline btn-sm" onclick="go('club')">Gérer</button>
+              <button class="btn btn-outline btn-sm" onclick="go('adminComm')">Gérer</button>
             </div>
             <div class="card" style="padding:14px 18px;background:var(--navy-900);color:#fff;display:flex;align-items:center;justify-content:space-between;">
               <div>
@@ -3130,6 +3431,98 @@
       }
     }
 
+    // =========================================================================
+    // VUE 13 : ADMIN — COMMUNICATION (NEWS, SPONSORS, BOUTIQUE GOODIES)
+    // =========================================================================
+    function renderAdminComm() {
+      return `
+        <div class="stack-md screen-fade">
+          <div>
+            <button class="btn btn-outline btn-sm" onclick="go('admin')" style="margin-bottom:10px;">← Retour Administration</button>
+            <div class="section-eyebrow">Admin · Vitrine Club</div>
+            <h1 class="section-title">Communication & Club</h1>
+          </div>
+
+          <details class="pro-accordion" open>
+            <summary>Gestion des News (${clubNews.length}) <span class="acc-chevron">▾</span></summary>
+            <div class="acc-body stack-sm">
+              <form onsubmit="event.preventDefault();clubNews.unshift({id:'n'+Date.now(),title:document.getElementById('nTitle').value,content:document.getElementById('nBody').value,date:new Date().toLocaleDateString('fr-FR'),active:true});showToast('News publiée !');render();" class="stack-sm" style="background:var(--surface-soft);border:1px solid var(--border);border-radius:14px;padding:14px;">
+                <input id="nTitle" class="input-field" placeholder="Titre de l'annonce" required />
+                <textarea id="nBody" class="input-field" rows="2" placeholder="Contenu de votre annonce..." required></textarea>
+                <div style="display:flex;justify-content:flex-end;"><button type="submit" class="btn btn-primary btn-sm">Publier la News</button></div>
+              </form>
+              ${clubNews.map(n => `
+                <div style="padding:12px 14px;border-radius:12px;border:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:10px;opacity:${n.active ? 1 : 0.5};">
+                  <div>
+                    <div style="font-weight:800;font-size:14px;color:var(--navy-900);">${n.title}</div>
+                    <div style="font-size:11.5px;color:var(--text-muted);">${n.date}</div>
+                  </div>
+                  <button class="btn btn-outline btn-sm" onclick="const x=clubNews.find(i=>i.id==='${n.id}');x.active=!x.active;render();">${n.active ? 'Masquer' : 'Afficher'}</button>
+                </div>
+              `).join('')}
+            </div>
+          </details>
+
+          <details class="pro-accordion">
+            <summary>Partenaires & Sponsors (${clubSponsors.length}) <span class="acc-chevron">▾</span></summary>
+            <div class="acc-body stack-sm">
+              ${clubSponsors.map(s => `
+                <div style="padding:10px 14px;border-radius:12px;border:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;opacity:${s.active ? 1 : 0.5};">
+                  <span style="font-weight:700;font-size:13.5px;">${s.name}</span>
+                  <button class="btn btn-outline btn-sm" onclick="const x=clubSponsors.find(i=>i.id==='${s.id}');x.active=!x.active;render();">${s.active ? 'Masquer' : 'Afficher'}</button>
+                </div>
+              `).join('')}
+            </div>
+          </details>
+
+          <details class="pro-accordion">
+            <summary>Boutique Goodies (${clubGoodies.length}) <span class="acc-chevron">▾</span></summary>
+            <div class="acc-body stack-sm">
+              ${clubGoodies.map(g => `
+                <div style="padding:10px 14px;border-radius:12px;border:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;opacity:${g.active ? 1 : 0.5};">
+                  <span style="font-weight:700;font-size:13.5px;">${g.name} · <strong style="color:var(--court-600);">${g.price}€</strong></span>
+                  <button class="btn btn-outline btn-sm" onclick="const x=clubGoodies.find(i=>i.id==='${g.id}');x.active=!x.active;render();">${g.active ? 'Masquer' : 'Afficher'}</button>
+                </div>
+              `).join('')}
+            </div>
+          </details>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // VUE 14 : PAGE CONNEXION (/login)
+    // =========================================================================
+    function renderLogin() {
+      return `
+        <div class="screen-fade" style="max-width:420px;margin:18px auto;">
+          <div class="session-hero-card">
+            <div class="session-hero-banner" style="text-align:center;padding:28px 24px;">
+              <div style="width:76px;height:76px;margin:0 auto 12px;background:#fff;border-radius:22px;padding:6px;box-shadow:var(--shadow-md);position:relative;z-index:2;">
+                <img src="/logo.png" alt="Logo APT" style="width:100%;height:100%;object-fit:contain;" />
+              </div>
+              <div class="hero-title" style="position:relative;z-index:2;">ATLANTIC PADEL TEAM</div>
+              <div style="font-size:12.5px;color:#93D5FF;font-weight:600;margin-top:4px;position:relative;z-index:2;">Connectez-vous à votre espace joueur</div>
+            </div>
+            <form onsubmit="event.preventDefault();demoLoader('Connexion...','Chargement de votre espace joueur...',700,'Bienvenue Bacho !');setTimeout(()=>go('home'),700);" class="card-pad stack-sm">
+              <div>
+                <label style="display:block;font-size:11px;font-weight:800;text-transform:uppercase;color:var(--text-muted);margin-bottom:5px;">Courriel (Email)</label>
+                <input type="email" class="input-field" value="hugues.bachellerie@gmail.com" required />
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+                  <label style="font-size:11px;font-weight:800;text-transform:uppercase;color:var(--text-muted);">Mot de passe</label>
+                  <span style="font-size:11px;color:var(--text-muted);font-style:italic;">Oubli ? Demandez au bureau.</span>
+                </div>
+                <input type="password" class="input-field" value="Apt2026!" required />
+              </div>
+              <button type="submit" class="btn btn-primary btn-block" style="margin-top:6px;">Se connecter ${ARROW_SVG}</button>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
     function render() {
       const root = document.getElementById('screenRoot');
       const map = {
@@ -3137,14 +3530,18 @@
         pool: renderPool,
         session: renderSession,
         results: renderResults,
+        latestSummary: renderLatestSummary,
         ranking: renderRanking,
         profile: renderProfile,
         history: renderHistory,
+        archives: renderArchives,
         directory: renderDirectory,
         club: renderClub,
         admin: renderAdmin,
         adminPlayers: renderAdminPlayers,
-        adminClubs: renderAdminClubs
+        adminClubs: renderAdminClubs,
+        adminComm: renderAdminComm,
+        login: renderLogin
       };
       root.innerHTML = (map[state.screen] || renderHome)();
     }
