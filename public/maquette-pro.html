@@ -1253,6 +1253,11 @@
         <button class="studio-btn" id="btnModeTournoi" onclick="setMode('tournoi')">Tournoi (Méga Poules)</button>
       </div>
 
+      <div class="studio-seg" role="group" aria-label="Rôle affiché">
+        <button class="studio-btn active" id="btnRoleAdmin" onclick="setRoleView('admin')">Vue Admin</button>
+        <button class="studio-btn" id="btnRolePlayer" onclick="setRoleView('player')">Vue Joueur</button>
+      </div>
+
       <button class="studio-action-btn" onclick="demoLoader()">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
         Tester Chargement
@@ -1433,6 +1438,7 @@
       screen: 'home',
       device: 'desktop',
       mode: 'classic', // 'classic' | 'tournoi'
+      roleView: 'admin', // 'admin' | 'player'
       nextSessionRegistered: true,
       nextSessionInjury: false,
       dirQuery: '',
@@ -1463,6 +1469,18 @@
       { id: 'p6', nick: 'StephM', name: 'Stéphane Moreau', email: 'steph.moreau@apt-padel.fr', av: 'SM', tone: '', avg: 28.10, tops: 2, flops: 1, sessions: 9, matches: 27, pts: 759, stars: 0, lvl: 3, injury: true, phone: '06 67 89 01 23', role: 'JOUEUR', createdAt: '2024-10-03', hist2324: '', hist2425: '27.5', yellowCards: 0, redCards: 0 },
       { id: 'p7', nick: 'NicoB', name: 'Nicolas Bernard', email: 'nico.bernard@apt-padel.fr', av: 'NB', tone: 'slate', avg: 27.60, tops: 2, flops: 2, sessions: 10, matches: 30, pts: 828, stars: 0, lvl: 3, injury: false, phone: '06 78 90 12 34', role: 'JOUEUR', createdAt: '2025-01-14', hist2324: '', hist2425: '26.4', yellowCards: 0, redCards: 0 },
       { id: 'p8', nick: 'JuL', name: 'Julien Lefèvre', email: 'julien.lefevre@apt-padel.fr', av: 'JL', tone: '', avg: 26.95, tops: 1, flops: 2, sessions: 10, matches: 30, pts: 808, stars: 0, lvl: 4, injury: false, phone: '06 89 01 23 45', role: 'JOUEUR', createdAt: '2025-02-20', hist2324: '', hist2425: '25.8', yellowCards: 1, redCards: 0 }
+    ];
+
+    // Liste d'inscriptions interactive de la session (priorités 1=Session Précédente, 2=Inscrit, 3=Nouveau)
+    const sessionRegistrations = [
+      { userId: 'p1', priorityType: 1, time: '14 déc. · 20h05', injury: false, unregistered: false },
+      { userId: 'p2', priorityType: 1, time: '14 déc. · 20h08', injury: false, unregistered: false },
+      { userId: 'p3', priorityType: 1, time: '14 déc. · 20h12', injury: false, unregistered: false },
+      { userId: 'p4', priorityType: 1, time: '14 déc. · 20h15', injury: false, unregistered: false },
+      { userId: 'p5', priorityType: 2, time: '15 déc. · 09h30', injury: false, unregistered: false },
+      { userId: 'p6', priorityType: 2, time: '15 déc. · 11h10', injury: true, unregistered: false },
+      { userId: 'p7', priorityType: 3, time: '18 déc. · 18h40', injury: false, unregistered: false },
+      { userId: 'p8', priorityType: 3, time: '18 déc. · 19h22', injury: false, unregistered: false }
     ];
 
     const clubs = [
@@ -1529,6 +1547,29 @@
       document.getElementById('btnModeClassic').classList.toggle('active', m === 'classic');
       document.getElementById('btnModeTournoi').classList.toggle('tournoi-active', m === 'tournoi');
       render();
+    }
+
+    function setRoleView(role) {
+      state.roleView = role;
+      const isAdmin = role === 'admin';
+      document.getElementById('btnRoleAdmin').classList.toggle('active', isAdmin);
+      document.getElementById('btnRolePlayer').classList.toggle('active', !isAdmin);
+
+      // Masquer / afficher l'onglet Admin dans les menus desktop & mobile
+      document.querySelectorAll('[data-nav="admin"]').forEach(el => {
+        el.classList.toggle('hidden', !isAdmin);
+      });
+      const mobRow = document.querySelector('.mobile-nav-row');
+      if (mobRow) {
+        mobRow.style.gridTemplateColumns = isAdmin ? 'repeat(6, 1fr)' : 'repeat(5, 1fr)';
+      }
+
+      if (!isAdmin && ['admin', 'adminPlayers', 'adminClubs', 'adminComm'].includes(state.screen)) {
+        go('home');
+        return;
+      }
+      render();
+      showToast(isAdmin ? 'Vue Admin activée (tous droits)' : 'Vue Joueur activée (vue standard)');
     }
 
     function go(screen) {
@@ -2054,17 +2095,21 @@
     function closeModal() { document.getElementById('finalizeModal').classList.remove('open'); }
 
     // =========================================================================
-    // VUE 3 : DÉTAILS SESSION (MA POULE EN 1ER + ÉCHANGE ADMIN + PAYÉ TOURNOI)
+    // VUE 3 : DÉTAILS SESSION (MA POULE EN 1ER + ÉCHANGE ADMIN + PRIORITÉS COULEURS + TRI/SUPPR + PAYÉ TOURNOI)
     // =========================================================================
     function renderSession() {
       const isT = state.mode === 'tournoi';
+      const isAdmin = state.roleView === 'admin';
+      const activeRegs = sessionRegistrations.filter(r => !r.unregistered);
+      const paidUnregRegs = isT ? sessionRegistrations.filter(r => r.unregistered && state.paidMap[r.userId]) : [];
+
       return `
         <div class="stack-md screen-fade">
           <div>
             <button class="btn btn-outline btn-sm" onclick="go('home')" style="margin-bottom:12px;">← Retour à l'accueil</button>
             <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;">
               <div>
-                <div class="section-eyebrow">${isT ? 'Tournoi · Méga Poules 2 par 2' : 'Session Classique'}</div>
+                <div class="section-eyebrow">${isT ? 'Tournoi · Méga Poules 2 par 2' : 'Session Classique'} ${isAdmin ? '· Vue Admin' : '· Vue Joueur'}</div>
                 <h1 class="section-title">Détails Session — 20 Décembre</h1>
                 <div style="font-size:13px;color:var(--text-secondary);font-weight:600;margin-top:4px;">4 Padel M · À partir de 18h00</div>
               </div>
@@ -2077,12 +2122,12 @@
           <div class="grid-4">
             <div class="stat-tile"><div class="stat-label">Terrains</div><div class="stat-value tabular">6</div></div>
             <div class="stat-tile"><div class="stat-label">Places</div><div class="stat-value tabular">24</div></div>
-            <div class="stat-tile"><div class="stat-label">Inscrits</div><div class="stat-value tabular" style="color:var(--pala-600);">26</div></div>
-            <div class="stat-tile"><div class="stat-label">Remplaçants</div><div class="stat-value tabular" style="color:var(--loss-600);">2</div></div>
+            <div class="stat-tile"><div class="stat-label">Inscrits</div><div class="stat-value tabular" style="color:var(--pala-600);">${activeRegs.length}</div></div>
+            <div class="stat-tile"><div class="stat-label">Places dispos</div><div class="stat-value tabular" style="color:var(--win-600);">${Math.max(0, 24 - activeRegs.length)}</div></div>
           </div>
 
           <!-- LISTE D'ATTENTE -->
-          <div style="background:var(--pala-100);border:1px solid var(--pala-200);border-radius:16px;padding:12px 16px;display:flex;align-items:center;gap:12px;">
+          <div style="background:var(--pala-100);border:1px solid var(--pala-200);border-radius:16px;padding:12px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
             <span class="badge badge-pala">Liste d'attente</span>
             <span style="font-size:13px;font-weight:700;color:var(--navy-900);">Ne peuvent pas jouer cette session : AlexR, MaxB</span>
           </div>
@@ -2100,7 +2145,7 @@
               </div>
               <div style="padding:14px;" class="stack-sm">
                 ${players.slice(2, 6).map((p, idx) => `
-                  <div onclick="showToast('Admin : échange manuel sélectionné pour ${p.nick}')" style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:13px;border:1px solid ${p.isMe ? 'var(--pala-200)' : 'var(--border)'};background:${p.isMe ? 'var(--pala-100)' : 'var(--surface-soft)'};">
+                  <div ${isAdmin ? `onclick="showToast('Admin : échange manuel sélectionné pour ${p.nick}')"` : ''} style="${isAdmin ? 'cursor:pointer;' : ''}display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:13px;border:1px solid ${p.isMe ? 'var(--pala-200)' : 'var(--border)'};background:${p.isMe ? 'var(--pala-100)' : 'var(--surface-soft)'};">
                     <div style="display:flex;align-items:center;gap:10px;">
                       <span style="font-size:12px;font-weight:800;color:var(--text-muted);width:14px;">${idx+1}</span>
                       <div class="avatar-circle ${p.tone}">${p.av}</div>
@@ -2109,14 +2154,14 @@
                           ${p.injury ? INJURY_SVG : ''}
                           ${p.stars ? STAR_SVG.repeat(p.stars) : ''}
                           ${p.nick}
-                          <span style="font-size:11px;font-weight:700;color:var(--court-600);">(Niv. ${p.lvl})</span>
+                          ${isAdmin ? `<span style="font-size:11px;font-weight:700;color:var(--court-600);">(Niv. ${p.lvl})</span>` : ''}
                         </div>
                         ${isT ? `<div style="font-size:11px;font-weight:700;color:var(--court-600);">Équipe ${idx+1} (paire fixe)</div>` : `<div style="font-size:11.5px;color:var(--text-secondary);">${p.name}</div>`}
                       </div>
                     </div>
                     <div style="display:flex;align-items:center;gap:8px;">
                       <span class="tabular" style="font-size:12.5px;font-weight:800;color:var(--navy-900);">${p.avg.toFixed(2).replace('.', ',')}</span>
-                      <span style="font-size:12px;color:var(--court-500);font-weight:800;" title="Échanger (Admin)">⇄</span>
+                      ${isAdmin ? '<span style="font-size:12px;color:var(--court-500);font-weight:800;" title="Échanger (Admin)">⇄</span>' : ''}
                     </div>
                   </div>
                 `).join('')}
@@ -2132,7 +2177,7 @@
               </div>
               <div style="padding:14px;" class="stack-sm">
                 ${[players[0], players[1], players[6], players[7]].map((p, idx) => `
-                  <div onclick="showToast('Admin : échange manuel sélectionné pour ${p.nick}')" style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:13px;border:1px solid var(--border);background:var(--surface-soft);">
+                  <div ${isAdmin ? `onclick="showToast('Admin : échange manuel sélectionné pour ${p.nick}')"` : ''} style="${isAdmin ? 'cursor:pointer;' : ''}display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:13px;border:1px solid var(--border);background:var(--surface-soft);">
                     <div style="display:flex;align-items:center;gap:10px;">
                       <span style="font-size:12px;font-weight:800;color:var(--text-muted);width:14px;">${idx+1}</span>
                       <div class="avatar-circle ${p.tone}">${p.av}</div>
@@ -2140,12 +2185,15 @@
                         <div style="font-size:14px;font-weight:800;color:var(--navy-900);display:flex;align-items:center;gap:5px;">
                           ${p.stars ? STAR_SVG.repeat(p.stars) : ''}
                           ${p.nick}
-                          <span style="font-size:11px;font-weight:700;color:var(--court-600);">(Niv. ${p.lvl})</span>
+                          ${isAdmin ? `<span style="font-size:11px;font-weight:700;color:var(--court-600);">(Niv. ${p.lvl})</span>` : ''}
                         </div>
                         <div style="font-size:11.5px;color:var(--text-secondary);">${p.name}</div>
                       </div>
                     </div>
-                    <span class="tabular" style="font-size:12.5px;font-weight:800;color:var(--navy-900);">${p.avg.toFixed(2).replace('.', ',')}</span>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                      <span class="tabular" style="font-size:12.5px;font-weight:800;color:var(--navy-900);">${p.avg.toFixed(2).replace('.', ',')}</span>
+                      ${isAdmin ? '<span style="font-size:12px;color:var(--court-500);font-weight:800;" title="Échanger (Admin)">⇄</span>' : ''}
+                    </div>
                   </div>
                 `).join('')}
                 <button class="btn btn-outline btn-block btn-sm" onclick="go('pool')">Voir la poule ${ARROW_SVG}</button>
@@ -2153,58 +2201,173 @@
             </div>
           </div>
 
-          <!-- GESTION DES INSCRIPTIONS (ADMIN) -->
-          <div class="card card-pad stack-sm" style="background:#F8FBFF;border-color:var(--court-200);">
-            <div style="font-size:14px;font-weight:800;color:var(--navy-900);">Gestion des inscriptions (Admin)</div>
-            <form onsubmit="event.preventDefault();showToast('Joueur inscrit à la session !');" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
-              <select class="input-field" style="flex:1;min-width:180px;">
-                <option value="">-- Sélectionner un joueur à inscrire --</option>
-                <option>Thomas Martin (TomM)</option>
-                <option>Alexandre Roux (AlexR)</option>
-                <option>Maxime Blanc (MaxB)</option>
-              </select>
-              <label style="display:inline-flex;align-items:center;gap:6px;padding:9px 12px;border-radius:11px;border:1px solid #FECACA;background:var(--loss-100);font-size:12.5px;font-weight:700;color:var(--loss-600);cursor:pointer;">
-                <input type="checkbox" style="accent-color:#DC2626;" /> ${INJURY_SVG} Retour blessure
-              </label>
-              <button type="submit" class="btn btn-primary btn-sm">Inscrire</button>
-            </form>
-          </div>
+          <!-- GESTION DES INSCRIPTIONS (ADMIN UNIQUEMENT) -->
+          ${isAdmin ? `
+            <div class="card card-pad stack-sm" style="background:#F8FBFF;border-color:var(--court-200);">
+              <div style="font-size:14px;font-weight:800;color:var(--navy-900);">Gestion des inscriptions (Admin)</div>
+              <form onsubmit="addRegFromAdmin(event)" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+                <select id="adminRegSelect" class="input-field" style="flex:1;min-width:180px;">
+                  <option value="">-- Sélectionner un joueur à inscrire --</option>
+                  ${players.filter(p => !activeRegs.some(r => r.userId === p.id)).map(p => `<option value="${p.id}">${p.nick} (${p.name})</option>`).join('')}
+                </select>
+                <label style="display:inline-flex;align-items:center;gap:6px;padding:9px 12px;border-radius:11px;border:1px solid #FECACA;background:var(--loss-100);font-size:12.5px;font-weight:700;color:var(--loss-600);cursor:pointer;">
+                  <input id="adminRegInj" type="checkbox" style="accent-color:#DC2626;" /> ${INJURY_SVG} Retour blessure
+                </label>
+                <button type="submit" class="btn btn-primary btn-sm">Inscrire</button>
+              </form>
+            </div>
+          ` : ''}
 
-          <!-- LISTE DES INSCRITS (AVEC COLONNE PAYÉ EN MODE TOURNOI) -->
+          <!-- LISTE DES INSCRITS (COULEURS PAR PRIORITÉ + MONTER/DESCENDRE/SUPPRIMER + PAYÉ TOURNOI) -->
           <div class="card" style="overflow:hidden;">
             <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
               <div>
-                <div style="font-size:16px;font-weight:800;color:var(--navy-900);">Liste des inscrits (8 affichés)</div>
-                <div style="font-size:12px;color:var(--text-secondary);">${isT ? 'Suivi des paiements tournoi (25 €) actif pour les admins' : 'Ordre de priorité appliqué automatiquement'}</div>
+                <div style="font-size:16px;font-weight:800;color:var(--navy-900);">Liste des inscrits (${activeRegs.length})</div>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;">
+                  <span class="badge badge-live" style="font-size:10px;">1 · Session précédente</span>
+                  <span class="badge badge-court" style="font-size:10px;">2 · Inscrit (Membre)</span>
+                  <span class="badge" style="font-size:10px;background:#F3E8FF;color:#7C3AED;border:1px solid #DDD6FE;">3 · Nouveau</span>
+                </div>
               </div>
-              ${isT ? `<span class="badge badge-court">Payés : ${Object.values(state.paidMap).filter(Boolean).length} / 8</span>` : ''}
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                ${isT && isAdmin ? `<span class="badge badge-court">Payés : ${activeRegs.filter(r => state.paidMap[r.userId]).length} / ${activeRegs.length}</span>` : ''}
+                <button class="btn btn-whatsapp btn-sm" onclick="showToast('Liste texte copiée / prête pour WhatsApp')">Partager la liste</button>
+              </div>
             </div>
             <div>
-              ${players.map((p, i) => `
-                <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid #F1F5F9;gap:12px;">
-                  <div style="display:flex;align-items:center;gap:12px;">
-                    <span class="tabular" style="font-size:12px;font-weight:800;color:var(--text-muted);width:18px;">${i+1}</span>
-                    <div class="avatar-circle ${p.tone}">${p.av}</div>
-                    <div>
-                      <div style="font-size:14px;font-weight:800;color:var(--navy-900);display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                        ${p.injury ? INJURY_SVG : ''} ${p.nick}
-                        <span class="badge badge-live" style="font-size:10px;padding:2px 7px;">Session préc.</span>
+              ${activeRegs.map((reg, i) => {
+                const p = players.find(x => x.id === reg.userId);
+                if (!p) return '';
+                const prioColor = reg.priorityType === 1
+                  ? { border: '#0E8F5B', bg: p.isMe ? '#FFF6EE' : '#F4FCF8', badge: '<span class="badge badge-live" style="font-size:10px;padding:2px 7px;">Session préc.</span>' }
+                  : reg.priorityType === 2
+                    ? { border: '#1C82C9', bg: p.isMe ? '#FFF6EE' : '#F4F9FE', badge: '<span class="badge badge-court" style="font-size:10px;padding:2px 7px;">Inscrit</span>' }
+                    : { border: '#7C3AED', bg: p.isMe ? '#FFF6EE' : '#FAF5FF', badge: '<span class="badge" style="font-size:10px;padding:2px 7px;background:#F3E8FF;color:#7C3AED;border:1px solid #DDD6FE;">Nouveau</span>' };
+
+                const canMoveUp = isAdmin && i > 0 && activeRegs[i - 1].priorityType === reg.priorityType;
+                const canMoveDown = isAdmin && i < activeRegs.length - 1 && activeRegs[i + 1].priorityType === reg.priorityType;
+
+                return `
+                  <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #EDF2F7;border-left:4px solid ${prioColor.border};background:${prioColor.bg};gap:10px;">
+                    <div style="display:flex;align-items:center;gap:11px;min-width:0;flex:1;">
+                      <span class="tabular" style="font-size:12px;font-weight:800;color:var(--text-muted);width:18px;text-align:center;flex-shrink:0;">${i + 1}</span>
+                      <div class="avatar-circle ${p.tone}">${p.av}</div>
+                      <div style="min-width:0;">
+                        <div style="font-size:14px;font-weight:800;color:var(--navy-900);display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                          ${reg.injury ? INJURY_SVG : ''} ${p.nick}
+                          ${prioColor.badge}
+                          ${p.isMe ? '<span class="badge badge-pala" style="font-size:10px;padding:1px 6px;">Vous</span>' : ''}
+                        </div>
+                        <div style="font-size:11.5px;color:var(--text-secondary);margin-top:2px;">
+                          ${p.name} · Inscrit le ${reg.time}
+                        </div>
                       </div>
-                      <div style="font-size:11.5px;color:var(--text-secondary);">${p.name}</div>
+                    </div>
+
+                    <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+                      ${isT && isAdmin ? `
+                        <label style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:9px;border:1px solid ${state.paidMap[p.id] ? '#BCE9D6' : 'var(--border)'};background:${state.paidMap[p.id] ? 'var(--win-100)' : '#fff'};cursor:pointer;font-size:11.5px;font-weight:700;color:${state.paidMap[p.id] ? 'var(--win-600)' : 'var(--text-secondary)'};">
+                          <input type="checkbox" ${state.paidMap[p.id] ? 'checked' : ''} onchange="state.paidMap['${p.id}']=this.checked;render();showToast('Paiement mis à jour')" style="accent-color:var(--win-600);" />
+                          ${state.paidMap[p.id] ? 'Payé' : 'À payer'}
+                        </label>
+                      ` : ''}
+
+                      ${isAdmin ? `
+                        ${canMoveUp ? `
+                          <button type="button" class="btn btn-outline btn-sm" style="padding:6px 8px;" onclick="moveReg('${reg.userId}', -1)" title="Monter dans la liste">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m18 15-6-6-6 6"/></svg>
+                          </button>
+                        ` : ''}
+                        ${canMoveDown ? `
+                          <button type="button" class="btn btn-outline btn-sm" style="padding:6px 8px;" onclick="moveReg('${reg.userId}', 1)" title="Descendre dans la liste">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+                          </button>
+                        ` : ''}
+                        <button type="button" class="btn btn-ghost-danger btn-sm" style="padding:6px 8px;" onclick="removeReg('${reg.userId}')" title="Supprimer / Désinscrire de la liste">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                        </button>
+                      ` : `<span class="tabular" style="font-size:13px;font-weight:800;color:var(--court-600);">${p.avg.toFixed(2).replace('.', ',')} pts</span>`}
                     </div>
                   </div>
-                  ${isT ? `
-                    <label style="display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:10px;border:1px solid ${state.paidMap[p.id] ? '#BCE9D6' : 'var(--border)'};background:${state.paidMap[p.id] ? 'var(--win-100)' : '#fff'};cursor:pointer;font-size:12px;font-weight:700;color:${state.paidMap[p.id] ? 'var(--win-600)' : 'var(--text-secondary)'};">
-                      <input type="checkbox" ${state.paidMap[p.id] ? 'checked' : ''} onchange="state.paidMap['${p.id}']=this.checked;render();showToast('Paiement mis à jour')" style="accent-color:var(--win-600);" />
-                      ${state.paidMap[p.id] ? 'Payé' : 'À payer'}
-                    </label>
-                  ` : `<span class="tabular" style="font-size:13px;font-weight:800;color:var(--court-600);">${p.avg.toFixed(2).replace('.', ',')} pts</span>`}
+                `;
+              }).join('')}
+
+              <!-- DÉSINSCRITS AYANT PAYÉ (MODE TOURNOI + ADMIN) -->
+              ${paidUnregRegs.length > 0 && isAdmin ? `
+                <div style="background:#FFF5F5;padding:10px 16px;border-top:2px solid #FECACA;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--loss-600);">
+                  Désinscrits ayant déjà payé (à rembourser)
                 </div>
-              `).join('')}
+                ${paidUnregRegs.map(reg => {
+                  const p = players.find(x => x.id === reg.userId);
+                  if (!p) return '';
+                  return `
+                    <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:#FEF2F2;border-left:4px solid #DC2626;border-bottom:1px solid #FECACA;">
+                      <div style="display:flex;align-items:center;gap:10px;">
+                        <div class="avatar-circle slate">${p.av}</div>
+                        <div>
+                          <div style="font-size:13.5px;font-weight:800;color:#991B1B;text-decoration:line-through;">${p.nick} (${p.name})</div>
+                          <div style="font-size:11px;font-weight:700;color:var(--loss-600);">Désinscrit · Remboursement 25 €</div>
+                        </div>
+                      </div>
+                      <label style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:9px;border:1px solid #FECACA;background:#FEE2E2;cursor:pointer;font-size:11.5px;font-weight:800;color:#991B1B;">
+                        <input type="checkbox" checked onchange="state.paidMap['${p.id}']=this.checked;render();showToast('Statut remboursement mis à jour')" style="accent-color:#DC2626;" />
+                        Payé
+                      </label>
+                    </div>
+                  `;
+                }).join('')}
+              ` : ''}
             </div>
           </div>
         </div>
       `;
+    }
+
+    function moveReg(userId, delta) {
+      const activeIndices = sessionRegistrations
+        .map((r, idx) => (!r.unregistered ? idx : -1))
+        .filter(idx => idx !== -1);
+      const posInActive = activeIndices.findIndex(idx => sessionRegistrations[idx].userId === userId);
+      const targetPos = posInActive + delta;
+      if (posInActive === -1 || targetPos < 0 || targetPos >= activeIndices.length) return;
+      const idxA = activeIndices[posInActive];
+      const idxB = activeIndices[targetPos];
+      if (sessionRegistrations[idxA].priorityType !== sessionRegistrations[idxB].priorityType) return;
+      const tmp = sessionRegistrations[idxA];
+      sessionRegistrations[idxA] = sessionRegistrations[idxB];
+      sessionRegistrations[idxB] = tmp;
+      render();
+      showToast('Ordre de la liste mis à jour');
+    }
+
+    function removeReg(userId) {
+      const reg = sessionRegistrations.find(r => r.userId === userId);
+      const p = players.find(x => x.id === userId);
+      if (!reg) return;
+      reg.unregistered = true;
+      render();
+      if (state.mode === 'tournoi' && state.paidMap[userId]) {
+        showToast(`${p?.nick} désinscrit mais conservé en bas (Payé ✓)`);
+      } else {
+        showToast(`${p?.nick} retiré de la liste des inscrits`);
+      }
+    }
+
+    function addRegFromAdmin(e) {
+      e.preventDefault();
+      const userId = document.getElementById('adminRegSelect').value;
+      const injury = document.getElementById('adminRegInj').checked;
+      if (!userId) return;
+      const existing = sessionRegistrations.find(r => r.userId === userId);
+      if (existing) {
+        existing.unregistered = false;
+        existing.injury = injury;
+      } else {
+        sessionRegistrations.push({ userId, priorityType: 2, time: 'À l’instant', injury, unregistered: false });
+      }
+      render();
+      const p = players.find(x => x.id === userId);
+      showToast(`${p?.nick} réinscrit dans la liste !`);
     }
 
     // =========================================================================
@@ -2816,9 +2979,11 @@
                   <div style="display:flex;align-items:center;gap:12px;cursor:pointer;" onclick="go('profile')">
                     <div style="position:relative;">
                       <div class="avatar-circle lg ${p.tone}">${p.av}</div>
-                      <button type="button" onclick="event.stopPropagation();showToast('Modifier la photo de ${p.nick} (200×200 WebP)')" style="position:absolute;bottom:-2px;right:-2px;width:22px;height:22px;border-radius:50%;background:var(--navy-900);color:#fff;border:2px solid #fff;display:flex;align-items:center;justify-content:center;cursor:pointer;" title="Modifier la photo">
-                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
-                      </button>
+                      ${(p.isMe || state.roleView === 'admin') ? `
+                        <button type="button" onclick="event.stopPropagation();showToast('Modifier la photo de ${p.nick} (200×200 WebP)')" style="position:absolute;bottom:-2px;right:-2px;width:22px;height:22px;border-radius:50%;background:var(--navy-900);color:#fff;border:2px solid #fff;display:flex;align-items:center;justify-content:center;cursor:pointer;" title="Modifier la photo">
+                          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+                        </button>
+                      ` : ''}
                     </div>
                     <div>
                       <div style="font-size:15px;font-weight:800;color:var(--navy-900);display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
