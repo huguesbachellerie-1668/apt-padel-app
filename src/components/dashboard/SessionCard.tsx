@@ -212,17 +212,9 @@ export default function SessionCard({
                 {userPoolPlayer ? (
                   <div className="space-y-4 relative z-10 flex flex-col h-full justify-between">
                     <div className={`bg-white/75 p-4 border rounded-2xl backdrop-blur-sm flex flex-col gap-2.5 ${activeSession.isTournament ? 'border-blue-200' : 'border-emerald-100'}`}>
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <p className={`text-2xl sm:text-3xl font-black ${activeSession.isTournament ? 'text-blue-800' : 'text-emerald-800'}`}>
-                          Poule #{userPoolPlayer.pool.level}
-                        </p>
-                        {userPoolPlayer.pool.courtReservation?.club?.name && (
-                          <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-black border shadow-2xs ${activeSession.isTournament ? 'bg-blue-100/80 text-blue-900 border-blue-200' : 'bg-emerald-100/80 text-emerald-900 border-emerald-200'}`}>
-                            <span>📍</span>
-                            <span>{userPoolPlayer.pool.courtReservation.club.name}</span>
-                          </span>
-                        )}
-                      </div>
+                      <p className={`text-2xl sm:text-3xl font-black ${activeSession.isTournament ? 'text-blue-800' : 'text-emerald-800'}`}>
+                        Poule #{userPoolPlayer.pool.level}
+                      </p>
                       {userPoolPlayer.pool.courtReservation && (
                         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
                             <div className={`bg-white px-4 py-2.5 rounded-xl border shadow-sm flex items-center justify-center gap-1.5 text-lg font-black ${activeSession.isTournament ? 'text-blue-700 border-blue-100' : 'text-emerald-700 border-emerald-100'}`}>
