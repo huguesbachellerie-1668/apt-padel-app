@@ -1309,12 +1309,17 @@
             </nav>
 
             <!-- Profil utilisateur connecté -->
-            <div class="user-chip" onclick="go('profile')" title="Voir mon profil et mes paramètres">
-              <div class="avatar-circle orange">BA</div>
-              <span class="user-chip-name">
-                Bacho
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="#E5A410"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-              </span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div class="user-chip" onclick="openMyProfileModal()" title="Mon Espace Joueur (modifier mes infos, photo, mot de passe)">
+                <div class="avatar-circle orange" id="headerUserAv">BA</div>
+                <span class="user-chip-name" id="headerUserName">
+                  Bacho
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="#E5A410"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                </span>
+              </div>
+              <button class="btn btn-outline btn-sm" style="padding:7px 10px;" onclick="showToast('Déconnexion')" title="Se déconnecter">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              </button>
             </div>
           </div>
         </header>
@@ -1379,6 +1384,24 @@
     <span id="toastText">Données enregistrées</span>
   </div>
 
+  <!-- MODALE MON ESPACE JOUEUR (MODIFIER MES INFOS / PHOTO / MOT DE PASSE) -->
+  <div class="modal-backdrop" id="myProfileModal" onclick="if(event.target===this) closeMyProfileModal()">
+    <div class="modal-card" style="max-width:460px;max-height:88vh;display:flex;flex-direction:column;">
+      <div style="background:linear-gradient(135deg,var(--navy-950),var(--navy-800));color:#fff;padding:18px 22px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
+        <div>
+          <div style="font-size:10px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:#93D5FF;">Paramètres personnels</div>
+          <div class="font-display" style="font-size:24px;font-weight:800;line-height:1.1;">MON ESPACE JOUEUR</div>
+        </div>
+        <button onclick="closeMyProfileModal()" style="background:rgba(255,255,255,0.14);border:none;color:#fff;width:32px;height:32px;border-radius:50%;cursor:pointer;font-weight:800;">✕</button>
+      </div>
+      <div style="display:flex;border-bottom:1px solid var(--border);background:var(--surface-soft);flex-shrink:0;">
+        <button id="tabProfileInfos" onclick="setProfileModalTab('infos')" style="flex:1;padding:12px;border:none;background:#fff;font-family:var(--font-body);font-size:13px;font-weight:800;color:var(--navy-900);border-bottom:2.5px solid var(--pala-500);cursor:pointer;">Mes Infos</button>
+        <button id="tabProfilePwd" onclick="setProfileModalTab('security')" style="flex:1;padding:12px;border:none;background:transparent;font-family:var(--font-body);font-size:13px;font-weight:700;color:var(--text-secondary);border-bottom:2.5px solid transparent;cursor:pointer;">Mot de passe</button>
+      </div>
+      <div style="padding:20px;overflow-y:auto;" id="myProfileModalBody"></div>
+    </div>
+  </div>
+
   <!-- MODALE FINALISATION SCORES + WHATSAPP -->
   <div class="modal-backdrop" id="finalizeModal">
     <div class="modal-card">
@@ -1402,6 +1425,11 @@
       nextSessionRegistered: true,
       nextSessionInjury: false,
       dirQuery: '',
+      adminPlayerQuery: '',
+      adminExpandedPlayerId: 'p4',
+      adminAddPlayerOpen: false,
+      adminAddClubOpen: false,
+      profileModalTab: 'infos',
       adminCreateOpen: false,
       timerSeconds: 25 * 60,
       timerRunning: false,
@@ -1415,14 +1443,19 @@
     };
 
     const players = [
-      { id: 'p1', nick: 'HugoD', name: 'Hugo Dupont', av: 'HD', tone: 'gold', avg: 31.42, tops: 6, flops: 0, sessions: 12, matches: 36, pts: 1131, stars: 2, lvl: 1, injury: false, phone: '06 12 34 56 78', role: 'JOUEUR' },
-      { id: 'p2', nick: 'Paco', name: 'François Martin', av: 'PA', tone: 'slate', avg: 30.85, tops: 5, flops: 0, sessions: 11, matches: 33, pts: 1018, stars: 1, lvl: 1, injury: false, phone: '06 23 45 67 89', role: 'ORGA' },
-      { id: 'p3', nick: 'RomainG', name: 'Romain Giraud', av: 'RG', tone: 'orange', avg: 29.90, tops: 4, flops: 1, sessions: 10, matches: 30, pts: 897, stars: 0, lvl: 2, injury: false, phone: '06 34 56 78 90', role: 'JOUEUR' },
-      { id: 'p4', nick: 'Bacho', name: 'Hugues Bachellerie', av: 'BA', tone: 'orange', avg: 29.42, tops: 4, flops: 1, sessions: 12, matches: 36, pts: 1059, stars: 1, lvl: 2, injury: false, isMe: true, phone: '06 45 67 89 01', role: 'PRESIDENT' },
-      { id: 'p5', nick: 'Stéphane', name: 'Stéphane Laurent', av: 'SL', tone: '', avg: 28.75, tops: 3, flops: 1, sessions: 11, matches: 33, pts: 949, stars: 0, lvl: 2, injury: false, phone: '06 56 78 90 12', role: 'TRESORIER' },
-      { id: 'p6', nick: 'StephM', name: 'Stéphane Moreau', av: 'SM', tone: '', avg: 28.10, tops: 2, flops: 1, sessions: 9, matches: 27, pts: 759, stars: 0, lvl: 3, injury: true, phone: '06 67 89 01 23', role: 'JOUEUR' },
-      { id: 'p7', nick: 'NicoB', name: 'Nicolas Bernard', av: 'NB', tone: 'slate', avg: 27.60, tops: 2, flops: 2, sessions: 10, matches: 30, pts: 828, stars: 0, lvl: 3, injury: false, phone: '06 78 90 12 34', role: 'JOUEUR' },
-      { id: 'p8', nick: 'JuL', name: 'Julien Lefèvre', av: 'JL', tone: '', avg: 26.95, tops: 1, flops: 2, sessions: 10, matches: 30, pts: 808, stars: 0, lvl: 4, injury: false, phone: '06 89 01 23 45', role: 'JOUEUR' }
+      { id: 'p1', nick: 'HugoD', name: 'Hugo Dupont', email: 'hugo.dupont@apt-padel.fr', av: 'HD', tone: 'gold', avg: 31.42, tops: 6, flops: 0, sessions: 12, matches: 36, pts: 1131, stars: 2, lvl: 1, injury: false, phone: '06 12 34 56 78', role: 'JOUEUR', createdAt: '2024-09-05', hist2324: '28.5', hist2425: '30.2', yellowCards: 0, redCards: 0 },
+      { id: 'p2', nick: 'Paco', name: 'François Martin', email: 'paco@apt-padel.fr', av: 'PA', tone: 'slate', avg: 30.85, tops: 5, flops: 0, sessions: 11, matches: 33, pts: 1018, stars: 1, lvl: 1, injury: false, phone: '06 23 45 67 89', role: 'ORGA', createdAt: '2024-09-05', hist2324: '29.1', hist2425: '29.8', yellowCards: 0, redCards: 0 },
+      { id: 'p3', nick: 'RomainG', name: 'Romain Giraud', email: 'romain.giraud@apt-padel.fr', av: 'RG', tone: 'orange', avg: 29.90, tops: 4, flops: 1, sessions: 10, matches: 30, pts: 897, stars: 0, lvl: 2, injury: false, phone: '06 34 56 78 90', role: 'JOUEUR', createdAt: '2024-09-12', hist2324: '27.4', hist2425: '28.9', yellowCards: 1, redCards: 0 },
+      { id: 'p4', nick: 'Bacho', name: 'Hugues Bachellerie', email: 'hugues.bachellerie@gmail.com', av: 'BA', tone: 'orange', avg: 29.42, tops: 4, flops: 1, sessions: 12, matches: 36, pts: 1059, stars: 1, lvl: 2, injury: false, isMe: true, phone: '06 45 67 89 01', role: 'PRESIDENT', createdAt: '2023-09-01', hist2324: '28.2', hist2425: '29.1', yellowCards: 0, redCards: 0 },
+      { id: 'p5', nick: 'Stéphane', name: 'Stéphane Laurent', email: 'stephane.laurent@apt-padel.fr', av: 'SL', tone: '', avg: 28.75, tops: 3, flops: 1, sessions: 11, matches: 33, pts: 949, stars: 0, lvl: 2, injury: false, phone: '06 56 78 90 12', role: 'TRESORIER', createdAt: '2023-09-01', hist2324: '27.0', hist2425: '28.1', yellowCards: 0, redCards: 0 },
+      { id: 'p6', nick: 'StephM', name: 'Stéphane Moreau', email: 'steph.moreau@apt-padel.fr', av: 'SM', tone: '', avg: 28.10, tops: 2, flops: 1, sessions: 9, matches: 27, pts: 759, stars: 0, lvl: 3, injury: true, phone: '06 67 89 01 23', role: 'JOUEUR', createdAt: '2024-10-03', hist2324: '', hist2425: '27.5', yellowCards: 0, redCards: 0 },
+      { id: 'p7', nick: 'NicoB', name: 'Nicolas Bernard', email: 'nico.bernard@apt-padel.fr', av: 'NB', tone: 'slate', avg: 27.60, tops: 2, flops: 2, sessions: 10, matches: 30, pts: 828, stars: 0, lvl: 3, injury: false, phone: '06 78 90 12 34', role: 'JOUEUR', createdAt: '2025-01-14', hist2324: '', hist2425: '26.4', yellowCards: 0, redCards: 0 },
+      { id: 'p8', nick: 'JuL', name: 'Julien Lefèvre', email: 'julien.lefevre@apt-padel.fr', av: 'JL', tone: '', avg: 26.95, tops: 1, flops: 2, sessions: 10, matches: 30, pts: 808, stars: 0, lvl: 4, injury: false, phone: '06 89 01 23 45', role: 'JOUEUR', createdAt: '2025-02-20', hist2324: '', hist2425: '25.8', yellowCards: 1, redCards: 0 }
+    ];
+
+    const clubs = [
+      { id: 'c1', name: '4 Padel M', city: 'Mérignac', address: '9 Rue de la Grande Semaine, 33700 Mérignac' },
+      { id: 'c2', name: 'BigPadel', city: 'Mérignac', address: '18 Rue Hipparque, 33700 Mérignac' }
     ];
 
     const INJURY_SVG = `<svg class="injury-cross" viewBox="0 0 24 24" fill="currentColor" aria-label="Retour blessure"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6V3z"/></svg>`;
@@ -1466,11 +1499,106 @@
       state.screen = screen;
       document.querySelectorAll('[data-nav]').forEach(el => {
         const key = el.getAttribute('data-nav');
-        const activeKey = (screen === 'pool' || screen === 'session' || screen === 'results') ? 'home' : (screen === 'profile' ? 'ranking' : screen);
+        const activeKey = (screen === 'pool' || screen === 'session' || screen === 'results')
+          ? 'home'
+          : (screen === 'profile' ? 'ranking' : (screen === 'adminPlayers' || screen === 'adminClubs' ? 'admin' : screen));
         el.classList.toggle('active', key === activeKey);
       });
       render();
       document.getElementById('appScroll').scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openMyProfileModal(tab = 'infos') {
+      state.profileModalTab = tab;
+      renderMyProfileModal();
+      document.getElementById('myProfileModal').classList.add('open');
+    }
+    function closeMyProfileModal() {
+      document.getElementById('myProfileModal').classList.remove('open');
+    }
+    function setProfileModalTab(tab) {
+      state.profileModalTab = tab;
+      renderMyProfileModal();
+    }
+    function renderMyProfileModal() {
+      const me = players.find(p => p.isMe) || players[0];
+      const tInfos = document.getElementById('tabProfileInfos');
+      const tPwd = document.getElementById('tabProfilePwd');
+      const isInfos = state.profileModalTab === 'infos';
+      tInfos.style.background = isInfos ? '#fff' : 'transparent';
+      tInfos.style.color = isInfos ? 'var(--navy-900)' : 'var(--text-secondary)';
+      tInfos.style.borderBottomColor = isInfos ? 'var(--pala-500)' : 'transparent';
+      tPwd.style.background = !isInfos ? '#fff' : 'transparent';
+      tPwd.style.color = !isInfos ? 'var(--navy-900)' : 'var(--text-secondary)';
+      tPwd.style.borderBottomColor = !isInfos ? 'var(--pala-500)' : 'transparent';
+
+      const body = document.getElementById('myProfileModalBody');
+      if (isInfos) {
+        body.innerHTML = `
+          <form onsubmit="saveMyProfileForm(event)" class="stack-sm">
+            <div style="display:flex;align-items:center;gap:14px;padding:12px;border-radius:16px;background:var(--surface-soft);border:1px solid var(--border);">
+              <div class="avatar-circle lg orange">${me.av}</div>
+              <div style="flex:1;">
+                <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--navy-900);">Photo de profil</div>
+                <div style="font-size:11.5px;color:var(--text-secondary);margin-top:2px;">Recadrée & compressée auto (200×200 px, ~10 Ko)</div>
+                <div style="margin-top:8px;display:flex;gap:8px;">
+                  <button type="button" class="btn btn-navy btn-sm" onclick="showToast('Sélecteur photo 200×200 WebP ouvert')">Changer la photo</button>
+                </div>
+              </div>
+            </div>
+            <div>
+              <label style="display:block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);margin-bottom:5px;">Prénom & Nom *</label>
+              <input id="myNameInput" type="text" class="input-field" value="${me.name}" required />
+            </div>
+            <div>
+              <label style="display:block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);margin-bottom:5px;">Surnom</label>
+              <input id="myNickInput" type="text" class="input-field" value="${me.nick}" />
+            </div>
+            <div>
+              <label style="display:block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);margin-bottom:5px;">Email de connexion</label>
+              <input id="myEmailInput" type="email" class="input-field" value="${me.email}" />
+            </div>
+            <div>
+              <label style="display:block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);margin-bottom:5px;">Téléphone</label>
+              <input id="myPhoneInput" type="tel" class="input-field" value="${me.phone}" />
+            </div>
+            <button type="submit" class="btn btn-primary btn-block" style="margin-top:4px;">Sauvegarder mes informations</button>
+          </form>
+        `;
+      } else {
+        body.innerHTML = `
+          <form onsubmit="event.preventDefault();closeMyProfileModal();demoLoader('Mise à jour du mot de passe...','Transmission sécurisée...',700,'Mot de passe modifié avec succès !')" class="stack-sm">
+            <div>
+              <label style="display:block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);margin-bottom:5px;">Mot de passe actuel *</label>
+              <input type="password" class="input-field" required placeholder="••••••••" />
+            </div>
+            <div>
+              <label style="display:block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);margin-bottom:5px;">Nouveau mot de passe *</label>
+              <input type="password" class="input-field" required minlength="6" placeholder="6 caractères minimum" />
+            </div>
+            <div style="background:var(--pala-100);border:1px solid var(--pala-200);border-radius:12px;padding:12px;font-size:12px;color:var(--pala-600);font-weight:600;">
+              En cas d'oubli, un membre du Bureau peut toujours réinitialiser votre compte sur le mot de passe standard.
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Changer le mot de passe</button>
+          </form>
+        `;
+      }
+    }
+    function saveMyProfileForm(e) {
+      e.preventDefault();
+      const me = players.find(p => p.isMe);
+      if (me) {
+        me.name = document.getElementById('myNameInput').value.trim() || me.name;
+        me.nick = document.getElementById('myNickInput').value.trim() || me.nick;
+        me.email = document.getElementById('myEmailInput').value.trim();
+        me.phone = document.getElementById('myPhoneInput').value.trim();
+        me.av = (me.nick || me.name).slice(0, 2).toUpperCase();
+        document.getElementById('headerUserAv').textContent = me.av;
+        document.getElementById('headerUserName').innerHTML = `${me.nick} ${STAR_SVG}`;
+      }
+      closeMyProfileModal();
+      demoLoader('Enregistrement du profil...', 'Mise à jour en base de données...', 650, 'Profil mis à jour !');
+      setTimeout(render, 650);
     }
 
     // =========================================================================
@@ -2170,23 +2298,30 @@
     // VUE 6 : PROFIL JOUEUR & COURBES
     // =========================================================================
     function renderProfile() {
+      const me = players.find(p => p.isMe) || players[0];
       return `
         <div class="stack-md screen-fade">
-          <button class="btn btn-outline btn-sm" onclick="go('ranking')" style="width:fit-content;">← Retour au classement</button>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-outline btn-sm" onclick="go('ranking')">← Retour au classement</button>
+            <button class="btn btn-primary btn-sm" onclick="openMyProfileModal('infos')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              Modifier mes infos / mot de passe
+            </button>
+          </div>
 
           <div class="session-hero-card">
             <div class="session-hero-banner" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;">
               <div style="display:flex;align-items:center;gap:16px;position:relative;z-index:2;">
                 <div style="position:relative;">
-                  <div class="avatar-circle xl orange">BA</div>
-                  <button onclick="showToast('Upload photo 200×200 WebP prêt')" style="position:absolute;bottom:-2px;right:-2px;width:26px;height:26px;border-radius:50%;background:var(--pala-500);border:2px solid #fff;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;" title="Changer la photo">
+                  <div class="avatar-circle xl orange">${me.av}</div>
+                  <button onclick="openMyProfileModal('infos')" style="position:absolute;bottom:-2px;right:-2px;width:26px;height:26px;border-radius:50%;background:var(--pala-500);border:2px solid #fff;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;" title="Changer la photo">
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
                   </button>
                 </div>
                 <div>
-                  <span class="badge badge-tournoi" style="margin-bottom:6px;">Président · Rang #4</span>
-                  <h1 class="hero-title">BACHO ${STAR_SVG}</h1>
-                  <div style="font-size:13px;color:rgba(255,255,255,0.75);">Hugues Bachellerie · Moyenne 29,42 pts</div>
+                  <span class="badge badge-tournoi" style="margin-bottom:6px;">${me.role} · Rang #4</span>
+                  <h1 class="hero-title">${me.nick.toUpperCase()} ${STAR_SVG}</h1>
+                  <div style="font-size:13px;color:rgba(255,255,255,0.8);">${me.name} · ${me.phone} · ${me.email}</div>
                 </div>
               </div>
               <div style="position:relative;z-index:2;text-align:right;">
@@ -2368,6 +2503,20 @@
 
           <!-- RACCOURCIS RAPIDES -->
           <div class="grid-2" style="gap:12px;">
+            <div class="card" style="padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-color:var(--pala-200);">
+              <div>
+                <div style="font-size:15px;font-weight:800;color:var(--navy-900);">Gestion des Joueurs</div>
+                <div style="font-size:12px;color:var(--text-secondary);">Ajouter, modifier noms, mails, tél., rôles, cartons & mdp</div>
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="go('adminPlayers')">Ouvrir</button>
+            </div>
+            <div class="card" style="padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;">
+              <div>
+                <div style="font-size:15px;font-weight:800;color:var(--navy-900);">Clubs de Padel</div>
+                <div style="font-size:12px;color:var(--text-secondary);">4 Padel M, BigPadel et adresses des lieux</div>
+              </div>
+              <button class="btn btn-outline btn-sm" onclick="go('adminClubs')">Gérer</button>
+            </div>
             <div class="card" style="padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;">
               <div>
                 <div style="font-size:15px;font-weight:800;color:var(--navy-900);">Simulateur Classique</div>
@@ -2383,8 +2532,11 @@
               <button class="btn btn-court btn-sm" onclick="setMode('tournoi');go('session')">Ouvrir</button>
             </div>
             <div class="card" style="padding:14px 18px;display:flex;align-items:center;justify-content:space-between;">
-              <span style="font-size:14px;font-weight:800;color:var(--navy-900);">Joueurs · Clubs · Communication</span>
-              <button class="btn btn-outline btn-sm" onclick="showToast('Accès gestion Joueurs / Clubs / Vitrine')">Gérer</button>
+              <div>
+                <div style="font-size:14px;font-weight:800;color:var(--navy-900);">Communication & Vitrine</div>
+                <div style="font-size:12px;color:var(--text-secondary);">News, Sponsors et Boutique Goodies</div>
+              </div>
+              <button class="btn btn-outline btn-sm" onclick="go('club')">Gérer</button>
             </div>
             <div class="card" style="padding:14px 18px;background:var(--navy-900);color:#fff;display:flex;align-items:center;justify-content:space-between;">
               <div>
@@ -2462,6 +2614,270 @@
       `;
     }
 
+    // =========================================================================
+    // VUE 11 : ADMIN — GESTION DES JOUEURS (ÉDITION COMPLÈTE + AJOUT)
+    // =========================================================================
+    function renderAdminPlayers() {
+      const q = state.adminPlayerQuery.toLowerCase();
+      const filtered = players.filter(p =>
+        p.nick.toLowerCase().includes(q) ||
+        p.name.toLowerCase().includes(q) ||
+        (p.email || '').toLowerCase().includes(q) ||
+        (p.phone || '').toLowerCase().includes(q)
+      );
+
+      return `
+        <div class="stack-md screen-fade">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;">
+            <div>
+              <button class="btn btn-outline btn-sm" onclick="go('admin')" style="margin-bottom:10px;">← Retour Administration</button>
+              <div class="section-eyebrow">Admin · Annuaire & Droits</div>
+              <h1 class="section-title">Gestion des Joueurs (${players.length})</h1>
+            </div>
+            <button class="btn ${state.adminAddPlayerOpen ? 'btn-outline' : 'btn-primary'} btn-sm" onclick="state.adminAddPlayerOpen=!state.adminAddPlayerOpen;render();">
+              ${state.adminAddPlayerOpen ? '✕ Fermer' : '+ Ajouter un joueur'}
+            </button>
+          </div>
+
+          <!-- BLOC AJOUTER UN JOUEUR (REPLIÉ PAR DÉFAUT) -->
+          ${state.adminAddPlayerOpen ? `
+            <form onsubmit="addNewPlayerAdmin(event)" class="card card-pad stack-sm" style="border-color:var(--pala-200);background:#FFFBF7;">
+              <div style="font-size:15px;font-weight:800;color:var(--navy-900);">Nouveau membre APT</div>
+              <div class="grid-2" style="gap:10px;">
+                <div>
+                  <label style="display:block;font-size:11px;font-weight:800;text-transform:uppercase;color:var(--text-muted);margin-bottom:4px;">Prénom & Nom *</label>
+                  <input id="newPlName" type="text" class="input-field" placeholder="Ex: Thomas Martin" required />
+                </div>
+                <div>
+                  <label style="display:block;font-size:11px;font-weight:800;text-transform:uppercase;color:var(--text-muted);margin-bottom:4px;">Surnom</label>
+                  <input id="newPlNick" type="text" class="input-field" placeholder="Ex: TomM" />
+                </div>
+                <div>
+                  <label style="display:block;font-size:11px;font-weight:800;text-transform:uppercase;color:var(--text-muted);margin-bottom:4px;">Email</label>
+                  <input id="newPlEmail" type="email" class="input-field" placeholder="thomas@apt-padel.fr" />
+                </div>
+                <div>
+                  <label style="display:block;font-size:11px;font-weight:800;text-transform:uppercase;color:var(--text-muted);margin-bottom:4px;">Téléphone</label>
+                  <input id="newPlPhone" type="tel" class="input-field" placeholder="06 00 00 00 00" />
+                </div>
+              </div>
+              <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="state.adminAddPlayerOpen=false;render();">Annuler</button>
+                <button type="submit" class="btn btn-primary btn-sm">Créer le joueur</button>
+              </div>
+            </form>
+          ` : ''}
+
+          <!-- RECHERCHE -->
+          <input type="search" class="input-field" placeholder="Rechercher par surnom, nom, email ou téléphone..." value="${state.adminPlayerQuery}" oninput="state.adminPlayerQuery=this.value;render();" />
+
+          <!-- LISTE DES FICHES ÉDITABLES -->
+          <div class="stack-sm">
+            ${filtered.map(p => {
+              const isExpanded = state.adminExpandedPlayerId === p.id;
+              return `
+                <div class="card" style="overflow:hidden;border-color:${isExpanded ? 'var(--court-500)' : 'var(--border)'};">
+                  <!-- En-tête compact du joueur -->
+                  <div onclick="state.adminExpandedPlayerId = state.adminExpandedPlayerId === '${p.id}' ? null : '${p.id}'; render();" style="padding:14px 18px;cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;background:${isExpanded ? '#F4F9FE' : '#fff'};">
+                    <div style="display:flex;align-items:center;gap:12px;">
+                      <div style="position:relative;">
+                        <div class="avatar-circle lg ${p.tone}">${p.av}</div>
+                      </div>
+                      <div>
+                        <div style="font-size:15px;font-weight:800;color:var(--navy-900);display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                          ${p.nick}
+                          <span style="font-size:12.5px;font-weight:500;color:var(--text-secondary);">${p.name}</span>
+                          <span class="badge ${p.role === 'JOUEUR' ? 'badge-neutral' : 'badge-pala'}" style="font-size:10px;padding:2px 7px;">${p.role}</span>
+                        </div>
+                        <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">
+                          ${p.email || 'Pas d’email'} · <strong style="color:var(--court-600);">${p.phone || 'Pas de tél.'}</strong>
+                        </div>
+                      </div>
+                    </div>
+                    <button type="button" class="btn ${isExpanded ? 'btn-navy' : 'btn-outline'} btn-sm">
+                      ${isExpanded ? 'Fermer' : 'Modifier'}
+                    </button>
+                  </div>
+
+                  <!-- Formulaire d'édition complet -->
+                  ${isExpanded ? `
+                    <form onsubmit="saveAdminPlayer(event, '${p.id}')" style="padding:18px;border-top:1px solid var(--border);background:#fff;" class="stack-sm">
+                      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border-radius:14px;background:var(--surface-soft);border:1px solid var(--border);">
+                        <div style="display:flex;align-items:center;gap:12px;">
+                          <div class="avatar-circle lg ${p.tone}">${p.av}</div>
+                          <div>
+                            <div style="font-size:13px;font-weight:800;color:var(--navy-900);">Photo de ${p.nick}</div>
+                            <div style="font-size:11.5px;color:var(--text-secondary);">Compression automatique 200×200 px WebP</div>
+                          </div>
+                        </div>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="showToast('Sélecteur photo ouvert pour ${p.nick}')">Changer photo</button>
+                      </div>
+
+                      <div class="grid-2" style="gap:12px;">
+                        <div>
+                          <label style="display:block;font-size:11px;font-weight:800;text-transform:uppercase;color:var(--text-muted);margin-bottom:4px;">Surnom</label>
+                          <input name="nick" type="text" class="input-field" value="${p.nick}" />
+                        </div>
+                        <div>
+                          <label style="display:block;font-size:11px;font-weight:800;text-transform:uppercase;color:var(--text-muted);margin-bottom:4px;">Prénom & Nom *</label>
+                          <input name="name" type="text" class="input-field" value="${p.name}" required />
+                        </div>
+                        <div>
+                          <label style="display:block;font-size:11px;font-weight:800;text-transform:uppercase;color:var(--text-muted);margin-bottom:4px;">Email</label>
+                          <input name="email" type="email" class="input-field" value="${p.email || ''}" placeholder="joueur@apt.fr" />
+                        </div>
+                        <div>
+                          <label style="display:block;font-size:11px;font-weight:800;text-transform:uppercase;color:var(--text-muted);margin-bottom:4px;">Téléphone</label>
+                          <input name="phone" type="tel" class="input-field" value="${p.phone || ''}" placeholder="06..." />
+                        </div>
+                        <div>
+                          <label style="display:block;font-size:11px;font-weight:800;text-transform:uppercase;color:var(--text-muted);margin-bottom:4px;">Rôle</label>
+                          <select name="role" class="input-field">
+                            <option value="JOUEUR" ${p.role === 'JOUEUR' ? 'selected' : ''}>Joueur</option>
+                            <option value="ORGA" ${p.role === 'ORGA' ? 'selected' : ''}>Vice-Président</option>
+                            <option value="TRESORIER" ${p.role === 'TRESORIER' ? 'selected' : ''}>Trésorier</option>
+                            <option value="PRESIDENT" ${p.role === 'PRESIDENT' ? 'selected' : ''}>Président</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label style="display:block;font-size:11px;font-weight:800;text-transform:uppercase;color:var(--text-muted);margin-bottom:4px;">Date d'inscription</label>
+                          <input name="createdAt" type="date" class="input-field" value="${p.createdAt || '2024-09-01'}" />
+                        </div>
+                      </div>
+
+                      <div class="grid-4" style="gap:10px;padding-top:10px;border-top:1px solid var(--border);">
+                        <div>
+                          <label style="display:block;font-size:10.5px;font-weight:800;text-transform:uppercase;color:var(--pala-600);margin-bottom:4px;">Points totaux</label>
+                          <input name="pts" type="number" step="any" class="input-field tabular" value="${p.pts}" />
+                        </div>
+                        <div>
+                          <label style="display:block;font-size:10.5px;font-weight:800;text-transform:uppercase;color:var(--court-600);margin-bottom:4px;">Sessions</label>
+                          <input name="sessions" type="number" class="input-field tabular" value="${p.sessions}" />
+                        </div>
+                        <div>
+                          <label style="display:block;font-size:10.5px;font-weight:800;text-transform:uppercase;color:#B47B05;margin-bottom:4px;">Cartons jaunes</label>
+                          <input name="yellowCards" type="number" min="0" class="input-field tabular" value="${p.yellowCards || 0}" />
+                        </div>
+                        <div>
+                          <label style="display:block;font-size:10.5px;font-weight:800;text-transform:uppercase;color:var(--loss-600);margin-bottom:4px;">Cartons rouges</label>
+                          <input name="redCards" type="number" min="0" class="input-field tabular" value="${p.redCards || 0}" />
+                        </div>
+                      </div>
+
+                      <div class="grid-2" style="gap:10px;">
+                        <div>
+                          <label style="display:block;font-size:10.5px;font-weight:800;text-transform:uppercase;color:var(--text-muted);margin-bottom:4px;">Historique 2023-2024</label>
+                          <input name="hist2324" type="number" step="any" class="input-field tabular" value="${p.hist2324 || ''}" placeholder="Vide" />
+                        </div>
+                        <div>
+                          <label style="display:block;font-size:10.5px;font-weight:800;text-transform:uppercase;color:var(--text-muted);margin-bottom:4px;">Historique 2024-2025</label>
+                          <input name="hist2425" type="number" step="any" class="input-field tabular" value="${p.hist2425 || ''}" placeholder="Vide" />
+                        </div>
+                      </div>
+
+                      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding-top:10px;border-top:1px solid var(--border);">
+                        <button type="button" class="btn btn-ghost-danger btn-sm" onclick="demoLoader('Réinitialisation...','Mot de passe remis sur Apt2026!',650,'Mot de passe de ${p.nick} réinitialisé (Apt2026!)')">
+                          Réinitialiser mot de passe
+                        </button>
+                        <button type="submit" class="btn btn-primary btn-sm">Enregistrer les modifications</button>
+                      </div>
+                    </form>
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function saveAdminPlayer(e, id) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const p = players.find(x => x.id === id);
+      if (p) {
+        p.nick = (fd.get('nick') || '').toString().trim() || p.nick;
+        p.name = (fd.get('name') || '').toString().trim() || p.name;
+        p.email = (fd.get('email') || '').toString().trim();
+        p.phone = (fd.get('phone') || '').toString().trim();
+        p.role = (fd.get('role') || 'JOUEUR').toString();
+        p.createdAt = (fd.get('createdAt') || p.createdAt).toString();
+        p.pts = Number(fd.get('pts')) || p.pts;
+        p.sessions = Number(fd.get('sessions')) || p.sessions;
+        p.yellowCards = Number(fd.get('yellowCards')) || 0;
+        p.redCards = Number(fd.get('redCards')) || 0;
+        p.hist2324 = (fd.get('hist2324') || '').toString();
+        p.hist2425 = (fd.get('hist2425') || '').toString();
+        p.av = (p.nick || p.name).slice(0, 2).toUpperCase();
+        if (p.isMe) {
+          document.getElementById('headerUserAv').textContent = p.av;
+          document.getElementById('headerUserName').innerHTML = `${p.nick} ${STAR_SVG}`;
+        }
+      }
+      demoLoader('Enregistrement du joueur...', 'Mise à jour des coordonnées et statistiques...', 650, `Fiche de ${p?.nick || 'joueur'} enregistrée !`);
+      setTimeout(render, 650);
+    }
+
+    function addNewPlayerAdmin(e) {
+      e.preventDefault();
+      const name = document.getElementById('newPlName').value.trim();
+      const nick = document.getElementById('newPlNick').value.trim() || name.split(' ')[0];
+      const email = document.getElementById('newPlEmail').value.trim();
+      const phone = document.getElementById('newPlPhone').value.trim();
+      const newId = 'p' + (players.length + 1);
+      players.unshift({
+        id: newId, nick, name, email, phone,
+        av: nick.slice(0, 2).toUpperCase(), tone: '', avg: 0, tops: 0, flops: 0,
+        sessions: 0, matches: 0, pts: 0, stars: 0, lvl: 5, injury: false, role: 'JOUEUR',
+        createdAt: new Date().toISOString().slice(0, 10), hist2324: '', hist2425: '', yellowCards: 0, redCards: 0
+      });
+      state.adminAddPlayerOpen = false;
+      state.adminExpandedPlayerId = newId;
+      demoLoader('Création du membre...', 'Ajout à l’annuaire APT...', 650, `${nick} ajouté au club !`);
+      setTimeout(render, 650);
+    }
+
+    // =========================================================================
+    // VUE 12 : ADMIN — GESTION DES CLUBS DE PADEL
+    // =========================================================================
+    function renderAdminClubs() {
+      return `
+        <div class="stack-md screen-fade">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;">
+            <div>
+              <button class="btn btn-outline btn-sm" onclick="go('admin')" style="margin-bottom:10px;">← Retour Administration</button>
+              <div class="section-eyebrow">Admin · Lieux de jeu</div>
+              <h1 class="section-title">Clubs de Padel (${clubs.length})</h1>
+            </div>
+            <button class="btn ${state.adminAddClubOpen ? 'btn-outline' : 'btn-primary'} btn-sm" onclick="state.adminAddClubOpen=!state.adminAddClubOpen;render();">
+              ${state.adminAddClubOpen ? '✕ Fermer' : '+ Ajouter un club'}
+            </button>
+          </div>
+          ${state.adminAddClubOpen ? `
+            <form onsubmit="event.preventDefault();clubs.push({id:'c'+(clubs.length+1),name:document.getElementById('cName').value,city:document.getElementById('cCity').value,address:document.getElementById('cAddr').value});state.adminAddClubOpen=false;showToast('Club ajouté !');render();" class="card card-pad stack-sm">
+              <div class="grid-2" style="gap:10px;">
+                <input id="cName" class="input-field" placeholder="Nom du club (ex: 4 Padel Bordeaux)" required />
+                <input id="cCity" class="input-field" placeholder="Ville (ex: Bordeaux)" required />
+              </div>
+              <input id="cAddr" class="input-field" placeholder="Adresse complète" required />
+              <div style="display:flex;justify-content:flex-end;"><button type="submit" class="btn btn-primary btn-sm">Enregistrer le club</button></div>
+            </form>
+          ` : ''}
+          <div class="stack-sm">
+            ${clubs.map(c => `
+              <div class="card card-pad" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+                <div>
+                  <div style="font-size:16px;font-weight:800;color:var(--navy-900);">${c.name} <span class="badge badge-court" style="margin-left:6px;">${c.city}</span></div>
+                  <div style="font-size:12.5px;color:var(--text-secondary);margin-top:3px;">${c.address}</div>
+                </div>
+                <button class="btn btn-outline btn-sm" onclick="showToast('Modification de ${c.name}')">Modifier</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
     function render() {
       const root = document.getElementById('screenRoot');
       const map = {
@@ -2474,7 +2890,9 @@
         history: renderHistory,
         directory: renderDirectory,
         club: renderClub,
-        admin: renderAdmin
+        admin: renderAdmin,
+        adminPlayers: renderAdminPlayers,
+        adminClubs: renderAdminClubs
       };
       root.innerHTML = (map[state.screen] || renderHome)();
     }
