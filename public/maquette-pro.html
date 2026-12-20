@@ -1448,6 +1448,7 @@
       adminAddClubOpen: false,
       profileModalTab: 'infos',
       archiveSeason: '2026-2027',
+      poolDoneStatus: [true, true, false, true, true, true],
       adminCreateOpen: false,
       timerSeconds: 25 * 60,
       timerRunning: false,
@@ -1829,15 +1830,23 @@
                   </div>
 
                   <div style="background:#fff;border:1px solid var(--border);border-radius:16px;padding:16px;">
-                    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;">
-                      <span style="font-size:13px;font-weight:700;color:var(--navy-900);">Avancement des poules</span>
-                      <span class="font-display tabular" style="font-size:22px;font-weight:800;color:var(--court-600);">5 / 6</span>
+                    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;">
+                      <span style="font-size:13px;font-weight:800;color:var(--navy-900);">Scores renseignés</span>
+                      <span class="font-display tabular" style="font-size:22px;font-weight:800;color:var(--court-600);">${state.poolDoneStatus.filter(Boolean).length} / ${state.poolDoneStatus.length}</span>
                     </div>
-                    <div style="height:8px;background:var(--surface-soft);border-radius:999px;overflow:hidden;border:1px solid var(--border);">
-                      <div style="width:83%;height:100%;background:linear-gradient(90deg,var(--court-500),var(--win-600));border-radius:999px;"></div>
+                    <!-- Barre fine découpée par poule (cliquable en démo) -->
+                    <div style="display:grid;grid-template-columns:repeat(${state.poolDoneStatus.length}, 1fr);gap:5px;">
+                      ${state.poolDoneStatus.map((done, idx) => `
+                        <button type="button" onclick="state.poolDoneStatus[${idx}]=!state.poolDoneStatus[${idx}];render();" title="Poule #${idx + 1} : ${done ? 'Scores renseignés' : 'En attente'} (cliquer pour tester)" style="border:none;background:transparent;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;">
+                          <span style="width:100%;height:7px;border-radius:999px;background:${done ? 'linear-gradient(90deg,#129A63,#0E8F5B)' : '#E2E8F0'};transition:background 0.2s ease;"></span>
+                          <span class="tabular" style="font-size:10px;font-weight:800;color:${done ? '#0E8F5B' : '#94A3B8'};">P${idx + 1}</span>
+                        </button>
+                      `).join('')}
                     </div>
-                    <p style="font-size:12.5px;color:var(--text-secondary);margin-top:10px;line-height:1.45;">
-                      5 poules ont déjà validé leurs scores. Le classement définitif s'ouvrira dès la dernière saisie.
+                    <p style="font-size:12px;color:var(--text-secondary);margin-top:10px;line-height:1.45;">
+                      ${state.poolDoneStatus.every(Boolean)
+                        ? 'Toutes les poules ont renseigné leurs scores ! Le classement final est prêt.'
+                        : `En attente : ${state.poolDoneStatus.map((d, i) => (!d ? 'Poule #' + (i + 1) : null)).filter(Boolean).join(', ')}.`}
                     </p>
                   </div>
                 </div>

@@ -250,40 +250,87 @@ export default function SessionCard({
             </div>
 
             {/* Sous-bloc : Résultats */}
-            <div className="bg-slate-50 border border-slate-200 rounded-2xl shadow-sm p-5 text-slate-800 relative overflow-hidden group flex flex-col">
-              <div className="absolute top-0 right-0 w-32 h-32 bg-slate-200 opacity-20 rounded-full blur-3xl group-hover:bg-slate-300 transition-colors"></div>
-              
-              <div className="relative z-10 flex-1 flex flex-col">
-                <h3 className="text-xl font-black mb-4 flex items-center gap-2 text-slate-800">
-                  <span className="text-2xl">🏆</span> Résultats
-                </h3>
-                <div className="space-y-4 relative z-10 flex flex-col h-full justify-between">
-                  {(hasFinishedPool || allPoolsFinished) && (
-                    <div className="bg-white/60 p-5 border border-slate-200/70 rounded-2xl backdrop-blur-sm flex items-center justify-center text-center flex-1">
-                      {allPoolsFinished ? (
-                        <div className="font-bold text-club-gold">
-                          <span className="text-4xl block mb-3 drop-shadow-[0_0_10px_rgba(251,191,36,0.5)]">🎉</span>
-                          Tous les scores sont validés !<br/>Le classement final est prêt.
+            {(() => {
+              const sortedPools = [...(activeSession.pools || [])].sort((a, b) => a.level - b.level);
+              const poolsProgress = sortedPools.map(pool => ({
+                id: pool.id,
+                level: pool.level,
+                isDone: pool.matches.length === 3 && pool.matches.every(m => m.team1Games !== null && m.team2Games !== null)
+              }));
+              const doneCount = poolsProgress.filter(p => p.isDone).length;
+              const pendingLevels = poolsProgress.filter(p => !p.isDone).map(p => `Poule #${p.level}`);
+
+              return (
+                <div className="bg-slate-50 border border-slate-200 rounded-2xl shadow-sm p-5 text-slate-800 relative overflow-hidden group flex flex-col">
+                  <div className="absolute top-0 right-0 w-32 h-32 bg-slate-200 opacity-20 rounded-full blur-3xl group-hover:bg-slate-300 transition-colors"></div>
+                  
+                  <div className="relative z-10 flex-1 flex flex-col">
+                    <h3 className="text-xl font-black mb-4 flex items-center gap-2 text-slate-800">
+                      <span className="text-2xl">🏆</span> Résultats
+                    </h3>
+                    <div className="space-y-4 relative z-10 flex flex-col h-full justify-between">
+                      {poolsProgress.length > 0 && (
+                        <div className="bg-white/85 p-4 border border-slate-200 rounded-2xl backdrop-blur-sm flex flex-col gap-3">
+                          <div className="flex items-baseline justify-between gap-2">
+                            <span className="text-sm font-black text-slate-800">Scores renseignés</span>
+                            <span className="text-lg font-black tabular-nums text-club-green">
+                              {doneCount} / {poolsProgress.length}
+                            </span>
+                          </div>
+                          {/* Barre fine découpée en segments par poule */}
+                          <div className="flex items-center gap-1.5 w-full">
+                            {poolsProgress.map(p => (
+                              <div
+                                key={p.id}
+                                title={`Poule #${p.level} : ${p.isDone ? 'Scores renseignés' : 'En attente'}`}
+                                className="flex-1 flex flex-col items-center gap-1 min-w-0"
+                              >
+                                <div
+                                  className={`w-full h-2 rounded-full transition-colors ${
+                                    p.isDone
+                                      ? activeSession.isTournament
+                                        ? 'bg-blue-600'
+                                        : 'bg-emerald-600'
+                                      : 'bg-slate-200'
+                                  }`}
+                                />
+                                <span
+                                  className={`text-[10px] font-bold tabular-nums leading-none ${
+                                    p.isDone
+                                      ? activeSession.isTournament
+                                        ? 'text-blue-700'
+                                        : 'text-emerald-700'
+                                      : 'text-slate-400'
+                                  }`}
+                                >
+                                  P{p.level}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                          <p className="text-xs font-medium text-slate-500">
+                            {allPoolsFinished
+                              ? '🎉 Tous les scores sont validés ! Le classement final est prêt.'
+                              : hasFinishedPool
+                                ? `En attente : ${pendingLevels.join(', ')}.`
+                                : 'Aucune poule terminée pour le moment.'}
+                          </p>
                         </div>
+                      )}
+                      {allPoolsFinished ? (
+                        <a href={`/session/${activeSession.id}/results`} className="block text-center font-black py-4 px-6 rounded-xl transition-transform transform hover:scale-[1.02] shadow-sm bg-club-gold text-slate-900 hover:bg-yellow-500">
+                          Consulter les résultats définitifs
+                        </a>
                       ) : (
-                        <div className="font-bold text-slate-500">
-                          Certaines poules se sont terminées.<br/>Les résultats tombent en direct !
+                        <div className="bg-slate-100 text-center font-bold py-4 px-6 rounded-xl text-slate-400 cursor-not-allowed border border-slate-200">
+                          Les résultats seront disponibles à la fin de toutes les poules
                         </div>
                       )}
                     </div>
-                  )}
-                  {allPoolsFinished ? (
-                    <a href={`/session/${activeSession.id}/results`} className="block text-center font-black py-4 px-6 rounded-xl transition-transform transform hover:scale-[1.02] shadow-sm bg-club-gold text-slate-900 hover:bg-yellow-500">
-                      Consulter les résultats définitifs
-                    </a>
-                  ) : (
-                    <div className="bg-slate-100 text-center font-bold py-4 px-6 rounded-xl text-slate-400 cursor-not-allowed border border-slate-200">
-                      Les résultats seront disponibles à la fin de toutes les poules
-                    </div>
-                  )}
+                  </div>
                 </div>
-              </div>
-            </div>
+              );
+            })()}
           </div>
         )}
 
