@@ -1458,6 +1458,15 @@
       { id: 'c2', name: 'BigPadel', city: 'Mérignac', address: '18 Rue Hipparque, 33700 Mérignac' }
     ];
 
+    const sessionCourts = [
+      { id: 'r1', clubName: '4 Padel M', city: 'Mérignac', name: '1', startTime: '18:00', defaultPoolLevel: 1 },
+      { id: 'r2', clubName: '4 Padel M', city: 'Mérignac', name: '2', startTime: '18:00', defaultPoolLevel: 2 },
+      { id: 'r3', clubName: '4 Padel M', city: 'Mérignac', name: '3', startTime: '18:00', defaultPoolLevel: 3 },
+      { id: 'r4', clubName: '4 Padel M', city: 'Mérignac', name: '4', startTime: '18:00', defaultPoolLevel: 4 },
+      { id: 'r5', clubName: '4 Padel M', city: 'Mérignac', name: '5', startTime: '18:00', defaultPoolLevel: 5 },
+      { id: 'r6', clubName: '4 Padel M', city: 'Mérignac', name: '6', startTime: '18:00', defaultPoolLevel: 6 }
+    ];
+
     const INJURY_SVG = `<svg class="injury-cross" viewBox="0 0 24 24" fill="currentColor" aria-label="Retour blessure"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6V3z"/></svg>`;
     const STAR_SVG = `<svg width="12" height="12" viewBox="0 0 24 24" fill="#E5A410" style="display:inline;vertical-align:-1px;"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`;
     const ARROW_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 5l7 7-7 7"/></svg>`;
@@ -2610,7 +2619,7 @@
                   <div style="font-size:16px;font-weight:800;color:var(--navy-900);">Dimanche 20 décembre à 18h00</div>
                   <div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;">
                     <span class="badge badge-pala">POULES GÉNÉRÉES</span>
-                    <span class="badge badge-court">6 terrains</span>
+                    <span class="badge badge-court">${sessionCourts.length} terrains</span>
                   </div>
                 </div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -2618,9 +2627,49 @@
                   <button class="btn btn-navy btn-sm" onclick="demoLoader('Clôture & calcul classement...','Ne fermez pas l\\'application.',900,'Session terminée !')">Terminer session</button>
                 </div>
               </div>
-              <details class="pro-accordion">
-                <summary>Terrains assignés & Poules par défaut (6) <span class="acc-chevron">▾</span></summary>
-                <div class="acc-body" style="font-size:13px;color:var(--text-secondary);">4 Padel M — Terrains 1 à 6 (18h00)</div>
+              <details class="pro-accordion" id="accSessionCourts">
+                <summary>Terrains assignés & Poules par défaut (${sessionCourts.length}) <span class="acc-chevron">▾</span></summary>
+                <div class="acc-body stack-sm">
+                  <!-- Liste des terrains assignés -->
+                  <div class="stack-sm" style="gap:8px;">
+                    ${sessionCourts.map(res => `
+                      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:#fff;">
+                        <div>
+                          <div style="font-size:13.5px;font-weight:800;color:var(--navy-900);">${res.clubName} — Court n° ${res.name}</div>
+                          <div style="font-size:11.5px;color:var(--text-secondary);">${res.city} · Heure : <strong style="color:var(--navy-900);">${res.startTime}</strong></div>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:6px;">
+                          <select onchange="updateCourtPoolLevel('${res.id}', this.value)" style="padding:6px 8px;border-radius:9px;border:1px solid var(--border-strong);background:var(--surface-soft);font-family:var(--font-body);font-size:12px;font-weight:700;color:var(--navy-900);">
+                            <option value="">-- Générique --</option>
+                            ${Array.from({length: 12}, (_, i) => `<option value="${i+1}" ${res.defaultPoolLevel === i+1 ? 'selected' : ''}>Poule ${i+1}</option>`).join('')}
+                          </select>
+                          <button type="button" class="btn btn-ghost-danger btn-sm" style="padding:6px 9px;" onclick="deleteSessionCourt('${res.id}')" title="Supprimer ce terrain">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                          </button>
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+
+                  <!-- Formulaire d'ajout d'un terrain -->
+                  <form onsubmit="addSessionCourt(event)" style="background:var(--surface-soft);border:1px solid var(--border);border-radius:14px;padding:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;">
+                    <div style="flex:2;min-width:140px;">
+                      <label style="display:block;font-size:10px;font-weight:800;text-transform:uppercase;color:var(--text-muted);margin-bottom:4px;">Club</label>
+                      <select id="addCourtClub" class="input-field" style="padding:8px 10px;font-size:13px;" required>
+                        ${clubs.map(c => `<option value="${c.id}">${c.name}</option>`).join('')}
+                      </select>
+                    </div>
+                    <div style="flex:1;min-width:95px;">
+                      <label style="display:block;font-size:10px;font-weight:800;text-transform:uppercase;color:var(--text-muted);margin-bottom:4px;">Court n° / Piste</label>
+                      <input id="addCourtName" type="text" class="input-field" style="padding:8px 10px;font-size:13px;" placeholder="Ex: 7" required />
+                    </div>
+                    <div style="width:105px;">
+                      <label style="display:block;font-size:10px;font-weight:800;text-transform:uppercase;color:var(--text-muted);margin-bottom:4px;">Heure</label>
+                      <input id="addCourtTime" type="time" class="input-field" style="padding:8px 10px;font-size:13px;" value="${sessionCourts.length > 0 ? sessionCourts[sessionCourts.length - 1].startTime : '18:00'}" required />
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm" style="height:38px;">+ Ajouter</button>
+                  </form>
+                </div>
               </details>
               <details class="pro-accordion">
                 <summary>Journal d'activité (14 entrées) <span class="acc-chevron">▾</span></summary>
@@ -2908,6 +2957,44 @@
           </div>
         </div>
       `;
+    }
+
+    function addSessionCourt(e) {
+      e.preventDefault();
+      const clubId = document.getElementById('addCourtClub').value;
+      const club = clubs.find(c => c.id === clubId) || clubs[0];
+      const name = document.getElementById('addCourtName').value.trim();
+      const startTime = document.getElementById('addCourtTime').value;
+      if (!name) return;
+      sessionCourts.push({
+        id: 'r' + (Date.now()),
+        clubName: club.name,
+        city: club.city,
+        name,
+        startTime,
+        defaultPoolLevel: sessionCourts.length + 1 <= 12 ? sessionCourts.length + 1 : null
+      });
+      render();
+      const acc = document.getElementById('accSessionCourts');
+      if (acc) acc.open = true;
+      showToast(`Court n° ${name} (${club.name} · ${startTime}) ajouté !`);
+    }
+
+    function updateCourtPoolLevel(id, val) {
+      const c = sessionCourts.find(x => x.id === id);
+      if (c) c.defaultPoolLevel = val ? parseInt(val, 10) : null;
+      showToast(val ? `Poule #${val} assignée par défaut` : 'Terrain passé en générique');
+    }
+
+    function deleteSessionCourt(id) {
+      const idx = sessionCourts.findIndex(x => x.id === id);
+      if (idx !== -1) {
+        const removed = sessionCourts.splice(idx, 1)[0];
+        render();
+        const acc = document.getElementById('accSessionCourts');
+        if (acc) acc.open = true;
+        showToast(`Court n° ${removed.name} retiré`);
+      }
     }
 
     function render() {
