@@ -1843,11 +1843,6 @@
                         </button>
                       `).join('')}
                     </div>
-                    <p style="font-size:12px;color:var(--text-secondary);margin-top:10px;line-height:1.45;">
-                      ${state.poolDoneStatus.every(Boolean)
-                        ? 'Toutes les poules ont renseigné leurs scores ! Le classement final est prêt.'
-                        : `En attente : ${state.poolDoneStatus.map((d, i) => (!d ? 'Poule #' + (i + 1) : null)).filter(Boolean).join(', ')}.`}
-                    </p>
                   </div>
                 </div>
 

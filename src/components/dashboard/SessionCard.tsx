@@ -258,7 +258,6 @@ export default function SessionCard({
                 isDone: pool.matches.length === 3 && pool.matches.every(m => m.team1Games !== null && m.team2Games !== null)
               }));
               const doneCount = poolsProgress.filter(p => p.isDone).length;
-              const pendingLevels = poolsProgress.filter(p => !p.isDone).map(p => `Poule #${p.level}`);
 
               return (
                 <div className="bg-slate-50 border border-slate-200 rounded-2xl shadow-sm p-5 text-slate-800 relative overflow-hidden group flex flex-col">
@@ -308,13 +307,6 @@ export default function SessionCard({
                               </div>
                             ))}
                           </div>
-                          <p className="text-xs font-medium text-slate-500">
-                            {allPoolsFinished
-                              ? '🎉 Tous les scores sont validés ! Le classement final est prêt.'
-                              : hasFinishedPool
-                                ? `En attente : ${pendingLevels.join(', ')}.`
-                                : 'Aucune poule terminée pour le moment.'}
-                          </p>
                         </div>
                       )}
                       {allPoolsFinished ? (
