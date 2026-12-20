@@ -133,17 +133,37 @@ export default async function Dashboard() {
       )}
       
       {/* Quick stats / info */}
-      <section className="card-club rounded-3xl p-6 flex items-center justify-between mt-6">
-         <div className="flex bg-yellow-50 border border-yellow-200 shadow-sm rounded-full w-12 h-12 items-center justify-center">
-            <AlertTriangle size={24} className="text-yellow-600" />
+      <section className="card-club rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4 mt-6">
+         <div className="flex items-center gap-4">
+           <div className={`flex border shadow-sm rounded-full w-12 h-12 items-center justify-center shrink-0 ${user.redCards > 0 ? 'bg-red-50 border-red-200' : 'bg-yellow-50 border-yellow-200'}`}>
+              <AlertTriangle size={24} className={user.redCards > 0 ? 'text-red-600' : 'text-yellow-600'} />
+           </div>
+           <div>
+              <h3 className="text-slate-800 font-bold">Cartons</h3>
+              <p className="text-slate-500 text-sm">
+                {user.yellowCards} {user.yellowCards > 1 ? 'cartons jaunes' : 'carton jaune'} · {user.redCards} {user.redCards > 1 ? 'cartons rouges' : 'carton rouge'}
+              </p>
+           </div>
          </div>
-         <div className="flex-1 ml-4">
-            <h3 className="text-slate-800 font-bold">Cartons Jaunes</h3>
-            <p className="text-slate-500 text-sm">Vous avez {user.yellowCards} carton(s) jaune(s)</p>
+         <div className="flex items-center gap-2">
+           {user.yellowCards > 0 && (
+             <span className="inline-flex items-center gap-1.5 bg-yellow-100 text-yellow-800 border border-yellow-300 px-3 py-1 rounded-full text-xs font-black">
+               <span className="w-2.5 h-3.5 rounded-[2px] bg-yellow-400 border border-yellow-600 inline-block" />
+               {user.yellowCards} {user.yellowCards > 1 ? 'Jaunes' : 'Jaune'}
+             </span>
+           )}
+           {user.redCards > 0 && (
+             <span className="inline-flex items-center gap-1.5 bg-red-100 text-red-700 border border-red-300 px-3 py-1 rounded-full text-xs font-black">
+               <span className="w-2.5 h-3.5 rounded-[2px] bg-red-600 border border-red-800 inline-block" />
+               {user.redCards} {user.redCards > 1 ? 'Rouges' : 'Rouge'}
+             </span>
+           )}
+           {user.yellowCards === 0 && user.redCards === 0 && (
+             <span className="inline-flex items-center bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 rounded-full text-xs font-bold">
+               Fair-play
+             </span>
+           )}
          </div>
-         {user.yellowCards > 0 && (
-           <div className="text-red-600 font-bold">Attention !</div>
-         )}
       </section>
     </div>
   );

@@ -509,6 +509,18 @@ export default async function PlayerProfilePage({ params }: { params: Promise<{ 
                  <span className="bg-purple-50 text-purple-800 font-bold px-3 py-1 rounded-full text-sm shadow-sm border border-purple-200">
                     Membre depuis {new Date(player.createdAt).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}
                  </span>
+                 {(player.yellowCards || 0) > 0 && (
+                   <span className="bg-yellow-100 text-yellow-900 font-black px-3 py-1 rounded-full text-sm shadow-sm border border-yellow-300 inline-flex items-center gap-1.5">
+                     <span className="w-2.5 h-3.5 rounded-[2px] bg-yellow-400 border border-yellow-600 inline-block" />
+                     {player.yellowCards} {player.yellowCards > 1 ? 'cartons jaunes' : 'carton jaune'}
+                   </span>
+                 )}
+                 {(player.redCards || 0) > 0 && (
+                   <span className="bg-red-100 text-red-800 font-black px-3 py-1 rounded-full text-sm shadow-sm border border-red-300 inline-flex items-center gap-1.5">
+                     <span className="w-2.5 h-3.5 rounded-[2px] bg-red-600 border border-red-800 inline-block" />
+                     {player.redCards} {player.redCards > 1 ? 'cartons rouges' : 'carton rouge'}
+                   </span>
+                 )}
               </div>
            </div>
         </div>
