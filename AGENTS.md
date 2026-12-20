@@ -5,8 +5,7 @@ This version has breaking changes â€” APIs, conventions, and file structure may 
 <!-- END:nextjs-agent-rules -->
 
 <!-- BEGIN:rigorous-testing-rule -->
-# Vérification systématique obligatoire
+# VÃ©rification systÃ©matique obligatoire
 
-A chaque fois qu'une requête implique de la logique métier, un algorithme ou des calculs de données (comme les classements), vous DEVEZ obligatoirement écrire et exécuter un script de vérification (via run_command) pour prouver que votre algorithme donne le bon résultat AVANT de modifier le code de l'application.
+Ã€ chaque fois qu'une requÃªte implique de la logique mÃ©tier, un algorithme ou des calculs de donnÃ©es (comme les classements), vous DEVEZ obligatoirement Ã©crire et exÃ©cuter un script de vÃ©rification (via run_command) pour prouver que votre algorithme donne le bon rÃ©sultat AVANT de modifier le code de l'application.
 <!-- END:rigorous-testing-rule -->
-
