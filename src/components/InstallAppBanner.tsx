@@ -79,29 +79,31 @@ export default function InstallAppBanner() {
   if (!visible || !platform) return null;
 
   return (
-    <div className="sm:hidden mb-4 bg-gradient-to-r from-emerald-50 to-blue-50 border border-emerald-200 rounded-2xl p-3.5 shadow-sm flex items-start gap-3">
-      <span className="text-xl shrink-0 leading-none mt-0.5">📲</span>
-      <div className="flex-1 min-w-0 text-xs text-slate-700 leading-snug">
-        <p className="font-black text-club-green mb-0.5">Mode Appli plein écran (sans barre navigateur)</p>
+    <div className="sm:hidden mb-4 bg-gradient-to-r from-[#E6F3FC] to-[#FFF1E6] border border-[#C3E1F7] rounded-2xl p-3.5 shadow-xs flex items-start gap-3">
+      <div className="w-8 h-8 rounded-xl bg-[#0E223D] text-white flex items-center justify-center shrink-0 mt-0.5">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><rect x="5" y="2" width="14" height="20" rx="3" /><path d="M12 18h.01" /></svg>
+      </div>
+      <div className="flex-1 min-w-0 text-xs text-[#0F1D32] leading-snug">
+        <p className="font-extrabold text-[#0E223D] mb-0.5">Mode Appli plein écran (sans barre navigateur)</p>
         {platform === 'ios' ? (
-          <p>
-            Ouvrez dans <strong>Safari</strong> (boussole en bas à droite), puis appuyez sur{' '}
-            <strong>Partager ↑</strong> → <strong>« Sur l&apos;écran d&apos;accueil »</strong>.
+          <p className="text-[#4E607A]">
+            Ouvrez dans <strong className="text-[#0E223D]">Safari</strong> (boussole en bas à droite), puis appuyez sur{' '}
+            <strong className="text-[#0E223D]">Partager ↑</strong> → <strong className="text-[#0E223D]">« Sur l&apos;écran d&apos;accueil »</strong>.
           </p>
         ) : deferredPrompt ? (
           <div className="mt-1.5">
             <button
               type="button"
               onClick={handleAndroidInstall}
-              className="bg-club-green text-white font-bold px-3 py-1.5 rounded-lg text-xs shadow-sm"
+              className="bg-[#0E223D] text-white font-bold px-3 py-1.5 rounded-lg text-xs shadow-xs cursor-pointer"
             >
               Installer l&apos;appli APT
             </button>
           </div>
         ) : (
-          <p>
-            Ouvrez dans <strong>Chrome</strong>, puis menu <strong>⋮</strong> →{' '}
-            <strong>« Installer l&apos;application »</strong>.
+          <p className="text-[#4E607A]">
+            Ouvrez dans <strong className="text-[#0E223D]">Chrome</strong>, puis menu <strong className="text-[#0E223D]">⋮</strong> →{' '}
+            <strong className="text-[#0E223D]">« Installer l&apos;application »</strong>.
           </p>
         )}
       </div>
@@ -109,7 +111,7 @@ export default function InstallAppBanner() {
         type="button"
         onClick={dismiss}
         aria-label="Fermer cette astuce"
-        className="text-slate-400 hover:text-slate-700 font-bold text-sm px-1 leading-none shrink-0"
+        className="text-slate-400 hover:text-[#0E223D] font-bold text-sm px-1 leading-none shrink-0 cursor-pointer"
       >
         ✕
       </button>

@@ -4,6 +4,7 @@ import prisma from '@/lib/prisma';
 import bcrypt from 'bcryptjs';
 import SubmitButton from '@/components/SubmitButton';
 import PasswordInput from '@/components/PasswordInput';
+import { ArrowRight } from 'lucide-react';
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const sp = await searchParams;
@@ -37,57 +38,66 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
-      <div className="max-w-md w-full p-8 bg-white rounded-3xl shadow-xl border-t-8 border-orange-500">
-        <div className="flex justify-center mb-6">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo.png" alt="Logo de l'APT Padel Club" className="w-28 h-auto object-contain drop-shadow-md" />
+    <div className="min-h-[82vh] flex items-center justify-center p-4">
+      <div className="max-w-md w-full bg-white rounded-[28px] shadow-[0_18px_40px_-14px_rgba(14,34,61,0.22)] border border-slate-200 overflow-hidden">
+        <div className="hero-court-banner text-white px-7 py-8 text-center">
+          <div className="relative z-10 w-20 h-20 mx-auto mb-4 bg-white rounded-2xl p-2 shadow-lg flex items-center justify-center">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo.png" alt="Logo Atlantic Padel Team Bordeaux" className="w-full h-full object-contain" />
+          </div>
+          <h1 className="relative z-10 font-display text-3xl font-extrabold uppercase tracking-wider leading-none">
+            Atlantic Padel Team
+          </h1>
+          <p className="relative z-10 text-xs font-semibold text-[#93D5FF] mt-2 tracking-wide">
+            Bordeaux · Connectez-vous à votre espace joueur
+          </p>
         </div>
-        <h1 className="text-2xl font-bold text-center text-club-green mb-2">Atlantic Padel Team</h1>
-        <p className="text-center text-gray-500 text-xs mb-8">Connectez-vous pour accéder à votre espace joueur</p>
-        
-        {error === 'invalid' && (
-          <div className="bg-red-50 text-red-600 text-sm font-bold p-3 rounded-xl mb-6 text-center border border-red-200">
-            Email ou mot de passe incorrect.
-          </div>
-        )}
-        {error === 'missing' && (
-          <div className="bg-orange-50 text-orange-600 text-sm font-bold p-3 rounded-xl mb-6 text-center border border-orange-200">
-            Veuillez remplir tous les champs.
-          </div>
-        )}
 
-        <form action={login} className="space-y-4">
-          <div>
-            <label htmlFor="email" className="block text-sm font-bold text-gray-700 mb-1">
-              Courriel (Email)
-            </label>
-            <input
-              type="text"
-              id="email"
-              name="email"
-              placeholder="votre.email@apt.fr"
-              className="w-full border border-gray-300 rounded-xl shadow-sm focus:border-orange-500 focus:ring-orange-500 p-3 bg-gray-50 text-gray-900 font-medium"
-              required
-            />
-          </div>
-          <div>
-            <div className="flex justify-between items-center mb-1">
-               <label htmlFor="password" className="block text-sm font-bold text-gray-700">
-                 Mot de passe
-               </label>
-               <span className="text-[10px] text-gray-400 italic">Oubli ? Demandez au bureau.</span>
+        <div className="p-7">
+          {error === 'invalid' && (
+            <div className="bg-red-50 text-red-600 text-sm font-bold p-3 rounded-xl mb-5 text-center border border-red-200">
+              Email ou mot de passe incorrect.
             </div>
-            <PasswordInput />
-          </div>
-          
-          <SubmitButton
-            className="w-full flex justify-center py-4 px-4 border border-transparent rounded-xl shadow-md text-sm font-black text-white bg-orange-500 hover:bg-orange-600 transition-all transform hover:scale-[1.02] mt-2 !mt-6"
-            pendingText="Connexion..."
-          >
-            Se Connecter 👉
-          </SubmitButton>
-        </form>
+          )}
+          {error === 'missing' && (
+            <div className="bg-[#FFF1E6] text-[#D95B09] text-sm font-bold p-3 rounded-xl mb-5 text-center border border-[#FED7BA]">
+              Veuillez remplir tous les champs.
+            </div>
+          )}
+
+          <form action={login} className="space-y-4">
+            <div>
+              <label htmlFor="email" className="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">
+                Courriel (Email)
+              </label>
+              <input
+                type="text"
+                id="email"
+                name="email"
+                placeholder="votre.email@apt.fr"
+                className="w-full border border-slate-200 rounded-xl focus:border-[#1C82C9] focus:ring-2 focus:ring-[#1C82C9]/15 focus:outline-none px-3.5 py-3 bg-white text-[#0E223D] font-semibold text-sm transition-colors"
+                required
+              />
+            </div>
+            <div>
+              <div className="flex justify-between items-center mb-1.5">
+                <label htmlFor="password" className="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+                  Mot de passe
+                </label>
+                <span className="text-[11px] text-slate-400 italic">Oubli ? Demandez au bureau.</span>
+              </div>
+              <PasswordInput />
+            </div>
+
+            <SubmitButton
+              className="w-full flex justify-center items-center py-3.5 px-4 rounded-xl shadow-[0_6px_18px_-4px_rgba(234,108,19,0.45)] text-sm font-extrabold text-white bg-gradient-to-r from-[#F06D16] to-[#D95B09] hover:brightness-105 transition-all mt-6 cursor-pointer"
+              pendingText="Connexion..."
+            >
+              <span>Se connecter</span>
+              <ArrowRight size={16} />
+            </SubmitButton>
+          </form>
+        </div>
       </div>
     </div>
   );

@@ -1,17 +1,42 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-background: #f8fafc; /* slate-50 */
-  --color-surface: #ffffff;
-  --color-foreground: #334155; /* slate-700 */
-  
-  --color-club-green: #166534; /* green-800 */
-  --color-club-green-light: #dcfce7; /* green-100 */
-  --color-club-clay: #c2410c; /* orange-700 */
-  --color-club-navy: #1e293b; /* slate-800 */
-  --color-club-gold: #fbbf24; /* amber-400 */
+  --color-background: #F3F6FA;
+  --color-surface: #FFFFFF;
+  --color-foreground: #0F1D32;
 
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  /* Palette officielle Atlantic Padel Team Bordeaux */
+  --color-navy-950: #091628;
+  --color-navy-900: #0E223D;
+  --color-navy-800: #16335A;
+  --color-navy-700: #1F4577;
+
+  --color-court-600: #1467A3;
+  --color-court-500: #1C82C9;
+  --color-court-200: #C3E1F7;
+  --color-court-100: #E6F3FC;
+
+  --color-pala-600: #D95B09;
+  --color-pala-500: #F06D16;
+  --color-pala-200: #FED7BA;
+  --color-pala-100: #FFF1E6;
+
+  --color-gold-500: #E5A410;
+  --color-gold-200: #FDE5A0;
+  --color-gold-100: #FEF7E0;
+
+  --color-win-600: #0E8F5B;
+  --color-win-100: #E6F7F0;
+
+  /* Alias de compatibilité remappés sur l'identité Atlantic Court Pro */
+  --color-club-green: #0E223D;
+  --color-club-green-light: #E6F3FC;
+  --color-club-clay: #D95B09;
+  --color-club-navy: #0E223D;
+  --color-club-gold: #E5A410;
+
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-barlow), ui-sans-serif, system-ui, sans-serif;
 }
 
 :root {
@@ -28,24 +53,72 @@ body {
 
 /* Global Click Effect for Links and Buttons */
 a, button {
-  transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform 0.15s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
 
 a:active, button:active {
-  transform: scale(0.96);
-  opacity: 0.75;
+  transform: scale(0.97);
 }
 
 a.inline-text-link:active {
-  transform: none; /* Inline texts scale weirdly, let them only fade */
+  transform: none;
 }
 
-/* Custom utilities for the Country Club theme */
+/* Utilitaires Atlantic Court Pro */
 @layer utilities {
+  .font-display {
+    font-family: var(--font-display);
+    letter-spacing: 0.015em;
+  }
+
   .card-club {
     background: var(--color-surface);
-    border: 1px solid #f1f5f9;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+    border: 1px solid #E2E8F0;
+    box-shadow: 0 2px 8px -2px rgba(14, 34, 61, 0.06), 0 1px 3px rgba(14, 34, 61, 0.04);
+  }
+
+  .hero-court-banner {
+    background: linear-gradient(135deg, #091628 0%, #0E223D 58%, #16335A 100%);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-court-banner::after {
+    content: "";
+    position: absolute;
+    right: -24px;
+    top: -24px;
+    width: 240px;
+    height: 200px;
+    border: 2px solid rgba(255, 255, 255, 0.07);
+    border-radius: 16px;
+    background:
+      linear-gradient(90deg, transparent 49.5%, rgba(255, 255, 255, 0.07) 49.5%, rgba(255, 255, 255, 0.07) 50.5%, transparent 50.5%),
+      linear-gradient(0deg, transparent 49.5%, rgba(255, 255, 255, 0.07) 49.5%, rgba(255, 255, 255, 0.07) 50.5%, transparent 50.5%);
+    transform: rotate(-8deg);
+    pointer-events: none;
+  }
+
+  .hero-court-banner-tournoi {
+    background: linear-gradient(135deg, #091B36 0%, #0E3565 55%, #1467A3 100%);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-court-banner-tournoi::after {
+    content: "";
+    position: absolute;
+    right: -24px;
+    top: -24px;
+    width: 240px;
+    height: 200px;
+    border: 2px solid rgba(255, 255, 255, 0.09);
+    border-radius: 16px;
+    background:
+      linear-gradient(90deg, transparent 49.5%, rgba(255, 255, 255, 0.09) 49.5%, rgba(255, 255, 255, 0.09) 50.5%, transparent 50.5%),
+      linear-gradient(0deg, transparent 49.5%, rgba(255, 255, 255, 0.09) 49.5%, rgba(255, 255, 255, 0.09) 50.5%, transparent 50.5%);
+    transform: rotate(-8deg);
+    pointer-events: none;
   }
 }
 

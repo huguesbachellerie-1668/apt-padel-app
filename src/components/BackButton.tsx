@@ -1,6 +1,7 @@
 'use client'
 
 import { useRouter } from 'next/navigation';
+import { ArrowLeft } from 'lucide-react';
 
 export default function BackButton({ fallback = '/' }: { fallback?: string }) {
   const router = useRouter();
@@ -15,12 +16,13 @@ export default function BackButton({ fallback = '/' }: { fallback?: string }) {
   };
 
   return (
-    <button 
-      onClick={handleBack} 
-      className="text-blue-500 font-bold hover:text-club-green hover:underline mb-2 inline-flex items-center gap-1 transition-colors"
+    <button
+      type="button"
+      onClick={handleBack}
+      className="mb-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 hover:border-slate-300 text-xs font-bold text-[#4E607A] hover:text-[#0E223D] shadow-2xs transition-all cursor-pointer"
     >
-      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
-      Retour
+      <ArrowLeft size={14} strokeWidth={2.4} />
+      <span>Retour</span>
     </button>
   );
 }

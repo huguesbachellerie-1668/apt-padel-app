@@ -343,17 +343,17 @@ export default function GlobalLoadingOverlay() {
           role="status"
           aria-live="assertive"
           aria-busy="true"
-          className="fixed inset-0 z-[100] bg-slate-900/45 backdrop-blur-[2px] flex items-center justify-center p-6 animate-fade-in"
+          className="fixed inset-0 z-[100] bg-[#091628]/50 backdrop-blur-[3px] flex items-center justify-center p-6 animate-fade-in"
         >
-          <div className="bg-white/95 border border-slate-200 shadow-2xl rounded-3xl px-7 py-6 max-w-xs w-full flex flex-col items-center text-center gap-3.5">
+          <div className="bg-white border border-slate-200 shadow-2xl rounded-3xl px-7 py-6 max-w-xs w-full flex flex-col items-center text-center gap-3.5">
             {/* Anneau animé + Logo APT au centre */}
             <div className="relative w-16 h-16 flex items-center justify-center">
-              <div className="absolute inset-0 rounded-full border-4 border-emerald-100" />
+              <div className="absolute inset-0 rounded-full border-4 border-[#E6F3FC]" />
               <div
                 className={`absolute inset-0 rounded-full border-4 border-transparent animate-spin ${
                   isSending
-                    ? 'border-t-club-green border-r-emerald-500'
-                    : 'border-t-club-green border-l-emerald-400'
+                    ? 'border-t-[#F06D16] border-r-[#1C82C9]'
+                    : 'border-t-[#1C82C9] border-l-[#0E223D]'
                 }`}
               />
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -365,7 +365,7 @@ export default function GlobalLoadingOverlay() {
               {/* Pastille directionnelle (envoi vs réception) */}
               <span
                 className={`absolute -bottom-1 -right-1 w-6 h-6 rounded-full border-2 border-white shadow-sm flex items-center justify-center text-white text-[11px] font-black ${
-                  isSending ? 'bg-orange-500' : 'bg-club-green'
+                  isSending ? 'bg-[#F06D16]' : 'bg-[#1467A3]'
                 }`}
                 aria-hidden="true"
               >
@@ -374,10 +374,10 @@ export default function GlobalLoadingOverlay() {
             </div>
 
             <div className="space-y-1">
-              <p className="text-base font-black text-slate-800 tracking-tight">
+              <p className="text-base font-extrabold text-[#0E223D] tracking-tight">
                 {title}
               </p>
-              <p className="text-xs font-medium text-slate-500 leading-relaxed">
+              <p className="text-xs font-medium text-[#4E607A] leading-relaxed">
                 {subtitle}
               </p>
             </div>
@@ -386,7 +386,7 @@ export default function GlobalLoadingOverlay() {
             <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mt-0.5">
               <div
                 className={`h-full w-1/2 rounded-full animate-loading-bar ${
-                  isSending ? 'bg-orange-500' : 'bg-club-green'
+                  isSending ? 'bg-[#F06D16]' : 'bg-[#1C82C9]'
                 }`}
               />
             </div>

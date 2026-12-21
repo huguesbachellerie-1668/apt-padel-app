@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Plus_Jakarta_Sans, Barlow_Condensed } from "next/font/google";
 import "./globals.css";
 import { getSessionUser } from "@/lib/auth";
 import Link from 'next/link';
@@ -11,19 +11,29 @@ import NextTopLoader from 'nextjs-toploader';
 import GlobalLoadingOverlay from '@/components/GlobalLoadingOverlay';
 import ProfileSettingsModal from '@/components/ProfileSettingsModal';
 import InstallAppBanner from '@/components/InstallAppBanner';
-import { Home, Trophy, CalendarDays, Users, ScrollText, Settings } from 'lucide-react';
+import { Home, Trophy, CalendarDays, Users, ScrollText, Settings, LogOut, Handshake } from 'lucide-react';
 import Image from 'next/image';
 
-const inter = Inter({ subsets: ["latin"] });
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-jakarta",
+});
+
+const barlow = Barlow_Condensed({
+  subsets: ["latin"],
+  weight: ["600", "700", "800"],
+  variable: "--font-barlow",
+});
 
 export const viewport: Viewport = {
-  themeColor: "#1b5e3a",
+  themeColor: "#0E223D",
   viewportFit: "cover",
 };
 
 export const metadata: Metadata = {
   title: "Atlantic Padel Team",
-  description: "Application de gestion Padel pour l'APT",
+  description: "Application de gestion Padel pour l'APT Bordeaux",
   applicationName: "APT Padel",
   appleWebApp: {
     capable: true,
@@ -40,19 +50,21 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const [user, sponsors, latestNews] = await Promise.all([
+  const [user, sponsors, latestNews, activeSeason] = await Promise.all([
     getSessionUser(),
     prisma.sponsor.findMany({ where: { isActive: true }, orderBy: { name: 'asc' } }),
-    prisma.news.findFirst({ where: { isActive: true }, orderBy: { date: 'desc' }, select: { date: true } })
+    prisma.news.findFirst({ where: { isActive: true }, orderBy: { date: 'desc' }, select: { date: true } }),
+    prisma.season.findFirst({ where: { isActive: true }, select: { name: true } }),
   ]);
-  
-  // Check for unread news
+
   let hasUnreadNews = false;
   if (user && latestNews) {
     if (!user.lastNewsSeenAt || new Date(user.lastNewsSeenAt) < new Date(latestNews.date)) {
       hasUnreadNews = true;
     }
   }
+
+  const isAdmin = user ? ['PRESIDENT', 'ORGA', 'TRESORIER'].includes(user.role) : false;
 
   async function logout() {
     'use server';
@@ -61,99 +73,134 @@ export default async function RootLayout({
   }
 
   return (
-    <html lang="fr">
-      <body suppressHydrationWarning className={`${inter.className} bg-slate-50 text-slate-800 min-h-screen pb-[calc(5rem+env(safe-area-inset-bottom))]`}>
-        <NextTopLoader color="var(--color-club-green)" showSpinner={false} height={4} />
+    <html lang="fr" className={`${jakarta.variable} ${barlow.variable}`}>
+      <body suppressHydrationWarning className="font-sans bg-[#F3F6FA] text-[#0F1D32] min-h-screen pb-[calc(5.25rem+env(safe-area-inset-bottom))] md:pb-12">
+        <NextTopLoader color="#F06D16" showSpinner={false} height={3} />
         <GlobalLoadingOverlay />
+
         {user && (
-          <header className="bg-white/90 backdrop-blur-md shadow-sm border-b border-slate-200 relative z-40 sticky top-0 pt-[env(safe-area-inset-top)]">
-            <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="flex justify-between items-center h-16">
-                <Link href="/" className="flex items-center gap-3 group" title="Retour à l'accueil">
-                  <div className="w-12 h-12 bg-slate-50 border border-slate-200 rounded-full flex items-center justify-center font-bold overflow-hidden p-1 relative shadow-sm group-hover:scale-105 transition-transform">
-                    <Image src="/logo.png" alt="APT Logo" fill sizes="48px" className="object-contain p-1" priority />
+          <header className="bg-white/90 backdrop-blur-md shadow-[0_1px_2px_rgba(14,34,61,0.04)] border-b border-slate-200 sticky top-0 z-40 pt-[env(safe-area-inset-top)]">
+            <div className="max-w-5xl mx-auto px-4 sm:px-6">
+              <div className="flex justify-between items-center h-16 gap-3">
+                {/* Identité APT Bordeaux */}
+                <Link href="/" className="flex items-center gap-3 group min-w-0" title="Retour à l'accueil">
+                  <div className="w-11 h-11 bg-gradient-to-br from-white to-slate-100 border border-slate-200 rounded-xl flex items-center justify-center overflow-hidden p-1 relative shadow-xs group-hover:scale-105 transition-transform shrink-0">
+                    <Image src="/logo.png" alt="Logo APT Bordeaux" fill sizes="44px" className="object-contain p-0.5" priority />
                   </div>
-                  <span className="font-black tracking-widest text-lg uppercase hidden sm:block text-club-green group-hover:opacity-80 transition-opacity">ATLANTIC PADEL TEAM</span>
+                  <div className="flex flex-col leading-none min-w-0">
+                    <span className="font-display font-extrabold tracking-wider text-xl sm:text-[22px] uppercase text-[#0E223D] group-hover:text-[#1467A3] transition-colors truncate">
+                      Atlantic Padel Team
+                    </span>
+                    <span className="text-[10px] font-bold tracking-[0.14em] uppercase text-[#1467A3] mt-0.5 truncate">
+                      Bordeaux{activeSeason ? ` · ${activeSeason.name}` : ''}
+                    </span>
+                  </div>
                 </Link>
-                <div className="flex items-center gap-4">
-                  <span className="text-sm text-slate-500 flex items-center gap-1">
-                    <span className="hidden sm:inline">Connecté :</span>
-                    <strong className="text-slate-800 max-w-[100px] sm:max-w-none truncate flex items-center gap-1" title={user.nickname || user.name.split(' ')[0]}>
-                      {(user.stars || 0) > 0 && <span className="text-club-gold drop-shadow-sm">{'⭐'.repeat(user.stars)}</span>}
-                      {user.nickname || user.name.split(' ')[0]}
-                    </strong>
-                    <ProfileSettingsModal user={user} />
-                  </span>
+
+                {/* Nav Desktop intégrée en pilule */}
+                <nav className="hidden lg:flex items-center gap-1 bg-slate-50 border border-slate-200 p-1 rounded-2xl">
+                  <NavButton href="/" icon={<Home size={16} />} label="Accueil" />
+                  <NavButton href="/ranking" icon={<Trophy size={16} />} label="Classement" />
+                  <NavButton href="/history" icon={<CalendarDays size={16} />} label="Historique" />
+                  <NavButton href="/directory" icon={<Users size={16} />} label="Annuaire" />
+                  <NavButton href="/rules" icon={<ScrollText size={16} />} label="APT" hasNotification={hasUnreadNews} />
+                  {isAdmin && (
+                    <NavButton href="/admin" icon={<Settings size={16} />} label="Admin" isAdminTab={true} />
+                  )}
+                </nav>
+
+                {/* Profil + Déconnexion */}
+                <div className="flex items-center gap-2 shrink-0">
+                  <ProfileSettingsModal user={user} />
                   <form action={logout}>
-                    <SubmitButton pendingText="..." className="text-xs bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-600 px-3 py-1.5 rounded-full transition-all duration-300 font-medium">
-                      Déconnexion
+                    <SubmitButton
+                      pendingText="..."
+                      title="Se déconnecter"
+                      aria-label="Se déconnecter"
+                      className="h-9 px-2.5 sm:px-3 bg-white hover:bg-slate-50 border border-slate-200 hover:border-slate-300 text-slate-600 hover:text-[#0E223D] rounded-xl transition-all text-xs font-bold shadow-2xs cursor-pointer"
+                    >
+                      <LogOut size={15} />
+                      <span className="hidden xl:inline">Déconnexion</span>
                     </SubmitButton>
                   </form>
                 </div>
               </div>
             </div>
-            {/* Nav Desktop */}
-            <nav className="hidden sm:flex justify-around items-center max-w-3xl mx-auto py-3 px-2 text-sm font-medium gap-y-2">
-              <NavButton href="/" icon={<Home size={20} />} label="Accueil" />
-              <NavButton href="/ranking" icon={<Trophy size={20} />} label="Classement" />
-              <NavButton href="/history" icon={<CalendarDays size={20} />} label="Historique" />
-              <NavButton href="/directory" icon={<Users size={20} />} label="Annuaire" />
-              <NavButton href="/rules" icon={<ScrollText size={20} />} label="APT" hasNotification={hasUnreadNews} />
-              {['PRESIDENT', 'ORGA', 'TRESORIER'].includes(user.role) && (
-                <NavButton href="/admin" icon={<Settings size={20} />} label="Admin" className="text-club-clay" />
-              )}
+
+            {/* Nav Tablet intermédiaire (sm à lg) */}
+            <nav className="hidden sm:flex lg:hidden justify-center items-center max-w-3xl mx-auto pb-2.5 px-3 gap-1">
+              <div className="flex items-center gap-1 bg-slate-50 border border-slate-200 p-1 rounded-2xl">
+                <NavButton href="/" icon={<Home size={16} />} label="Accueil" />
+                <NavButton href="/ranking" icon={<Trophy size={16} />} label="Classement" />
+                <NavButton href="/history" icon={<CalendarDays size={16} />} label="Historique" />
+                <NavButton href="/directory" icon={<Users size={16} />} label="Annuaire" />
+                <NavButton href="/rules" icon={<ScrollText size={16} />} label="APT" hasNotification={hasUnreadNews} />
+                {isAdmin && (
+                  <NavButton href="/admin" icon={<Settings size={16} />} label="Admin" isAdminTab={true} />
+                )}
+              </div>
             </nav>
           </header>
         )}
-        
-        {/* Nav Mobile Bottom Bar */}
+
+        {/* Nav Mobile Bottom Bar (Safe Area iOS protégée) */}
         {user && (
-          <nav className="sm:hidden fixed bottom-0 left-0 w-full bg-white border-t border-slate-200 shadow-[0_-4px_20px_rgba(0,0,0,0.05)] z-50 pb-[env(safe-area-inset-bottom)] text-slate-500">
-            <div className="flex justify-around items-center h-16">
-              <NavButton href="/" icon={<Home size={24} />} label="Accueil" isMobile={true} />
-              <NavButton href="/ranking" icon={<Trophy size={24} />} label="Classement" isMobile={true} />
-              <NavButton href="/history" icon={<CalendarDays size={24} />} label="Historique" isMobile={true} />
-              <NavButton href="/directory" icon={<Users size={24} />} label="Annuaire" isMobile={true} />
-              <NavButton href="/rules" icon={<ScrollText size={24} />} label="APT" hasNotification={hasUnreadNews} isMobile={true} />
-              {['PRESIDENT', 'ORGA', 'TRESORIER'].includes(user.role) && (
-                <NavButton href="/admin" icon={<Settings size={24} />} label="Admin" isMobile={true} className="text-club-clay" />
+          <nav className="sm:hidden fixed bottom-0 left-0 w-full bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-8px_28px_rgba(14,34,61,0.07)] z-50 pb-[env(safe-area-inset-bottom)]">
+            <div className={`grid ${isAdmin ? 'grid-cols-6' : 'grid-cols-5'} items-center h-16 px-1`}>
+              <NavButton href="/" icon={<Home size={20} />} label="Accueil" isMobile={true} />
+              <NavButton href="/ranking" icon={<Trophy size={20} />} label="Classement" isMobile={true} />
+              <NavButton href="/history" icon={<CalendarDays size={20} />} label="Historique" isMobile={true} />
+              <NavButton href="/directory" icon={<Users size={20} />} label="Annuaire" isMobile={true} />
+              <NavButton href="/rules" icon={<ScrollText size={20} />} label="APT" hasNotification={hasUnreadNews} isMobile={true} />
+              {isAdmin && (
+                <NavButton href="/admin" icon={<Settings size={20} />} label="Admin" isMobile={true} isAdminTab={true} />
               )}
             </div>
           </nav>
         )}
-        
-        <main className="max-w-5xl mx-auto mt-6 px-4">
+
+        <main className="max-w-5xl mx-auto mt-5 sm:mt-6 px-3.5 sm:px-6">
           {user && <InstallAppBanner />}
           {children}
 
-          {/* Footer Sponsors */}
+          {/* Footer Sponsors sur toutes les pages */}
           {user && sponsors.length > 0 && (
-             <footer className="mt-16 pt-4 pb-8">
-               <div className="flex items-center gap-4 mb-6">
-                 <div className="flex-1 h-px bg-slate-200"></div>
-                 <h2 className="text-xs font-black uppercase tracking-widest text-slate-400">Nos Fiers Partenaires</h2>
-                 <div className="flex-1 h-px bg-slate-200"></div>
-               </div>
-               
-               <div className="flex flex-wrap justify-center gap-8">
-                 {sponsors.map(sp => (
-                    <div key={sp.id} className="flex flex-col justify-center items-center hover:scale-105 transition-transform opacity-80 hover:opacity-100">
-                       {sp.logoUrl ? (
-                         <div className="relative h-8 w-32 mb-1">
-                           <Image src={sp.logoUrl} alt={sp.name} fill sizes="128px" className="object-contain" />
-                         </div>
-                       ) : (
-                         <span className="text-2xl mb-1 opacity-50">🤝</span>
-                       )}
-                       {sp.website ? (
-                         <a href={sp.website} target="_blank" className="font-bold text-slate-500 hover:text-club-green text-[10px] uppercase">{sp.name}</a>
-                       ) : (
-                         <span className="font-bold text-slate-400 text-[10px] uppercase">{sp.name}</span>
-                       )}
+            <footer className="mt-14 pt-6 pb-8 border-t border-slate-200/80">
+              <div className="flex items-center justify-center gap-3 mb-5">
+                <div className="h-px w-12 bg-slate-200" />
+                <h2 className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-slate-400">
+                  Nos Fiers Partenaires
+                </h2>
+                <div className="h-px w-12 bg-slate-200" />
+              </div>
+
+              <div className="flex flex-wrap justify-center gap-3 sm:gap-4">
+                {sponsors.map(sp => {
+                  const content = (
+                    <div className="bg-white border border-slate-200 hover:border-[#C3E1F7] rounded-2xl px-4 py-2.5 shadow-2xs hover:shadow-sm transition-all flex flex-col items-center justify-center gap-1.5 min-w-[110px]">
+                      {sp.logoUrl ? (
+                        <div className="relative h-7 w-28">
+                          <Image src={sp.logoUrl} alt={sp.name} fill sizes="112px" className="object-contain" />
+                        </div>
+                      ) : (
+                        <Handshake size={18} className="text-[#1467A3]/60" />
+                      )}
+                      <span className="font-extrabold text-[#4E607A] group-hover:text-[#0E223D] text-[10px] uppercase tracking-wider">
+                        {sp.name}
+                      </span>
                     </div>
-                 ))}
-               </div>
-             </footer>
+                  );
+
+                  return sp.website ? (
+                    <a key={sp.id} href={sp.website} target="_blank" rel="noopener noreferrer" className="group">
+                      {content}
+                    </a>
+                  ) : (
+                    <div key={sp.id}>{content}</div>
+                  );
+                })}
+              </div>
+            </footer>
           )}
         </main>
       </body>

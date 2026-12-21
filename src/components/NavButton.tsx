@@ -11,10 +11,19 @@ interface NavButtonProps {
   label: string;
   className?: string;
   isMobile?: boolean;
+  isAdminTab?: boolean;
   hasNotification?: boolean;
 }
 
-export default function NavButton({ href, icon, label, className = '', isMobile = false, hasNotification = false }: NavButtonProps) {
+export default function NavButton({
+  href,
+  icon,
+  label,
+  className = '',
+  isMobile = false,
+  isAdminTab = false,
+  hasNotification = false,
+}: NavButtonProps) {
   const [isPendingPath, setIsPendingPath] = useState<string | null>(null);
   const pathname = usePathname();
   const [prevPathname, setPrevPathname] = useState(pathname);
@@ -34,65 +43,76 @@ export default function NavButton({ href, icon, label, className = '', isMobile 
   };
 
   if (isMobile) {
-    const mobileClasses = [
-      'flex flex-col items-center justify-center w-full h-full gap-1 relative transition-colors',
-      isActive ? 'text-club-green' : 'text-slate-400 hover:text-slate-600',
-      isPending ? 'opacity-50 cursor-wait scale-95' : 'active:scale-90',
-      className
-    ].filter(Boolean).join(' ');
+    const mobileTextColor = isActive
+      ? isAdminTab
+        ? 'text-[#D95B09] font-extrabold'
+        : 'text-[#0E223D] font-extrabold'
+      : 'text-slate-400 font-semibold hover:text-slate-600';
+
+    const iconPillColor = isActive
+      ? isAdminTab
+        ? 'bg-[#FFF1E6] text-[#D95B09]'
+        : 'bg-[#E6F3FC] text-[#1467A3]'
+      : 'bg-transparent';
 
     return (
-      <Link 
-        href={href} 
-        onClick={handleClick} 
-        className={mobileClasses}
+      <Link
+        href={href}
+        onClick={handleClick}
+        className={`flex flex-col items-center justify-center w-full h-full gap-0.5 relative transition-all ${mobileTextColor} ${
+          isPending ? 'opacity-60 cursor-wait' : ''
+        } ${className}`}
       >
-        {isPending ? (
-          <Loader2 className="animate-spin text-club-green" size={24} />
-        ) : (
-          <div className="relative">
-             {icon}
-             {hasNotification && (
-               <span className="absolute -top-1 -right-1 flex h-2.5 w-2.5">
-                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-                 <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500 border border-white"></span>
-               </span>
-             )}
-          </div>
-        )}
-        <span className="text-[10px] font-semibold">{label}</span>
+        <span className={`w-10 h-7 rounded-full flex items-center justify-center relative transition-colors ${iconPillColor}`}>
+          {isPending ? (
+            <Loader2 className="animate-spin text-[#1467A3]" size={18} />
+          ) : (
+            <>
+              {icon}
+              {hasNotification && (
+                <span className="absolute top-0.5 right-1 flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#F06D16] opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-[#F06D16] ring-2 ring-white"></span>
+                </span>
+              )}
+            </>
+          )}
+        </span>
+        <span className="text-[10px] leading-tight truncate max-w-full px-0.5">{label}</span>
       </Link>
     );
   }
 
-  const desktopClasses = [
-    'px-4 py-2 rounded-full transition-all flex items-center gap-2 relative',
-    isActive ? 'bg-club-green-light/50 text-club-green border border-club-green-light shadow-sm font-bold' : 'hover:bg-slate-100 text-slate-500 hover:text-slate-800 border border-transparent',
-    isPending ? 'opacity-50 cursor-wait bg-slate-100 scale-95' : 'active:scale-95',
-    className
-  ].filter(Boolean).join(' ');
+  const desktopActive = isAdminTab
+    ? 'bg-[#D95B09] text-white shadow-xs font-bold'
+    : 'bg-[#0E223D] text-white shadow-xs font-bold';
 
-  // Desktop version
+  const desktopInactive = isAdminTab
+    ? 'text-[#D95B09] hover:bg-white hover:text-[#D95B09] font-semibold'
+    : 'text-[#4E607A] hover:bg-white hover:text-[#0E223D] font-semibold';
+
   return (
-    <Link 
-      href={href} 
-      onClick={handleClick} 
-      className={desktopClasses}
+    <Link
+      href={href}
+      onClick={handleClick}
+      className={`px-3 py-2 rounded-xl transition-all flex items-center gap-1.5 relative text-[13px] whitespace-nowrap ${
+        isActive ? desktopActive : desktopInactive
+      } ${isPending ? 'opacity-60 cursor-wait' : ''} ${className}`}
     >
       {isPending ? (
-        <Loader2 className="animate-spin text-club-green" size={18} />
+        <Loader2 className="animate-spin" size={15} />
       ) : (
         <div className="relative flex items-center justify-center">
-           {icon}
-           {hasNotification && (
-             <span className="absolute -top-1 -right-1 flex h-2.5 w-2.5">
-               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-               <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500 border border-white"></span>
-             </span>
-           )}
+          {icon}
+          {hasNotification && (
+            <span className="absolute -top-1 -right-1 flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#F06D16] opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-[#F06D16] ring-2 ring-white"></span>
+            </span>
+          )}
         </div>
       )}
-      <span className="text-sm">{label}</span>
+      <span>{label}</span>
     </Link>
   );
 }

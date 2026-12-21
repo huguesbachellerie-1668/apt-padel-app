@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Application de gestion Padel pour l'Atlantic Padel Team",
     start_url: '/',
     display: 'standalone',
-    background_color: '#f8fafc',
-    theme_color: '#1b5e3a',
+    background_color: '#F3F6FA',
+    theme_color: '#0E223D',
     orientation: 'portrait',
     icons: [
       {
