@@ -1,7 +1,8 @@
 "use client";
 
 import React from 'react';
-import { XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Area, AreaChart, TooltipProps } from 'recharts';
+import { XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Area, AreaChart } from 'recharts';
+import { TrendingUp } from 'lucide-react';
 
 interface ChartDataPoint {
   name: string;
@@ -16,10 +17,10 @@ interface PlayerStatsChartProps {
 const CustomTooltip = ({ active, payload, label }: any) => {
   if (active && payload && payload.length) {
     return (
-      <div className="bg-white p-4 border border-slate-200 shadow-lg rounded-xl">
-        <p className="font-bold text-gray-800 mb-1">{label}</p>
-        <p className="text-club-green font-black text-lg">
-          {payload[0].value.toFixed(2).replace('.', ',')} <span className="text-sm text-gray-500 font-medium">pts</span>
+      <div className="bg-white p-3.5 border border-slate-200 shadow-lg rounded-xl">
+        <p className="font-bold text-[#0E223D] text-xs mb-1">{label}</p>
+        <p className="text-[#1467A3] font-display font-extrabold text-2xl tabular-nums leading-none">
+          {payload[0].value.toFixed(2).replace('.', ',')} <span className="font-sans text-xs text-slate-500 font-semibold">pts</span>
         </p>
       </div>
     );
@@ -32,21 +33,20 @@ export default function PlayerStatsChart({ data }: PlayerStatsChartProps) {
     return null;
   }
 
-  // Calculate min and max for the Y axis to make the chart look more dynamic
   const averages = data.map(d => d.average);
   const minAvg = Math.min(...averages);
   const maxAvg = Math.max(...averages);
-  
-  // Add some padding to the domain to better see variations
+
   const yDomain = [
-    Math.max(0, Math.floor(minAvg - 1)), 
+    Math.max(0, Math.floor(minAvg - 1)),
     Math.ceil(maxAvg + 1)
   ];
 
   return (
-    <div className="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm w-full">
-      <h3 className="text-xl font-bold text-gray-800 mb-6 flex items-center gap-2">
-        <span className="text-2xl">📈</span> Évolution de la moyenne
+    <div className="card-club p-5 sm:p-6 rounded-3xl w-full">
+      <h3 className="font-display text-xl font-extrabold uppercase tracking-wide text-[#0E223D] mb-5 flex items-center gap-2">
+        <TrendingUp size={19} className="text-[#1C82C9]" />
+        <span>Évolution de la moyenne</span>
       </h3>
       <div className="h-64 w-full">
         <ResponsiveContainer width="100%" height="100%">
@@ -61,33 +61,33 @@ export default function PlayerStatsChart({ data }: PlayerStatsChartProps) {
           >
             <defs>
               <linearGradient id="colorAverage" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3}/>
-                <stop offset="95%" stopColor="#3b82f6" stopOpacity={0}/>
+                <stop offset="5%" stopColor="#1C82C9" stopOpacity={0.28} />
+                <stop offset="95%" stopColor="#1C82C9" stopOpacity={0} />
               </linearGradient>
             </defs>
-            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f3f4f6" />
-            <XAxis 
-              dataKey="name" 
+            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
+            <XAxis
+              dataKey="name"
               axisLine={false}
               tickLine={false}
-              tick={{ fill: '#9ca3af', fontSize: 12, fontWeight: 600 }}
+              tick={{ fill: '#64748B', fontSize: 11, fontWeight: 600 }}
               dy={10}
             />
-            <YAxis 
+            <YAxis
               domain={yDomain}
               axisLine={false}
               tickLine={false}
-              tick={{ fill: '#9ca3af', fontSize: 12, fontWeight: 600 }}
+              tick={{ fill: '#64748B', fontSize: 11, fontWeight: 600 }}
             />
             <Tooltip content={<CustomTooltip />} />
-            <Area 
-              type="monotone" 
-              dataKey="average" 
-              stroke="#2563eb" 
-              strokeWidth={4}
-              fillOpacity={1} 
-              fill="url(#colorAverage)" 
-              activeDot={{ r: 6, strokeWidth: 0, fill: '#1d4ed8' }}
+            <Area
+              type="monotone"
+              dataKey="average"
+              stroke="#1C82C9"
+              strokeWidth={3.5}
+              fillOpacity={1}
+              fill="url(#colorAverage)"
+              activeDot={{ r: 6, strokeWidth: 0, fill: '#1467A3' }}
             />
           </AreaChart>
         </ResponsiveContainer>
