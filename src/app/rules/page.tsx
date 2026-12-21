@@ -25,45 +25,33 @@ export default async function RulesPage() {
   const boardMembers = rawBoardMembers.sort((a, b) => roleOrder[a.role] - roleOrder[b.role]);
 
   return (
-    <div className="space-y-7 max-w-4xl mx-auto pb-12">
-      {/* Hero Banner */}
-      <section className="hero-court-banner rounded-3xl p-6 sm:p-7 text-white shadow-lg">
-        <div className="relative z-10 space-y-2">
-          <div className="inline-flex items-center gap-1.5 bg-white/10 border border-white/15 text-[#C3E1F7] text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider">
-            <ShieldCheck size={12} className="text-[#E5A410]" />
-            <span>Atlantic Padel Team Bordeaux</span>
-          </div>
-          <h1 className="font-display text-3xl sm:text-4xl font-extrabold uppercase tracking-wide text-white leading-none">
-            Vie de l&apos;APT &amp; Règlement
-          </h1>
-          <p className="text-sm text-[#C3E1F7] font-medium">
-            Toutes les informations, actualités, boutique et règles officielles du club
-          </p>
-        </div>
-      </section>
+    <div className="flex flex-col gap-[18px] max-w-4xl mx-auto pb-12">
+      <div>
+        <div className="section-eyebrow">Vie du club &amp; Règlement</div>
+        <h1 className="section-title">Atlantic Padel Team</h1>
+      </div>
 
       {/* Annonces de la direction */}
       {news.length > 0 && (
-        <div className="space-y-3.5">
-          <h2 className="font-display text-2xl font-extrabold uppercase tracking-wide text-[#0E223D] flex items-center gap-2">
-            <Megaphone size={20} className="text-[#D95B09]" />
-            <span>Annonces de la direction</span>
-          </h2>
-          <div className="grid grid-cols-1 gap-4">
-            {news.map(item => (
-              <div key={item.id} className="hero-court-banner text-white p-6 sm:p-7 rounded-3xl shadow-md border-l-8 border-[#F06D16]">
-                <div className="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center mb-3 gap-2">
-                  <h3 className="font-display text-2xl font-extrabold uppercase tracking-wide">{item.title}</h3>
-                  <span className="text-xs bg-white/15 border border-white/20 px-3 py-1 rounded-full font-bold uppercase tabular-nums">
+        <div className="flex flex-col gap-3">
+          {news.map(item => (
+            <div key={item.id} className="session-hero-card">
+              <div className="hero-court-banner text-white p-6" style={{ borderLeft: '5px solid var(--pala-500)' }}>
+                <div className="relative z-10 flex justify-between items-center gap-2.5 mb-2">
+                  <span className="pro-badge" style={{ background: 'var(--pala-500)', color: '#fff' }}>
+                    Annonce de la direction
+                  </span>
+                  <span className="text-[12px] text-white/75 font-bold tabular-nums">
                     {new Date(item.date).toLocaleDateString('fr-FR')}
                   </span>
                 </div>
-                <p className="text-slate-100 leading-relaxed whitespace-pre-wrap relative z-10 text-sm sm:text-base">
+                <h2 className="relative z-10 text-[20px] font-extrabold text-white mb-1.5">{item.title}</h2>
+                <p className="relative z-10 text-[13.5px] text-white/88 leading-relaxed whitespace-pre-wrap">
                   {item.content}
                 </p>
               </div>
-            ))}
-          </div>
+            </div>
+          ))}
         </div>
       )}
 

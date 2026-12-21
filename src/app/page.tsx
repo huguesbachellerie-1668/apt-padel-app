@@ -3,13 +3,12 @@ import { redirect } from "next/navigation";
 import prisma from "@/lib/prisma";
 import StatsCard from "@/components/dashboard/StatsCard";
 import SessionCard from "@/components/dashboard/SessionCard";
-import { Moon, AlertTriangle, ShieldCheck } from 'lucide-react';
+import { Moon } from 'lucide-react';
 
 export default async function Dashboard() {
   const user = await getSessionUser();
   if (!user) redirect("/login");
 
-  // Fetch independent global data in parallel
   const [rankResult, totalRankedPlayers, activeSeason, globalSettings, activeSessions] = await Promise.all([
     prisma.$queryRaw<[{ rank: bigint }]>`
       WITH RankedUsers AS (
@@ -44,7 +43,6 @@ export default async function Dashboard() {
   const lockDay = globalSettings?.lockUnregisterDay ?? 5;
   const lockTime = globalSettings?.lockUnregisterTime ?? "20:00";
 
-  // Pre-fetch all user registrations and pool placements for the active sessions in parallel
   const sessionIds = activeSessions.map(s => s.id);
   const [allUserRegistrations, allUserPoolPlayers] = await Promise.all([
     prisma.registration.findMany({
@@ -84,7 +82,6 @@ export default async function Dashboard() {
       }
     }
 
-    // Check lockdown
     let isUnregisterLocked = false;
     const sessionDate = new Date(session.date);
     const lockdownDate = new Date(sessionDate);
@@ -95,7 +92,6 @@ export default async function Dashboard() {
     lockdownDate.setHours(hours, minutes, 0, 0);
 
     const now = new Date();
-    // Enable lockdown only for simple users, and only if deadline is passed.
     if (now > lockdownDate && !['PRESIDENT', 'ORGA', 'TRESORIER'].includes(user.role)) {
       isUnregisterLocked = true;
     }
@@ -111,7 +107,7 @@ export default async function Dashboard() {
   });
 
   return (
-    <div className="space-y-6 pb-6">
+    <div className="flex flex-col gap-[18px] pb-6">
       <StatsCard
         user={user}
         rank={rank}
@@ -120,7 +116,7 @@ export default async function Dashboard() {
       />
 
       {sessionsData.length > 0 ? (
-        <div className="space-y-8">
+        <div className="flex flex-col gap-[18px]">
           {sessionsData.map((data, index) => (
             <SessionCard
               key={data.session.id}
@@ -136,62 +132,54 @@ export default async function Dashboard() {
           ))}
         </div>
       ) : (
-        <section className="card-club p-10 sm:p-12 rounded-3xl text-center">
-          <div className="mb-4 flex justify-center">
-            <div className="w-16 h-16 rounded-2xl bg-[#E6F3FC] border border-[#C3E1F7] flex items-center justify-center">
-              <Moon size={32} className="text-[#1467A3]" />
-            </div>
+        <section className="pro-card p-10 text-center">
+          <div className="mb-3 flex justify-center">
+            <Moon size={36} className="text-slate-300" />
           </div>
-          <h3 className="font-display text-2xl font-extrabold uppercase text-[#0E223D] mb-1">
-            Aucune session planifiée
-          </h3>
-          <p className="text-slate-500 font-medium text-sm max-w-md mx-auto">
-            Le Board n&apos;a pas encore ouvert de nouvelle session. Revenez bientôt !
+          <p className="text-[#4E607A] font-bold text-sm">
+            Aucune session n&apos;est planifiée par le Board pour le moment.
           </p>
         </section>
       )}
 
-      {/* Discipline / Cartons */}
-      <section className="card-club rounded-3xl p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
-          <div className={`flex border rounded-2xl w-12 h-12 items-center justify-center shrink-0 ${
-            user.redCards > 0
-              ? 'bg-[#FEECEB] border-red-200 text-[#DC2626]'
-              : user.yellowCards > 0
-                ? 'bg-[#FEF7E0] border-[#FDE5A0] text-[#B45309]'
-                : 'bg-[#E6F7F0] border-emerald-200 text-[#0E8F5B]'
-          }`}>
-            {user.redCards > 0 || user.yellowCards > 0 ? (
-              <AlertTriangle size={22} />
-            ) : (
-              <ShieldCheck size={22} />
-            )}
+      {/* BLOC 4 : CARTONS (EXACT MAQUETTE) */}
+      <section className="pro-card px-5 py-4 flex flex-wrap items-center justify-between gap-3.5">
+        <div className="flex items-center gap-3.5">
+          <div
+            className="w-[42px] h-[42px] rounded-[14px] flex items-center justify-center shrink-0 border"
+            style={{
+              background: user.redCards > 0 ? 'var(--loss-100)' : 'var(--gold-100)',
+              borderColor: user.redCards > 0 ? '#FECACA' : 'var(--gold-200)',
+              color: user.redCards > 0 ? 'var(--loss-600)' : '#B47B05'
+            }}
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+              <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+              <path d="M12 9v4M12 17h.01" />
+            </svg>
           </div>
           <div>
-            <h3 className="text-[#0E223D] font-extrabold text-base">Cartons</h3>
-            <p className="text-slate-500 text-xs sm:text-sm font-medium tabular-nums">
+            <div className="text-[14px] font-extrabold text-[#0E223D]">Cartons</div>
+            <div className="text-[12.5px] text-[#4E607A] tabular-nums">
               {user.yellowCards} {user.yellowCards > 1 ? 'cartons jaunes' : 'carton jaune'} · {user.redCards} {user.redCards > 1 ? 'cartons rouges' : 'carton rouge'}
-            </p>
+            </div>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
           {user.yellowCards > 0 && (
-            <span className="inline-flex items-center gap-1.5 bg-[#FEF7E0] text-[#92400E] border border-[#FDE5A0] px-3 py-1 rounded-full text-xs font-extrabold tabular-nums">
-              <span className="w-2.5 h-3.5 rounded-[2px] bg-[#E5A410] border border-[#B45309] inline-block" />
+            <span className="pro-badge pro-badge-gold tabular-nums">
+              <span className="w-[8px] h-[11px] rounded-[2px] bg-[#FACC15] border border-[#CA8A04] inline-block" />
               {user.yellowCards} {user.yellowCards > 1 ? 'Jaunes' : 'Jaune'}
             </span>
           )}
           {user.redCards > 0 && (
-            <span className="inline-flex items-center gap-1.5 bg-[#FEECEB] text-[#DC2626] border border-red-200 px-3 py-1 rounded-full text-xs font-extrabold tabular-nums">
-              <span className="w-2.5 h-3.5 rounded-[2px] bg-[#DC2626] border border-red-800 inline-block" />
+            <span className="pro-badge pro-badge-danger tabular-nums">
+              <span className="w-[8px] h-[11px] rounded-[2px] bg-[#DC2626] border border-[#991B1B] inline-block" />
               {user.redCards} {user.redCards > 1 ? 'Rouges' : 'Rouge'}
             </span>
           )}
           {user.yellowCards === 0 && user.redCards === 0 && (
-            <span className="inline-flex items-center gap-1.5 bg-[#E6F7F0] text-[#0E8F5B] border border-emerald-200 px-3 py-1 rounded-full text-xs font-extrabold">
-              <ShieldCheck size={14} />
-              Fair-play
-            </span>
+            <span className="pro-badge pro-badge-live">Fair-play</span>
           )}
         </div>
       </section>

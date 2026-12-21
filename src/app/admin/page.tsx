@@ -88,99 +88,64 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
         </div>
       )}
 
-      {/* Hero Banner */}
-      <section className="hero-court-banner rounded-3xl p-6 sm:p-7 text-white shadow-lg">
-        <div className="relative z-10 flex flex-wrap items-end justify-between gap-4">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-1.5 bg-[#D95B09] text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider">
-              <Settings size={11} />
-              <span>Espace Board APT</span>
-            </div>
-            <h1 className="font-display text-3xl sm:text-4xl font-extrabold uppercase tracking-wide text-white leading-none">
-              Administration Board
-            </h1>
-            <p className="text-sm text-[#C3E1F7] font-medium">
-              Pilotage centralisé des sessions, joueurs, clubs, communication et simulateurs
-            </p>
+      <div>
+        <div className="section-eyebrow">Board Administration</div>
+        <h1 className="section-title">Administration APT</h1>
+      </div>
+
+      {/* Raccourcis rapides exacts maquette (2 colonnes + tuile Saison active) */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div className="pro-card px-[18px] py-4 flex items-center justify-between gap-3" style={{ borderColor: 'var(--pala-200)' }}>
+          <div>
+            <div className="text-[15px] font-extrabold text-[#0E223D]">Gestion des Joueurs</div>
+            <div className="text-[12px] text-[#4E607A]">Ajouter, modifier noms, mails, tél., rôles, cartons &amp; mdp</div>
           </div>
-          {activeSeason && (
-            <div className="bg-white/10 border border-white/15 rounded-2xl px-4 py-2.5 text-right">
-              <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#C3E1F7]">Saison Active</p>
-              <p className="font-display text-xl font-extrabold text-white leading-tight">{activeSeason.name}</p>
-              <p className="text-[11px] text-slate-300 font-semibold tabular-nums">
-                {sessions.length} session{sessions.length > 1 ? 's' : ''} · Démarrée le {activeSeason.startDate.toLocaleDateString('fr-FR')}
-              </p>
-            </div>
-          )}
+          <a href="/admin/joueurs" className="pro-btn pro-btn-primary pro-btn-sm shrink-0">Ouvrir</a>
         </div>
-      </section>
 
-      {/* Admin Shortcuts Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
-        <a href="/admin/joueurs" className="card-club p-4 rounded-2xl hover:border-[#1C82C9] hover:shadow-md transition-all flex flex-col justify-between gap-3 group">
-          <div className="flex items-center justify-between">
-            <div className="w-10 h-10 rounded-xl bg-[#E6F3FC] text-[#1467A3] flex items-center justify-center">
-              <Users size={19} />
-            </div>
-            <ArrowRight size={16} className="text-slate-300 group-hover:text-[#1467A3] group-hover:translate-x-0.5 transition-all" />
-          </div>
+        <div className="pro-card px-[18px] py-4 flex items-center justify-between gap-3">
           <div>
-            <h2 className="font-extrabold text-[#0E223D] text-base">Joueurs</h2>
-            <p className="text-xs text-slate-500 mt-0.5">Membres, rôles, cartons &amp; stats</p>
+            <div className="text-[15px] font-extrabold text-[#0E223D]">Clubs de Padel</div>
+            <div className="text-[12px] text-[#4E607A]">4 Padel M, BigPadel et adresses des lieux</div>
           </div>
-        </a>
+          <a href="/admin/clubs" className="pro-btn pro-btn-outline pro-btn-sm shrink-0">Gérer</a>
+        </div>
 
-        <a href="/admin/clubs" className="card-club p-4 rounded-2xl hover:border-[#1C82C9] hover:shadow-md transition-all flex flex-col justify-between gap-3 group">
-          <div className="flex items-center justify-between">
-            <div className="w-10 h-10 rounded-xl bg-[#E6F3FC] text-[#1467A3] flex items-center justify-center">
-              <MapPin size={19} />
-            </div>
-            <ArrowRight size={16} className="text-slate-300 group-hover:text-[#1467A3] group-hover:translate-x-0.5 transition-all" />
-          </div>
+        <div className="pro-card px-[18px] py-4 flex items-center justify-between gap-3">
           <div>
-            <h2 className="font-extrabold text-[#0E223D] text-base">Clubs de Padel</h2>
-            <p className="text-xs text-slate-500 mt-0.5">Lieux de réservation récurrents</p>
+            <div className="text-[15px] font-extrabold text-[#0E223D]">Simulateur Classique</div>
+            <div className="text-[12px] text-[#4E607A]">Tester les poules et retours blessure</div>
           </div>
-        </a>
+          <a href="/admin/simulateur" className="pro-btn pro-btn-navy pro-btn-sm shrink-0">Ouvrir</a>
+        </div>
 
-        <a href="/admin/communication" className="card-club p-4 rounded-2xl hover:border-[#F06D16] hover:shadow-md transition-all flex flex-col justify-between gap-3 group">
-          <div className="flex items-center justify-between">
-            <div className="w-10 h-10 rounded-xl bg-[#FFF1E6] text-[#D95B09] flex items-center justify-center">
-              <Megaphone size={19} />
-            </div>
-            <ArrowRight size={16} className="text-slate-300 group-hover:text-[#D95B09] group-hover:translate-x-0.5 transition-all" />
-          </div>
+        <div className="pro-card px-[18px] py-4 flex items-center justify-between gap-3">
           <div>
-            <h2 className="font-extrabold text-[#0E223D] text-base">Communication</h2>
-            <p className="text-xs text-slate-500 mt-0.5">News, sponsors &amp; boutique</p>
+            <div className="text-[15px] font-extrabold text-[#0E223D]">Simulateur Tournoi</div>
+            <div className="text-[12px] text-[#4E607A]">Méga Poules 2 par 2 &amp; rotations</div>
           </div>
-        </a>
+          <a href="/admin/tournoi" className="pro-btn pro-btn-court pro-btn-sm shrink-0">Ouvrir</a>
+        </div>
 
-        <a href="/admin/simulateur" className="card-club p-4 rounded-2xl hover:border-[#0E8F5B] hover:shadow-md transition-all flex flex-col justify-between gap-3 group">
-          <div className="flex items-center justify-between">
-            <div className="w-10 h-10 rounded-xl bg-[#E6F7F0] text-[#0E8F5B] flex items-center justify-center">
-              <Shuffle size={19} />
-            </div>
-            <ArrowRight size={16} className="text-slate-300 group-hover:text-[#0E8F5B] group-hover:translate-x-0.5 transition-all" />
-          </div>
+        <div className="pro-card px-[18px] py-3.5 flex items-center justify-between gap-3">
           <div>
-            <h2 className="font-extrabold text-[#0E223D] text-base">Simu. Classique</h2>
-            <p className="text-xs text-slate-500 mt-0.5">Tester les poules sans modifier</p>
+            <div className="text-[14px] font-extrabold text-[#0E223D]">Communication &amp; Vitrine</div>
+            <div className="text-[12px] text-[#4E607A]">News, Sponsors et Boutique Goodies</div>
           </div>
-        </a>
+          <a href="/admin/communication" className="pro-btn pro-btn-outline pro-btn-sm shrink-0">Gérer</a>
+        </div>
 
-        <a href="/admin/tournoi" className="card-club p-4 rounded-2xl hover:border-[#1467A3] hover:shadow-md transition-all flex flex-col justify-between gap-3 group">
-          <div className="flex items-center justify-between">
-            <div className="w-10 h-10 rounded-xl bg-[#FEF7E0] text-[#B45309] flex items-center justify-center">
-              <Trophy size={19} />
+        {activeSeason && (
+          <div className="pro-card px-[18px] py-3.5 flex items-center justify-between gap-3 text-white" style={{ background: 'var(--navy-900)', borderColor: 'var(--navy-900)' }}>
+            <div>
+              <div className="text-[10px] font-extrabold tracking-[0.1em] uppercase text-[#93D5FF]">Saison active</div>
+              <div className="text-[16px] font-extrabold">{activeSeason.name}</div>
             </div>
-            <ArrowRight size={16} className="text-slate-300 group-hover:text-[#B45309] group-hover:translate-x-0.5 transition-all" />
+            <span className="font-display tabular-nums text-[28px] font-extrabold" style={{ color: 'var(--pala-500)' }}>
+              {sessions.length} sess.
+            </span>
           </div>
-          <div>
-            <h2 className="font-extrabold text-[#0E223D] text-base">Simu. Tournoi</h2>
-            <p className="text-xs text-slate-500 mt-0.5">Méga Poules &amp; paires fixes</p>
-          </div>
-        </a>
+        )}
       </div>
 
       {!activeSeason ? (

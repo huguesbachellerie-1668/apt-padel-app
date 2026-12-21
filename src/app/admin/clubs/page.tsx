@@ -16,29 +16,14 @@ export default async function AdminClubsPage() {
   });
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto pb-12">
-      <BackButton fallback="/admin" />
-
-      <section className="hero-court-banner rounded-3xl p-6 sm:p-7 text-white shadow-lg">
-        <div className="relative z-10 flex flex-wrap items-end justify-between gap-4">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-1.5 bg-[#D95B09] text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider">
-              <MapPin size={11} />
-              <span>Administration</span>
-            </div>
-            <h1 className="font-display text-3xl sm:text-4xl font-extrabold uppercase tracking-wide text-white leading-none">
-              Gestion des Clubs
-            </h1>
-            <p className="text-sm text-[#C3E1F7] font-medium">
-              Dictionnaire des lieux de réservation récurrents
-            </p>
-          </div>
-          <div className="inline-flex items-center gap-2 bg-white/10 border border-white/15 px-4 py-2 rounded-2xl text-sm font-bold text-white tabular-nums">
-            <MapPin size={16} className="text-[#E5A410]" />
-            <span>{clubs.length} clubs</span>
-          </div>
+    <div className="flex flex-col gap-[18px] max-w-6xl mx-auto pb-12">
+      <div>
+        <BackButton fallback="/admin" />
+        <div className="mt-2">
+          <div className="section-eyebrow">Admin · Lieux de jeu</div>
+          <h1 className="section-title">Clubs de Padel ({clubs.length})</h1>
         </div>
-      </section>
+      </div>
 
       {/* CREATE FORM */}
       <div className="card-club p-5 sm:p-6 rounded-3xl">

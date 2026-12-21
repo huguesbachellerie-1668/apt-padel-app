@@ -108,63 +108,27 @@ export default async function PoolPage({ params }: { params: Promise<{ id: strin
   const isTournoi = Boolean(pool.session.isTournament);
 
   return (
-    <div className="space-y-6 max-w-4xl mx-auto pb-10">
-      <BackButton />
-
-      {/* Hero Header */}
-      <section className={`${isTournoi ? 'hero-court-banner-tournoi' : 'hero-court-banner'} rounded-3xl p-6 sm:p-7 text-white shadow-lg`}>
-        <div className="relative z-10 space-y-4">
-          <div className="flex flex-wrap items-center gap-2">
-            {isTournoi ? (
-              <span className="inline-flex items-center gap-1.5 bg-[#E5A410] text-[#091628] text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider">
-                <Trophy size={11} />
-                Mode Tournoi · Méga Poule {Math.ceil(poolA.level / 2)}
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-1.5 bg-white/10 text-[#C3E1F7] border border-white/15 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider">
-                Feuille de poule
-              </span>
-            )}
-            <span className="inline-flex items-center gap-1.5 bg-white/10 text-slate-200 border border-white/15 text-[11px] font-bold px-2.5 py-0.5 rounded-full">
-              <Calendar size={12} className="text-[#F06D16]" />
-              <span>Session du {new Date(pool.session.date).toLocaleDateString('fr-FR')}</span>
-            </span>
+    <div className="flex flex-col gap-[18px] max-w-4xl mx-auto pb-10">
+      <div>
+        <BackButton />
+        <div className="mt-2">
+          <div className="section-eyebrow">
+            {isTournoi ? `Mode Tournoi · Méga Poule ${Math.ceil(poolA.level / 2)}` : `Session Classique · ${new Date(pool.session.date).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}`}
           </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <h1 className="font-display text-3xl sm:text-4xl font-extrabold uppercase tracking-wide text-white leading-none">
-              {isPairedTournament && poolB ? `Poules #${poolA.level} & #${poolB.level}` : `Poule #${pool.level}`}
-            </h1>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 bg-white/15 border border-white/20 text-white px-3.5 py-1.5 rounded-xl text-sm font-extrabold">
-                <LayoutGrid size={15} className="text-[#F06D16]" />
-                {isPairedTournament && poolB
-                  ? `Courts ${poolA.courtReservation ? poolA.courtReservation.name : poolA.courtNumber} & ${poolB.courtReservation ? poolB.courtReservation.name : poolB.courtNumber}`
-                  : `Court n° ${pool.courtReservation ? pool.courtReservation.name : pool.courtNumber}`}
-              </span>
-
-              {pool.courtReservation ? (
-                <>
-                  <span className="inline-flex items-center gap-1.5 bg-white/10 border border-white/15 text-[#C3E1F7] px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold">
-                    <MapPin size={14} />
-                    <span>{pool.courtReservation.club.name} ({pool.courtReservation.club.city})</span>
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 bg-[#E5A410] text-[#091628] px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold tabular-nums">
-                    <Clock size={14} />
-                    <span>{pool.courtReservation.startTime}</span>
-                  </span>
-                </>
-              ) : pool.startTime && (
-                <span className="inline-flex items-center gap-1.5 bg-[#E5A410] text-[#091628] px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold tabular-nums">
-                  <Clock size={14} />
-                  <span>{pool.startTime}</span>
-                </span>
-              )}
-            </div>
+          <h1 className="section-title">
+            {isPairedTournament && poolB
+              ? `Poules #${poolA.level} & #${poolB.level} · Courts ${poolA.courtReservation ? poolA.courtReservation.name : poolA.courtNumber} & ${poolB.courtReservation ? poolB.courtReservation.name : poolB.courtNumber}`
+              : `Poule #${pool.level} · Court n° ${pool.courtReservation ? pool.courtReservation.name : pool.courtNumber}`}
+          </h1>
+          <div className="text-[13px] text-[#4E607A] font-semibold mt-1">
+            {pool.courtReservation
+              ? `${pool.courtReservation.club.name} · Début ${pool.courtReservation.startTime} · 3 matchs de ${matchDuration} min`
+              : `${pool.startTime ? `Début ${pool.startTime} · ` : ''}3 matchs de ${matchDuration} min`}
           </div>
         </div>
-      </section>
+      </div>
+
+      <MatchTimer initialMinutes={matchDuration} />
 
       {/* Roster Cards */}
       {isPairedTournament && poolB ? (
@@ -309,9 +273,7 @@ export default async function PoolPage({ params }: { params: Promise<{ id: strin
         </div>
       )}
 
-      <MatchTimer initialMinutes={matchDuration} />
-
-      <section className="card-club rounded-3xl p-5 sm:p-7">
+      <section className="pro-card p-5 sm:p-6">
         <div className="flex items-center gap-2.5 mb-6 pb-4 border-b border-slate-200">
           <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${isTournoi ? 'bg-[#E6F3FC] text-[#1467A3]' : 'bg-[#FFF1E6] text-[#D95B09]'}`}>
             <Swords size={18} />

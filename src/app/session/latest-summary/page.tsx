@@ -116,41 +116,30 @@ export default async function LatestSessionSummary() {
   const fmt = (n: number) => n.toFixed(2).replace('.', ',');
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6 pb-16">
-      <BackButton fallback="/" />
-
-      {/* Hero Header */}
-      <section className="hero-court-banner rounded-3xl p-6 sm:p-7 text-white shadow-lg">
-        <div className="relative z-10 space-y-2.5">
-          <div className="inline-flex items-center gap-1.5 bg-white/10 border border-white/15 text-[#C3E1F7] text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider">
-            <BarChart2 size={12} className="text-[#F06D16]" />
-            <span>Impact sur le classement général</span>
-          </div>
-          <h1 className="font-display text-3xl sm:text-4xl font-extrabold uppercase tracking-wide text-white leading-none">
-            Bilan de la dernière session
+    <div className="max-w-5xl mx-auto flex flex-col gap-[18px] pb-16">
+      <div>
+        <BackButton fallback="/" />
+        <div className="mt-2">
+          <div className="section-eyebrow">Comparatif avant / après session</div>
+          <h1 className="section-title">
+            Bilan de la session du {new Date(session.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}
           </h1>
-          <p className="inline-flex items-center gap-2 text-sm sm:text-base font-bold text-[#C3E1F7]">
-            <Calendar size={16} className="text-[#F06D16]" />
-            <span>
-              Session du {new Date(session.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}
-            </span>
-          </p>
         </div>
-      </section>
+      </div>
 
-      <div className="card-club rounded-3xl overflow-hidden">
+      <div className="pro-table-wrap">
         <div className="overflow-x-auto overflow-y-auto max-h-[75vh]">
-          <table className="w-full text-left border-collapse min-w-[780px]">
-            <thead className="sticky top-0 z-20 shadow-xs">
-              <tr className="bg-[#0E223D] text-slate-200 text-[11px] font-extrabold uppercase tracking-wider">
-                <th className="px-4 py-3.5 text-center w-24">Cl. Session</th>
-                <th className="px-4 py-3.5">Joueur</th>
-                <th className="px-3 py-3.5 text-center w-28">Class. Avant</th>
-                <th className="px-3 py-3.5 text-center w-28">Class. Après</th>
-                <th className="px-3 py-3.5 text-center w-28">Évolution</th>
-                <th className="px-4 py-3.5 text-right w-32">Moy. Avant</th>
-                <th className="px-4 py-3.5 text-right text-[#FDE5A0] w-36">Points Session</th>
-                <th className="px-4 py-3.5 text-right w-32">Moy. Après</th>
+          <table className="pro-table min-w-[760px]">
+            <thead className="sticky top-0 z-20">
+              <tr>
+                <th className="text-center">Cl. Sess.</th>
+                <th>Joueur</th>
+                <th className="text-center">Class. Avant</th>
+                <th className="text-center">Class. Après</th>
+                <th className="text-center">Évolution</th>
+                <th className="text-right">Moy. Avant</th>
+                <th className="text-right" style={{ color: 'var(--court-600)' }}>Pts Session</th>
+                <th className="text-right">Moy. Après</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 tabular-nums">

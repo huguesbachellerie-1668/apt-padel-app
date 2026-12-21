@@ -164,49 +164,42 @@ export default async function SessionResultsPage({ params }: { params: Promise<{
   const formattedDate = rawDate.charAt(0).toUpperCase() + rawDate.slice(1);
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6 pb-20">
-      <BackButton />
-
-      {/* Hero Header */}
-      <section className={`${isTournoi ? 'hero-court-banner-tournoi' : 'hero-court-banner'} rounded-3xl p-6 sm:p-7 text-white shadow-lg`}>
-        <div className="relative z-10 flex flex-col md:flex-row justify-between md:items-end gap-5">
-          <div className="space-y-2.5">
-            <div className="inline-flex items-center gap-1.5 bg-[#E5A410] text-[#091628] text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider">
-              <Trophy size={11} />
-              <span>{isTournoi ? 'Mode Tournoi · Paires Fixes' : 'Classements officiels'}</span>
+    <div className="max-w-5xl mx-auto flex flex-col gap-[18px] pb-20">
+      <div className="flex flex-col md:flex-row justify-between md:items-end gap-4">
+        <div>
+          <BackButton />
+          <div className="mt-2">
+            <div className="section-eyebrow">
+              {isTournoi ? `Tournoi · ${formattedDate}` : `Session du ${formattedDate}`}
             </div>
-            <h1 className="font-display text-3xl sm:text-4xl font-extrabold uppercase tracking-wide text-white leading-none">
-              {isTournoi ? 'Résultats du Tournoi' : 'Résultats de la Session'}
+            <h1 className="section-title">
+              {isTournoi ? 'Résultats du Tournoi' : 'Résultats de la session'}
             </h1>
-            <p className="inline-flex items-center gap-2 text-sm sm:text-base font-bold text-[#C3E1F7]">
-              <Calendar size={16} className="text-[#F06D16]" />
-              <span>{formattedDate}</span>
-            </p>
           </div>
-
-          {isBoard && allPoolsFinished && session.status !== 'TERMINEE' && (
-            <form action={finishSessionAndCalculatePoints.bind(null, session.id)} className="flex flex-col gap-2.5 items-stretch sm:items-end">
-              <label className="flex items-center gap-2 cursor-pointer bg-white/10 border border-white/20 px-3 py-2 rounded-xl w-fit">
-                <input type="checkbox" name="countPoints" value="true" defaultChecked className="w-4 h-4 accent-[#F06D16]" />
-                <span className="text-xs font-bold text-white">Comptabiliser pour le classement général</span>
-              </label>
-              <SubmitButton pendingText="Fermeture en cours..." className="bg-[#D95B09] hover:bg-[#B84A05] text-white font-extrabold py-2.5 px-6 rounded-xl shadow-md transition-colors text-sm cursor-pointer">
-                Clôturer la session définitivement
-              </SubmitButton>
-            </form>
-          )}
-
-          {isBoard && session.status === 'TERMINEE' && (
-            <div data-html2canvas-ignore>
-              <WhatsAppShareButton
-                elementIds={resultGroups.map(g => g.id)}
-                text={finalWhatsAppText}
-                fileName="resultats.png"
-              />
-            </div>
-          )}
         </div>
-      </section>
+
+        {isBoard && allPoolsFinished && session.status !== 'TERMINEE' && (
+          <form action={finishSessionAndCalculatePoints.bind(null, session.id)} className="flex flex-col gap-2 items-stretch sm:items-end">
+            <label className="flex items-center gap-2 cursor-pointer bg-white border border-slate-200 px-3 py-2 rounded-xl w-fit">
+              <input type="checkbox" name="countPoints" value="true" defaultChecked className="w-4 h-4 accent-[#F06D16]" />
+              <span className="text-xs font-bold text-[#0E223D]">Comptabiliser pour le classement général</span>
+            </label>
+            <SubmitButton pendingText="Fermeture en cours..." className="pro-btn pro-btn-primary pro-btn-sm cursor-pointer">
+              Clôturer la session définitivement
+            </SubmitButton>
+          </form>
+        )}
+
+        {isBoard && session.status === 'TERMINEE' && (
+          <div data-html2canvas-ignore>
+            <WhatsAppShareButton
+              elementIds={resultGroups.map(g => g.id)}
+              text={finalWhatsAppText}
+              fileName="resultats.png"
+            />
+          </div>
+        )}
+      </div>
 
       {allPoolsFinished && session.status !== 'TERMINEE' && (
         <div className="bg-[#E6F7F0] border border-emerald-200 p-5 rounded-2xl flex items-start gap-3.5">

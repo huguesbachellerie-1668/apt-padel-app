@@ -121,78 +121,44 @@ export default async function HistoryPage() {
     .slice(0, 3);
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6 pb-20">
-      {/* Hero Banner */}
-      <section className="hero-court-banner rounded-3xl p-6 sm:p-7 text-white shadow-lg">
-        <div className="relative z-10 flex flex-col md:flex-row justify-between md:items-end gap-4">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-1.5 bg-white/10 border border-white/15 text-[#C3E1F7] text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider">
-              <Landmark size={12} className="text-[#F06D16]" />
-              <span>Mémoire du Club</span>
-            </div>
-            <h1 className="font-display text-3xl sm:text-4xl font-extrabold uppercase tracking-wide text-white leading-none">
-              Statistiques &amp; Historique APT
-            </h1>
-            <p className="text-sm text-[#C3E1F7] font-medium">
-              L&apos;archive complète des sessions et des records du club
-            </p>
-          </div>
-          <Link
-            href="/history/archives"
-            className="inline-flex items-center justify-center gap-2 bg-[#E5A410] hover:bg-[#D0930C] text-[#091628] font-extrabold py-2.5 px-5 rounded-xl transition-colors shadow-md text-sm shrink-0"
-          >
-            <Trophy size={16} />
-            <span>Classements annuels</span>
-            <ArrowRight size={15} />
-          </Link>
+    <div className="max-w-5xl mx-auto flex flex-col gap-[18px] pb-20">
+      <div className="flex flex-wrap justify-between items-end gap-3">
+        <div>
+          <div className="section-eyebrow">Records &amp; Archives APT</div>
+          <h1 className="section-title">Statistiques &amp; Historique</h1>
         </div>
-      </section>
+        <Link href="/history/archives" className="pro-btn pro-btn-court pro-btn-sm">
+          <span>Voir les classements annuels</span>
+          <ArrowRight size={15} />
+        </Link>
+      </div>
 
       {/* KPI Section */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-gradient-to-br from-[#091628] via-[#0E223D] to-[#16335A] p-5 sm:p-6 rounded-3xl text-white shadow-md flex flex-col justify-between gap-2">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-300">Sessions</span>
-            <Calendar size={18} className="text-[#C3E1F7]" />
-          </div>
-          <span className="font-display text-5xl font-extrabold tabular-nums leading-none">{totalSessions}</span>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="stat-tile" style={{ background: 'linear-gradient(145deg, var(--navy-900), var(--navy-800))', color: '#fff', borderColor: 'var(--navy-800)' }}>
+          <div className="stat-label" style={{ color: 'rgba(255,255,255,0.65)' }}>Sessions totales</div>
+          <div className="stat-value tabular-nums" style={{ color: '#fff' }}>{totalSessions}</div>
         </div>
 
-        <div className="bg-gradient-to-br from-[#D95B09] to-[#F06D16] p-5 sm:p-6 rounded-3xl text-white shadow-md flex flex-col justify-between gap-2">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#FFF1E6]">Matchs Joués</span>
-            <Activity size={18} className="text-[#FFF1E6]" />
-          </div>
-          <span className="font-display text-5xl font-extrabold tabular-nums leading-none">{totalMatches}</span>
+        <div className="stat-tile" style={{ background: 'linear-gradient(145deg, var(--pala-600), var(--pala-500))', color: '#fff', borderColor: 'var(--pala-600)' }}>
+          <div className="stat-label" style={{ color: 'rgba(255,255,255,0.75)' }}>Matchs joués</div>
+          <div className="stat-value tabular-nums" style={{ color: '#fff' }}>{totalMatches}</div>
         </div>
 
-        <div className="bg-gradient-to-br from-[#0E3565] to-[#1C82C9] p-5 sm:p-6 rounded-3xl text-white shadow-md flex flex-col justify-between gap-2">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#C3E1F7]">Membres Actifs</span>
-            <Users size={18} className="text-[#C3E1F7]" />
-          </div>
-          <span className="font-display text-5xl font-extrabold tabular-nums leading-none">{totalUniquePlayers}</span>
+        <div className="stat-tile" style={{ background: 'linear-gradient(145deg, var(--court-600), var(--court-500))', color: '#fff', borderColor: 'var(--court-600)' }}>
+          <div className="stat-label" style={{ color: 'rgba(255,255,255,0.75)' }}>Membres actifs</div>
+          <div className="stat-value tabular-nums" style={{ color: '#fff' }}>{totalUniquePlayers}</div>
         </div>
 
-        <div className="card-club p-4 sm:p-5 rounded-3xl flex flex-col justify-between gap-2.5">
-          <h3 className="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
-            <Flame size={15} className="text-[#F06D16]" />
-            <span>Assiduité · Top 3</span>
-          </h3>
-          <div className="w-full space-y-1.5">
+        <div className="stat-tile" style={{ gap: '6px' }}>
+          <div className="stat-label" style={{ color: 'var(--pala-600)' }}>Top 3 Assiduité</div>
+          <div className="flex flex-col gap-1 text-[12px]">
             {topPlayers.map((tp, idx) => (
-              <div key={tp.user.id} className="flex justify-between items-center text-xs font-bold bg-[#F8FAFC] border border-slate-200/80 px-2.5 py-1.5 rounded-xl">
-                <span className="flex items-center gap-2 min-w-0">
-                  <span className={`w-5 h-5 rounded-md flex items-center justify-center text-[10px] font-extrabold shrink-0 ${
-                    idx === 0 ? 'bg-[#E5A410] text-[#091628]' : idx === 1 ? 'bg-slate-200 text-[#0E223D]' : 'bg-[#FED7BA] text-[#9A3412]'
-                  }`}>
-                    {idx + 1}
-                  </span>
-                  <Link href={`/profile/${tp.user.id}`} className="hover:text-[#1467A3] transition-colors truncate text-[#0E223D]" title={tp.user.name}>
-                    {tp.user.nickname || tp.user.name.split(' ')[0]}
-                  </Link>
-                </span>
-                <span className="text-[#1467A3] font-extrabold tabular-nums shrink-0 ml-1">{tp.count}</span>
+              <div key={tp.user.id} className="flex justify-between font-bold">
+                <Link href={`/profile/${tp.user.id}`} className="text-[#0E223D] hover:text-[#1467A3] truncate" title={tp.user.name}>
+                  {idx + 1}. {tp.user.nickname || tp.user.name.split(' ')[0]}
+                </Link>
+                <span className="tabular-nums text-[#1467A3] shrink-0 ml-1">{tp.count} sess.</span>
               </div>
             ))}
             {topPlayers.length === 0 && <span className="text-xs text-slate-400">Aucun historique</span>}

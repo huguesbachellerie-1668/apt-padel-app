@@ -36,23 +36,14 @@ export default async function CommunicationAdmin() {
   ]);
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto pb-12">
-      <BackButton fallback="/admin" />
-
-      <section className="hero-court-banner rounded-3xl p-6 sm:p-7 text-white shadow-lg">
-        <div className="relative z-10 space-y-2">
-          <div className="inline-flex items-center gap-1.5 bg-[#D95B09] text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider">
-            <Megaphone size={11} />
-            <span>Administration</span>
-          </div>
-          <h1 className="font-display text-3xl sm:text-4xl font-extrabold uppercase tracking-wide text-white leading-none">
-            Communication &amp; Club
-          </h1>
-          <p className="text-sm text-[#C3E1F7] font-medium">
-            Gérez les annonces de la direction, les sponsors et la boutique goodies
-          </p>
+    <div className="flex flex-col gap-[18px] max-w-6xl mx-auto pb-12">
+      <div>
+        <BackButton fallback="/admin" />
+        <div className="mt-2">
+          <div className="section-eyebrow">Admin · Vitrine Club</div>
+          <h1 className="section-title">Communication &amp; Club</h1>
         </div>
-      </section>
+      </div>
 
       <div className="space-y-4">
         {/* SECTION NEWS */}

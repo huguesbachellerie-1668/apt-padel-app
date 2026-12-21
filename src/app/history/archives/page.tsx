@@ -130,41 +130,28 @@ export default async function ArchivesPage({ searchParams }: { searchParams: Pro
   }
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6 pb-20">
-      <BackButton fallback="/history" />
-
-      {/* Hero Banner */}
-      <section className="hero-court-banner rounded-3xl p-6 sm:p-7 text-white shadow-lg">
-        <div className="relative z-10 space-y-2">
-          <div className="inline-flex items-center gap-1.5 bg-[#E5A410] text-[#091628] text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider">
-            <ScrollText size={11} />
-            <span>Palmarès Historique</span>
-          </div>
-          <h1 className="font-display text-3xl sm:text-4xl font-extrabold uppercase tracking-wide text-white leading-none">
-            Archives des Saisons
-          </h1>
-          <p className="text-sm text-[#C3E1F7] font-medium">
-            Statistiques finales et classements complets des saisons passées
-          </p>
+    <div className="max-w-6xl mx-auto flex flex-col gap-[18px] pb-20">
+      <div>
+        <BackButton fallback="/history" />
+        <div className="mt-2">
+          <div className="section-eyebrow">Palmarès historique</div>
+          <h1 className="section-title">Archives des Saisons</h1>
         </div>
-      </section>
+      </div>
 
       {allSeasons.length === 0 ? (
-        <div className="card-club p-10 rounded-3xl text-center text-slate-500 font-medium">
+        <div className="pro-card p-10 text-center text-slate-500 font-medium">
           Aucune saison enregistrée.
         </div>
       ) : (
-        <div className="space-y-5">
-          {/* Season pills */}
+        <div className="flex flex-col gap-4">
           <div className="flex flex-wrap gap-2">
             {allSeasons.map(s => (
               <Link
                 key={s.id}
                 href={`/history/archives?season=${s.id}`}
-                className={`px-4 py-2 rounded-xl font-extrabold text-xs sm:text-sm transition-all border ${
-                  selectedSeasonId === s.id
-                    ? 'bg-[#0E223D] text-white border-[#0E223D] shadow-sm'
-                    : 'bg-white text-slate-700 border-slate-200 hover:border-[#C3E1F7] hover:bg-[#E6F3FC]/40'
+                className={`pro-btn pro-btn-sm ${
+                  selectedSeasonId === s.id ? 'pro-btn-navy' : 'pro-btn-outline'
                 }`}
               >
                 {s.name} {s.isActive && '(En cours)'}
@@ -173,29 +160,21 @@ export default async function ArchivesPage({ searchParams }: { searchParams: Pro
           </div>
 
           {selectedSeason && (
-            <div className="card-club rounded-3xl overflow-hidden">
-              <div className="hero-court-banner px-6 py-5 text-white flex justify-between items-center">
-                <div className="relative z-10">
-                  <h2 className="font-display text-2xl sm:text-3xl font-extrabold uppercase tracking-wide">{selectedSeason.name}</h2>
-                  <p className="text-[#C3E1F7] text-xs sm:text-sm font-medium mt-0.5 tabular-nums">{ranking.length} joueurs classés</p>
-                </div>
-                <Trophy size={32} className="text-[#E5A410] relative z-10 opacity-90" />
-              </div>
-
+            <div className="pro-table-wrap">
               <div className="overflow-x-auto">
-                <table className="min-w-full divide-y divide-slate-200">
+                <table className="pro-table">
                   <thead>
-                    <tr className="bg-[#F8FAFC] text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
-                      <th scope="col" className="px-4 py-3.5 text-left">Rang</th>
-                      <th scope="col" className="px-4 py-3.5 text-left">Joueur</th>
-                      <th scope="col" className="px-4 py-3.5 text-center text-[#1467A3]">Moyenne</th>
-                      <th scope="col" className="px-4 py-3.5 text-center text-[#0E8F5B]">Victoires</th>
-                      <th scope="col" className="px-4 py-3.5 text-center text-[#0E223D]">Win Rate</th>
-                      <th scope="col" className="px-4 py-3.5 text-center text-[#D95B09] hidden sm:table-cell">Tops</th>
-                      <th scope="col" className="px-4 py-3.5 text-center text-[#DC2626] hidden sm:table-cell">Flops</th>
-                      <th scope="col" className="px-4 py-3.5 text-center hidden md:table-cell">Sessions</th>
-                      <th scope="col" className="px-4 py-3.5 text-center hidden md:table-cell">Matchs</th>
-                      <th scope="col" className="px-4 py-3.5 text-center hidden md:table-cell">Points</th>
+                    <tr>
+                      <th>Rang</th>
+                      <th>Joueur</th>
+                      <th className="text-center">Moyenne</th>
+                      <th className="text-center">Victoires</th>
+                      <th className="text-center">Win Rate</th>
+                      <th className="text-center hidden sm:table-cell">Tops</th>
+                      <th className="text-center hidden sm:table-cell">Flops</th>
+                      <th className="text-center hidden md:table-cell">Sessions</th>
+                      <th className="text-center hidden md:table-cell">Matchs</th>
+                      <th className="text-right hidden md:table-cell">Pts</th>
                     </tr>
                   </thead>
                   <tbody className="bg-white divide-y divide-slate-100 tabular-nums">

@@ -1097,28 +1097,21 @@ export default function ClassicSimulator({
 
   return (
     <div className="max-w-4xl mx-auto space-y-6 pb-20">
-      {/* En-tête Atlantic Court Pro */}
-      <BackButton fallback="/admin" />
-      <section className="hero-court-banner rounded-3xl p-6 text-white shadow-lg space-y-4">
-        <div className="relative z-10 flex flex-col md:flex-row justify-between md:items-end gap-4">
-          <div>
-            <div className="inline-flex items-center gap-1.5 bg-[#E5A410] text-[#091628] px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider mb-2">
-              Mode Simulation · Aucune modification en base
-            </div>
-            <h1 className="font-display text-3xl sm:text-4xl font-extrabold uppercase tracking-wide text-white leading-none">
-              Simulateur — Session Classique
-            </h1>
-            <p className="text-[#C3E1F7] mt-2 font-semibold text-sm capitalize">
-              {sessionDateObj.toLocaleDateString("fr-FR", {
-                weekday: "long",
-                day: "numeric",
-                month: "long",
-                year: "numeric"
-              })}
-            </p>
+      <div>
+        <BackButton fallback="/admin" />
+        <div className="mt-2">
+          <div className="section-eyebrow">Mode Simulation · Aucune modification en base</div>
+          <h1 className="section-title">Simulateur — Session Classique</h1>
+          <div className="text-[13px] text-[#4E607A] font-semibold mt-1 capitalize">
+            {sessionDateObj.toLocaleDateString("fr-FR", {
+              weekday: "long",
+              day: "numeric",
+              month: "long",
+              year: "numeric"
+            })}
           </div>
         </div>
-      </section>
+      </div>
 
       <div className="flex flex-wrap items-center gap-2 bg-white border border-slate-200 p-3 rounded-2xl shadow-xs">
           <select

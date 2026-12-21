@@ -152,59 +152,37 @@ export default async function SessionDetailsPage({ params }: { params: Promise<{
   const formattedFullDate = rawFullDate.charAt(0).toUpperCase() + rawFullDate.slice(1);
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6 pb-20">
-      <BackButton fallback="/" />
-
-      {/* Hero Header */}
-      <section className={`${isTournoi ? 'hero-court-banner-tournoi' : 'hero-court-banner'} rounded-3xl p-6 sm:p-7 text-white shadow-lg`}>
-        <div className="relative z-10 space-y-3">
-          <div className="flex flex-wrap items-center gap-2">
-            {isTournoi ? (
-              <span className="inline-flex items-center gap-1.5 bg-[#E5A410] text-[#091628] text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider">
-                <Trophy size={11} />
-                Mode Tournoi · Paires Fixes (Poules 2 par 2)
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-1.5 bg-white/10 text-[#C3E1F7] border border-white/15 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider">
-                Détails Session APT
-              </span>
-            )}
-            <span className="bg-white/10 border border-white/15 text-slate-200 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider">
-              {session.status.replace(/_/g, ' ')}
-            </span>
+    <div className="max-w-4xl mx-auto flex flex-col gap-[18px] pb-20">
+      <div>
+        <BackButton fallback="/" />
+        <div className="mt-2">
+          <div className="section-eyebrow">
+            {isTournoi ? 'Tournoi · Méga Poules 2 par 2' : 'Session Classique'}
           </div>
-
-          <h1 className="font-display text-3xl sm:text-4xl font-extrabold uppercase tracking-wide text-white leading-none">
-            {isTournoi ? 'Session Tournoi' : 'Détails de la Session'}
+          <h1 className="section-title">
+            Détails Session — {formattedFullDate}
           </h1>
+        </div>
+      </div>
 
-          <p className="inline-flex items-center gap-2 text-sm sm:text-base font-bold text-[#C3E1F7]">
-            <Calendar size={16} className="text-[#F06D16]" />
-            <span>{formattedFullDate}</span>
-          </p>
+      {/* KPI Strip exact maquette */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div className="stat-tile">
+          <span className="stat-label">Terrains</span>
+          <span className="stat-value tabular-nums">{session.courts}</span>
         </div>
-      </section>
-
-      {/* KPI Strip */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5">
-        <div className="card-club p-4 rounded-2xl flex flex-col items-center text-center">
-          <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Terrains Ouverts</span>
-          <span className="font-display text-4xl font-extrabold text-[#0E223D] tabular-nums leading-none">{session.courts}</span>
+        <div className="stat-tile">
+          <span className="stat-label">Places</span>
+          <span className="stat-value tabular-nums">{totalPlaces}</span>
         </div>
-        <div className="card-club p-4 rounded-2xl flex flex-col items-center text-center">
-          <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Places Totales</span>
-          <span className="font-display text-4xl font-extrabold text-[#1467A3] tabular-nums leading-none">{totalPlaces}</span>
-        </div>
-        <div className="bg-[#FFF1E6] border border-[#FED7BA] p-4 rounded-2xl flex flex-col items-center text-center">
-          <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#D95B09] mb-1">Inscrits</span>
-          <span className="font-display text-4xl font-extrabold text-[#D95B09] tabular-nums leading-none">{registeredCount}</span>
+        <div className="stat-tile">
+          <span className="stat-label">Inscrits</span>
+          <span className="stat-value tabular-nums" style={{ color: 'var(--pala-600)' }}>{registeredCount}</span>
         </div>
         {totalPlaces > 0 && (
-          <div className={`${placesLeft > 0 ? 'bg-[#E6F7F0] border-emerald-200 text-[#0E8F5B]' : 'bg-[#FEECEB] border-red-200 text-[#DC2626]'} p-4 rounded-2xl border flex flex-col items-center text-center`}>
-            <span className="text-[11px] font-extrabold uppercase tracking-wider mb-1">
-              {placesLeft > 0 ? 'Places Dispos' : 'Remplaçants'}
-            </span>
-            <span className="font-display text-4xl font-extrabold tabular-nums leading-none">
+          <div className="stat-tile">
+            <span className="stat-label">{placesLeft > 0 ? 'Places dispos' : 'Remplaçants'}</span>
+            <span className="stat-value tabular-nums" style={{ color: placesLeft > 0 ? 'var(--win-600)' : 'var(--loss-600)' }}>
               {placesLeft > 0 ? placesLeft : waitlistCount}
             </span>
           </div>

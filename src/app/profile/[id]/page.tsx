@@ -178,8 +178,8 @@ export default async function PlayerProfilePage({ params }: { params: Promise<{ 
   const drawRate = totalMatchesPlayed > 0 ? Math.round((draws / totalMatchesPlayed) * 100) : 0;
   const lossRate = totalMatchesPlayed > 0 ? Math.max(0, 100 - winRate - drawRate) : 0;
 
-  // Donut SVG geometry (r = 36, circumference = 2 * PI * 36 ≈ 226.19)
-  const donutCircumference = 2 * Math.PI * 36;
+  // Donut SVG geometry (r = 44, circumference = 2 * PI * 44 ≈ 276.46 — exact maquette)
+  const donutCircumference = 2 * Math.PI * 44;
   const winArc = totalMatchesPlayed > 0 ? (wins / totalMatchesPlayed) * donutCircumference : 0;
   const drawArc = totalMatchesPlayed > 0 ? (draws / totalMatchesPlayed) * donutCircumference : 0;
   const lossArc = totalMatchesPlayed > 0 ? (losses / totalMatchesPlayed) * donutCircumference : 0;
@@ -473,284 +473,279 @@ export default async function PlayerProfilePage({ params }: { params: Promise<{ 
   const nemesis = nemeses[0];
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6 pb-20">
+    <div className="max-w-4xl mx-auto flex flex-col gap-[18px] pb-20">
       <BackButton />
 
-      {/* Profile Hero Banner */}
-      <section className="hero-court-banner rounded-3xl p-6 sm:p-7 text-white shadow-lg">
-        <div className="relative z-10 flex flex-col sm:flex-row items-center sm:items-start gap-6">
-          <div className="relative shrink-0">
-            <UserAvatar
-              avatarUrl={player.avatarUrl}
-              name={player.name}
-              nickname={player.nickname}
-              className="w-24 h-24 text-4xl font-extrabold border-4 border-white/25 shadow-xl"
-              fallbackClassName="bg-[#16335A] text-white"
-            />
-            {(player.id === currentUser.id || ['PRESIDENT', 'ORGA', 'TRESORIER'].includes(currentUser.role)) && (
-              <AvatarCameraBadge
-                targetUserId={player.id}
-                currentAvatarUrl={player.avatarUrl}
-                playerName={player.nickname || player.name}
+      {/* CARTE PROFIL UNIFIÉE EXACT MAQUETTE */}
+      <section className="session-hero-card">
+        <div className="hero-court-banner p-6 text-white flex flex-wrap items-center justify-between gap-4">
+          <div className="relative z-10 flex items-center gap-4">
+            <div className="relative shrink-0">
+              <UserAvatar
+                avatarUrl={player.avatarUrl}
+                name={player.name}
+                nickname={player.nickname}
+                className="w-[68px] h-[68px] text-2xl font-extrabold border-2 border-white/25 shadow-md"
+                fallbackClassName="bg-gradient-to-br from-[#D95B09] to-[#E5A410] text-white"
               />
-            )}
-          </div>
+              {(player.id === currentUser.id || ['PRESIDENT', 'ORGA', 'TRESORIER'].includes(currentUser.role)) && (
+                <AvatarCameraBadge
+                  targetUserId={player.id}
+                  currentAvatarUrl={player.avatarUrl}
+                  playerName={player.nickname || player.name}
+                />
+              )}
+            </div>
 
-          <div className="flex-1 text-center sm:text-left">
-            <div className="flex items-center justify-center sm:justify-start gap-2 flex-wrap">
-              {(player.stars || 0) > 0 && (
-                <span className="inline-flex items-center gap-0.5 text-[#E5A410]">
-                  {Array.from({ length: player.stars }).map((_, sIdx) => (
-                    <Star key={sIdx} size={18} className="fill-[#E5A410] text-[#E5A410]" />
-                  ))}
+            <div>
+              {player.role !== 'JOUEUR' && (
+                <span className="pro-badge pro-badge-tournoi mb-1.5">
+                  {player.role === 'ORGA' ? 'VICE-PRÉSIDENT' : player.role}
                 </span>
               )}
-              <h1 className="font-display text-3xl sm:text-4xl font-extrabold uppercase tracking-wide text-white leading-none">
-                {player.name}
-              </h1>
-            </div>
-            {player.nickname && (
-              <p className="text-base sm:text-lg text-[#C3E1F7] font-semibold mt-1">
-                &laquo; {player.nickname} &raquo;
-              </p>
-            )}
-
-            <div className="flex flex-wrap justify-center sm:justify-start gap-2 mt-4">
-              <span className="bg-[#F06D16] text-white font-extrabold px-3 py-1 rounded-full text-xs shadow-xs inline-flex items-center gap-1 tabular-nums">
-                {totalSessions} Sessions <span className="text-[11px] font-medium opacity-90">({latestSeasonName.replace(/^Saison\s+/i, '')})</span>
-              </span>
-              <span className="bg-white/15 border border-white/20 text-white font-extrabold px-3 py-1 rounded-full text-xs inline-flex items-center gap-1.5 tabular-nums">
-                <span>Actuelle : {(player.averagePoints || 0).toFixed(2).replace('.', ',')} pts</span>
-                {(totalSessions < 4 && ghostAverage > 0) && (
-                  <span title="Bouclier de classement actif (Moyenne lissée avec la saison précédente)" className="cursor-help text-[#FDE5A0] inline-flex">
-                    <Shield size={13} />
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <h1 className="font-display text-[30px] sm:text-[32px] font-extrabold uppercase tracking-[0.03em] leading-none text-white">
+                  {(player.nickname || player.name).toUpperCase()}
+                </h1>
+                {(player.stars || 0) > 0 && (
+                  <span className="inline-flex items-center gap-0.5 text-[#E5A410]">
+                    {Array.from({ length: player.stars }).map((_, sIdx) => (
+                      <Star key={sIdx} size={16} className="fill-[#E5A410] text-[#E5A410]" />
+                    ))}
                   </span>
                 )}
-              </span>
-              {Array.from(cleanHist.entries()).map(([season, pts]) => (
-                <span
-                  key={season}
-                  className="bg-white/10 border border-white/15 text-slate-200 font-bold px-3 py-1 rounded-full text-xs inline-flex items-center gap-1.5 tabular-nums"
-                  title={`Ancienne moyenne enregistrée pour ${season}`}
-                >
-                  <History size={12} className="text-[#C3E1F7]" />
-                  <span>{season} : {pts.toFixed(2).replace('.', ',')} pts</span>
-                </span>
-              ))}
-              <span className="bg-white/10 border border-white/15 text-[#C3E1F7] font-bold px-3 py-1 rounded-full text-xs inline-flex items-center gap-1.5">
-                <Calendar size={12} />
-                <span>Membre depuis {new Date(player.createdAt).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}</span>
-              </span>
+              </div>
+              <div className="text-[13px] text-white/80 mt-0.5">
+                {player.name} · Membre depuis {new Date(player.createdAt).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}
+              </div>
 
-              {(player.yellowCards || 0) > 0 && (
-                <span className="bg-[#FEF7E0] text-[#92400E] font-extrabold px-3 py-1 rounded-full text-xs border border-[#FDE5A0] inline-flex items-center gap-1.5 tabular-nums">
-                  <span className="w-2.5 h-3.5 rounded-[2px] bg-[#E5A410] border border-[#B45309] inline-block" />
-                  {player.yellowCards} {player.yellowCards > 1 ? 'cartons jaunes' : 'carton jaune'}
+              <div className="flex flex-wrap gap-1.5 mt-2.5">
+                <span className="pro-badge tabular-nums" style={{ background: 'rgba(255,255,255,0.12)', color: '#fff', border: '1px solid rgba(255,255,255,0.18)' }}>
+                  Actuelle : {(player.averagePoints || 0).toFixed(2).replace('.', ',')} pts
+                  {(totalSessions < 4 && ghostAverage > 0) && (
+                    <span title="Bouclier de classement actif (Moyenne lissée avec la saison précédente)" className="cursor-help text-[#FDE5A0] inline-flex ml-1">
+                      <Shield size={12} />
+                    </span>
+                  )}
                 </span>
+                {Array.from(cleanHist.entries()).map(([season, pts]) => (
+                  <span
+                    key={season}
+                    className="pro-badge tabular-nums"
+                    style={{ background: 'rgba(255,255,255,0.08)', color: 'rgba(255,255,255,0.85)', border: '1px solid rgba(255,255,255,0.14)' }}
+                    title={`Ancienne moyenne enregistrée pour ${season}`}
+                  >
+                    {season} : {pts.toFixed(2).replace('.', ',')} pts
+                  </span>
+                ))}
+                {(player.yellowCards || 0) > 0 && (
+                  <span className="pro-badge tabular-nums" style={{ background: 'rgba(250,204,21,0.22)', color: '#FEF08A', border: '1px solid rgba(250,204,21,0.45)' }}>
+                    <span className="w-[8px] h-[11px] rounded-[2px] bg-[#FACC15] inline-block" />
+                    {player.yellowCards} {player.yellowCards > 1 ? 'cartons jaunes' : 'carton jaune'}
+                  </span>
+                )}
+                {(player.redCards || 0) > 0 && (
+                  <span className="pro-badge tabular-nums" style={{ background: 'rgba(220,38,38,0.28)', color: '#FECACA', border: '1px solid rgba(248,113,113,0.5)' }}>
+                    <span className="w-[8px] h-[11px] rounded-[2px] bg-[#EF4444] inline-block" />
+                    {player.redCards} {player.redCards > 1 ? 'cartons rouges' : 'carton rouge'}
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className="relative z-10 text-right">
+            <div className="text-[11px] font-extrabold tracking-[0.08em] uppercase text-[#93D5FF]">
+              TAUX DE VICTOIRE <span className="text-[10px] opacity-80 normal-case font-semibold">- {latestSeasonName}</span>
+            </div>
+            <div className="font-display tabular-nums text-[44px] font-extrabold leading-none mt-1">
+              {winRate}%
+            </div>
+          </div>
+        </div>
+
+        {/* Corps de la carte profil (Camembert + Meilleure Poule + Sessions + Partenaire/Bête Noire + Courbes) */}
+        <div className="p-5 sm:p-[22px] flex flex-col gap-[18px]">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            {/* Camembert Bilan matchs */}
+            <div className="flex flex-col gap-2">
+              <div className="text-[11.5px] font-extrabold uppercase tracking-[0.08em] text-[#7F91AA] tabular-nums">
+                Bilan matchs ({totalMatchesPlayed} joués · {totalGamesWon} jeux)
+              </div>
+              <div className="flex items-center gap-4 bg-[#F8FAFC] border border-[#E2E8F0] rounded-[16px] p-3.5 sm:px-4 flex-1">
+                <div className="relative w-[108px] h-[108px] shrink-0">
+                  <svg viewBox="0 0 120 120" className="w-[108px] h-[108px] -rotate-90">
+                    <circle cx="60" cy="60" r="44" fill="none" stroke="#E2E8F0" strokeWidth="18" />
+                    {totalMatchesPlayed > 0 && (
+                      <>
+                        {winArc > 0 && (
+                          <circle cx="60" cy="60" r="44" fill="none" stroke="#0E8F5B" strokeWidth="18" strokeDasharray={`${winArc} ${donutCircumference}`} strokeDashoffset={0} />
+                        )}
+                        {drawArc > 0 && (
+                          <circle cx="60" cy="60" r="44" fill="none" stroke="#E5A410" strokeWidth="18" strokeDasharray={`${drawArc} ${donutCircumference}`} strokeDashoffset={-winArc} />
+                        )}
+                        {lossArc > 0 && (
+                          <circle cx="60" cy="60" r="44" fill="none" stroke="#DC2626" strokeWidth="18" strokeDasharray={`${lossArc} ${donutCircumference}`} strokeDashoffset={-(winArc + drawArc)} />
+                        )}
+                      </>
+                    )}
+                  </svg>
+                  <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+                    <span className="font-display tabular-nums text-[24px] font-extrabold text-[#0E223D] leading-none">{winRate}%</span>
+                    <span className="text-[9.5px] font-bold uppercase text-[#7F91AA] mt-0.5">Victoires</span>
+                  </div>
+                </div>
+
+                <div className="flex-1 flex flex-col gap-2 text-[12.5px] tabular-nums">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 font-bold text-[#0E223D]">
+                      <span className="w-2.5 h-2.5 rounded-[3px] bg-[#0E8F5B] inline-block" />Victoires
+                    </span>
+                    <span className="font-extrabold text-[#0E8F5B]">{wins} · {winRate}%</span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 font-bold text-[#0E223D]">
+                      <span className="w-2.5 h-2.5 rounded-[3px] bg-[#E5A410] inline-block" />Nuls
+                    </span>
+                    <span className="font-extrabold text-[#B47B05]">{draws} · {drawRate}%</span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 font-bold text-[#0E223D]">
+                      <span className="w-2.5 h-2.5 rounded-[3px] bg-[#DC2626] inline-block" />Défaites
+                    </span>
+                    <span className="font-extrabold text-[#DC2626]">{losses} · {lossRate}%</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Meilleure Poule + Sessions jouées */}
+            <div className="grid grid-cols-2 gap-3">
+              <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-[16px] p-4 flex flex-col justify-center items-center text-center">
+                <span className="text-[10.5px] font-extrabold uppercase tracking-[0.06em] text-[#7F91AA]">Meilleure Poule</span>
+                <span className="text-[10px] text-[#7F91AA] mb-1">{latestSeasonName}</span>
+                {bestPoolReached !== Infinity ? (
+                  <>
+                    <span className="font-display tabular-nums text-[42px] font-extrabold text-[#1467A3] leading-none">#{bestPoolReached}</span>
+                    <span className="text-[11px] text-[#4E607A] mt-1">Niveau max atteint</span>
+                  </>
+                ) : (
+                  <span className="text-slate-300 font-bold text-2xl">N/A</span>
+                )}
+              </div>
+
+              <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-[16px] p-4 flex flex-col justify-center items-center text-center">
+                <span className="text-[10.5px] font-extrabold uppercase tracking-[0.06em] text-[#7F91AA]">Sessions jouées</span>
+                <span className="text-[10px] text-[#7F91AA] mb-1">{latestSeasonName}</span>
+                <span className="font-display tabular-nums text-[42px] font-extrabold text-[#0E223D] leading-none">{totalSessions}</span>
+                <span className="text-[11px] text-[#4E607A] mt-1 tabular-nums">{player.tops} TOP · {player.flops} FLOP</span>
+              </div>
+            </div>
+          </div>
+
+          {/* MEILLEUR PARTENAIRE & LA BÊTE NOIRE */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            <div
+              className="rounded-[18px] p-[18px] border flex items-center justify-between gap-3.5"
+              style={{ background: 'linear-gradient(135deg, #F2FBF7 0%, #E6F7F0 100%)', borderColor: '#BCE9D6' }}
+            >
+              <div>
+                <div className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#0E8F5B] flex items-center gap-1.5">
+                  <Handshake size={14} />
+                  Meilleur Partenaire
+                </div>
+                {bestTeammate ? (
+                  <>
+                    <Link href={`/profile/${bestTeammate.user.id}`} className="font-display text-[30px] font-extrabold text-[#0A5C3B] hover:underline leading-[1.1] mt-1 block uppercase">
+                      {bestTeammate.user.nickname || bestTeammate.user.name}
+                    </Link>
+                    <div className="text-[13px] font-bold text-[#147850] mt-0.5 tabular-nums">
+                      {bestTeammate.winsTogether} {bestTeammate.winsTogether > 1 ? 'victoires remportées' : 'victoire remportée'} ensemble
+                    </div>
+                    <div className="text-[11px] font-semibold text-[#1E9665] mt-0.5 tabular-nums">
+                      {bestTeammate.matchesPlayed} {bestTeammate.matchesPlayed > 1 ? 'matchs joués' : 'match joué'} en équipe
+                    </div>
+                  </>
+                ) : (
+                  <div className="text-slate-500 text-sm italic mt-2">Pas encore assez de matchs joués.</div>
+                )}
+              </div>
+              {bestTeammate && (
+                <UserAvatar
+                  avatarUrl={bestTeammate.user.avatarUrl}
+                  name={bestTeammate.user.name}
+                  nickname={bestTeammate.user.nickname}
+                  className="w-[52px] h-[52px] text-base shrink-0"
+                  fallbackClassName="bg-[#0E8F5B] text-white"
+                />
               )}
-              {(player.redCards || 0) > 0 && (
-                <span className="bg-[#FEECEB] text-[#DC2626] font-extrabold px-3 py-1 rounded-full text-xs border border-red-200 inline-flex items-center gap-1.5 tabular-nums">
-                  <span className="w-2.5 h-3.5 rounded-[2px] bg-[#DC2626] border border-red-800 inline-block" />
-                  {player.redCards} {player.redCards > 1 ? 'cartons rouges' : 'carton rouge'}
-                </span>
+            </div>
+
+            <div
+              className="rounded-[18px] p-[18px] border flex items-center justify-between gap-3.5"
+              style={{ background: 'linear-gradient(135deg, #FFF7F7 0%, #FEECEB 100%)', borderColor: '#FECACA' }}
+            >
+              <div>
+                <div className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#DC2626] flex items-center gap-1.5">
+                  <Swords size={14} />
+                  La Bête Noire
+                </div>
+                {nemesis ? (
+                  <>
+                    <Link href={`/profile/${nemesis.user.id}`} className="font-display text-[30px] font-extrabold text-[#991B1B] hover:underline leading-[1.1] mt-1 block uppercase">
+                      {nemesis.user.nickname || nemesis.user.name}
+                    </Link>
+                    <div className="text-[13px] font-bold text-[#B91C1C] mt-0.5 tabular-nums">
+                      {nemesis.lossesAgainst} {nemesis.lossesAgainst > 1 ? 'défaites' : 'défaite'} en face à face
+                    </div>
+                    <div className="text-[11px] font-semibold text-[#DC2626] mt-0.5 tabular-nums">
+                      Joué contre {nemesis.matchesAgainst} fois
+                    </div>
+                  </>
+                ) : (
+                  <div className="text-slate-500 text-sm italic mt-2">Aucun adversaire imbattable pour le moment !</div>
+                )}
+              </div>
+              {nemesis && (
+                <UserAvatar
+                  avatarUrl={nemesis.user.avatarUrl}
+                  name={nemesis.user.name}
+                  nickname={nemesis.user.nickname}
+                  className="w-[52px] h-[52px] text-base shrink-0"
+                  fallbackClassName="bg-[#DC2626] text-white"
+                />
               )}
             </div>
           </div>
+
+          {/* Evolution Charts */}
+          {chartData.length > 0 && (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
+              <PlayerStatsChart data={chartData} />
+              <PlayerRankChart data={rankChartData} />
+            </div>
+          )}
         </div>
       </section>
 
-      {/* KPI Cards + Camembert / Donut */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-        {/* Taux de Victoire + Camembert */}
-        <div className="card-club p-5 sm:p-6 rounded-3xl flex flex-col items-center justify-between text-center gap-3">
-          <h3 className="text-slate-500 font-extrabold text-xs uppercase tracking-wider">
-            TAUX DE VICTOIRE - <span className="text-[10px] font-semibold normal-case tracking-normal text-slate-400">{latestSeasonName}</span>
-          </h3>
-
-          <div className="relative w-28 h-28 flex items-center justify-center">
-            <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90">
-              <circle cx="50" cy="50" r="36" fill="none" stroke="#E2E8F0" strokeWidth="12" />
-              {totalMatchesPlayed > 0 && (
-                <>
-                  {winArc > 0 && (
-                    <circle
-                      cx="50"
-                      cy="50"
-                      r="36"
-                      fill="none"
-                      stroke="#0E8F5B"
-                      strokeWidth="12"
-                      strokeDasharray={`${winArc} ${donutCircumference}`}
-                      strokeDashoffset={0}
-                    />
-                  )}
-                  {drawArc > 0 && (
-                    <circle
-                      cx="50"
-                      cy="50"
-                      r="36"
-                      fill="none"
-                      stroke="#E5A410"
-                      strokeWidth="12"
-                      strokeDasharray={`${drawArc} ${donutCircumference}`}
-                      strokeDashoffset={-winArc}
-                    />
-                  )}
-                  {lossArc > 0 && (
-                    <circle
-                      cx="50"
-                      cy="50"
-                      r="36"
-                      fill="none"
-                      stroke="#DC2626"
-                      strokeWidth="12"
-                      strokeDasharray={`${lossArc} ${donutCircumference}`}
-                      strokeDashoffset={-(winArc + drawArc)}
-                    />
-                  )}
-                </>
-              )}
-            </svg>
-            <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <span className="font-display text-3xl font-extrabold text-[#0E223D] tabular-nums leading-none">
-                {winRate}%
-              </span>
-              <span className="text-[10px] font-bold text-slate-400 uppercase mt-0.5">Victoires</span>
-            </div>
+      {/* Archives du joueur */}
+      <section className="pro-card p-5 sm:p-[22px] flex flex-col gap-3">
+        <div className="flex justify-between items-center gap-2.5 flex-wrap">
+          <div>
+            <div className="section-eyebrow">Historique individuel</div>
+            <h2 className="font-display text-[26px] font-extrabold text-[#0E223D] uppercase leading-tight">
+              Archives du joueur
+            </h2>
           </div>
-
-          <div className="flex items-center justify-center gap-3 text-[11px] font-extrabold tabular-nums">
-            <span className="inline-flex items-center gap-1 text-[#0E8F5B]">
-              <span className="w-2 h-2 rounded-full bg-[#0E8F5B]" />
-              {wins}V ({winRate}%)
-            </span>
-            <span className="inline-flex items-center gap-1 text-[#B45309]">
-              <span className="w-2 h-2 rounded-full bg-[#E5A410]" />
-              {draws}N ({drawRate}%)
-            </span>
-            <span className="inline-flex items-center gap-1 text-[#DC2626]">
-              <span className="w-2 h-2 rounded-full bg-[#DC2626]" />
-              {losses}D ({lossRate}%)
-            </span>
-          </div>
+          <span className="pro-badge pro-badge-neutral tabular-nums">
+            {poolPlayers.length} session{poolPlayers.length > 1 ? 's' : ''} enregistrée{poolPlayers.length > 1 ? 's' : ''}
+          </span>
         </div>
 
-        {/* Meilleure Poule */}
-        <div className="card-club p-5 sm:p-6 rounded-3xl flex flex-col items-center justify-center text-center gap-2">
-          <div className="w-10 h-10 rounded-xl bg-[#E6F3FC] text-[#1467A3] flex items-center justify-center mb-1">
-            <Trophy size={20} />
-          </div>
-          <h3 className="text-slate-500 font-extrabold text-xs uppercase tracking-wider">
-            MEILLEURE POULE - <span className="text-[10px] font-semibold normal-case tracking-normal text-slate-400">{latestSeasonName}</span>
-          </h3>
-          {bestPoolReached !== Infinity ? (
-            <>
-              <div className="font-display text-5xl font-extrabold text-[#1467A3] tabular-nums leading-none mt-1">
-                #{bestPoolReached}
-              </div>
-              <p className="text-xs text-slate-500 font-medium">Niveau le plus élevé atteint</p>
-            </>
-          ) : (
-            <span className="text-slate-300 font-bold text-2xl">N/A</span>
-          )}
-        </div>
-
-        {/* Matchs Joués */}
-        <div className="card-club p-5 sm:p-6 rounded-3xl flex flex-col items-center justify-center text-center gap-2">
-          <div className="w-10 h-10 rounded-xl bg-[#FFF1E6] text-[#D95B09] flex items-center justify-center mb-1">
-            <Activity size={20} />
-          </div>
-          <h3 className="text-slate-500 font-extrabold text-xs uppercase tracking-wider">
-            MATCHS JOUÉS - <span className="text-[10px] font-semibold normal-case tracking-normal text-slate-400">{latestSeasonName}</span>
-          </h3>
-          <div className="font-display text-5xl font-extrabold text-[#0E223D] tabular-nums leading-none mt-1">
-            {totalMatchesPlayed}
-          </div>
-          <p className="text-xs text-slate-500 font-medium tabular-nums">{totalGamesWon} jeux marqués</p>
-        </div>
-      </div>
-
-      {/* Best Teammate & Nemesis */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <div className="bg-[#E6F7F0] p-6 rounded-3xl border border-emerald-200 relative overflow-hidden">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="font-display text-xl font-extrabold uppercase tracking-wide text-[#0E8F5B]">
-              Meilleur Partenaire
-            </h3>
-            <div className="w-10 h-10 rounded-xl bg-white border border-emerald-200 text-[#0E8F5B] flex items-center justify-center">
-              <Handshake size={20} />
-            </div>
-          </div>
-          {bestTeammate ? (
-            <div>
-              <Link href={`/profile/${bestTeammate.user.id}`} className="font-display text-3xl font-extrabold text-[#0E223D] hover:text-[#0E8F5B] transition-colors">
-                {bestTeammate.user.nickname || bestTeammate.user.name}
-              </Link>
-              <p className="text-emerald-900 font-medium text-sm mt-2">
-                <strong className="text-[#0E8F5B] font-extrabold tabular-nums">
-                  {bestTeammate.winsTogether} {bestTeammate.winsTogether > 1 ? 'victoires' : 'victoire'}
-                </strong>{' '}
-                {bestTeammate.winsTogether > 1 ? 'remportées' : 'remportée'} ensemble !
-              </p>
-              <p className="text-[11px] text-[#0E8F5B]/80 mt-1 uppercase tracking-wider font-extrabold tabular-nums">
-                Joué {bestTeammate.matchesPlayed} {bestTeammate.matchesPlayed > 1 ? 'matchs' : 'match'} en équipe
-              </p>
-            </div>
-          ) : (
-            <div className="text-slate-500 text-sm italic">Pas encore assez de matchs joués.</div>
-          )}
-        </div>
-
-        <div className="bg-[#FEECEB] p-6 rounded-3xl border border-red-200 relative overflow-hidden">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="font-display text-xl font-extrabold uppercase tracking-wide text-[#DC2626]">
-              La Bête Noire
-            </h3>
-            <div className="w-10 h-10 rounded-xl bg-white border border-red-200 text-[#DC2626] flex items-center justify-center">
-              <Swords size={20} />
-            </div>
-          </div>
-          {nemesis ? (
-            <div>
-              <Link href={`/profile/${nemesis.user.id}`} className="font-display text-3xl font-extrabold text-[#0E223D] hover:text-[#DC2626] transition-colors">
-                {nemesis.user.nickname || nemesis.user.name}
-              </Link>
-              <p className="text-red-900 font-medium text-sm mt-2">
-                <strong className="text-[#DC2626] font-extrabold tabular-nums">
-                  {nemesis.lossesAgainst} {nemesis.lossesAgainst > 1 ? 'défaites' : 'défaite'}
-                </strong>{' '}
-                en face à face.
-              </p>
-              <p className="text-[11px] text-[#DC2626]/80 mt-1 uppercase tracking-wider font-extrabold tabular-nums">
-                Joué contre {nemesis.matchesAgainst} fois
-              </p>
-            </div>
-          ) : (
-            <div className="text-slate-500 text-sm italic">Aucun adversaire imbattable pour le moment !</div>
-          )}
-        </div>
-      </div>
-
-      {/* Evolution Charts */}
-      {chartData.length > 0 && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          <PlayerStatsChart data={chartData} />
-          <PlayerRankChart data={rankChartData} />
-        </div>
-      )}
-
-      {/* Player Archives */}
-      <div className="space-y-4 pt-2">
-        <h2 className="font-display text-2xl font-extrabold uppercase tracking-wide text-[#0E223D] flex items-center gap-2.5">
-          <Archive size={22} className="text-[#1467A3]" />
-          <span>Archives du joueur</span>
-        </h2>
         {poolPlayers.length === 0 ? (
-          <div className="card-club rounded-3xl p-8 text-center text-slate-500 font-medium">
-            Aucune session enregistrée.
-          </div>
+          <p className="text-slate-500 text-center py-6 text-sm font-medium">Aucune session enregistrée.</p>
         ) : (
-          <div className="space-y-3">
+          <div className="flex flex-col gap-2.5">
             {poolPlayers.map(pp => {
               const rawDate = new Date(pp.pool.session.date).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
               const formattedDate = rawDate.charAt(0).toUpperCase() + rawDate.slice(1);
@@ -758,35 +753,33 @@ export default async function PlayerProfilePage({ params }: { params: Promise<{ 
                 <Link
                   href={`/session/${pp.pool.sessionId}/results`}
                   key={pp.poolId}
-                  className="card-club p-4 sm:p-5 rounded-2xl flex items-center justify-between gap-4 hover:border-[#C3E1F7] hover:shadow-md transition-all group"
+                  className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-[16px] border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-white hover:border-[#C3E1F7] transition-all no-underline"
                 >
-                  <div className="flex items-center gap-4 min-w-0">
-                    <div className="bg-[#0E223D] text-white font-display font-extrabold text-xl px-4 py-2.5 rounded-xl shrink-0 tabular-nums">
-                      Poule #{pp.pool.level}
+                  <div className="flex items-center gap-3.5 min-w-0">
+                    <div className="font-display bg-[#0E223D] text-white text-[20px] font-extrabold px-3.5 py-2 rounded-[12px] min-w-[86px] text-center tabular-nums shrink-0">
+                      POULE #{pp.pool.level}
                     </div>
                     <div className="min-w-0">
-                      <div className="font-extrabold text-[#0E223D] text-sm sm:text-base truncate">
-                        {formattedDate}
+                      <div className="text-[14.5px] font-extrabold text-[#0E223D] flex items-center gap-2 flex-wrap">
+                        <span>{formattedDate}</span>
+                        {pp.pool.session.isTournament && (
+                          <span className="pro-badge pro-badge-court" style={{ fontSize: '10px', padding: '2px 7px' }}>
+                            Tournoi
+                          </span>
+                        )}
                       </div>
-                      <div className="text-xs text-slate-500 font-semibold flex items-center gap-2 mt-0.5 tabular-nums">
-                        <span>Place {pp.seed}</span>
-                        <span>·</span>
-                        <span className="inline-flex items-center gap-1">
-                          <LayoutGrid size={12} className="text-[#1467A3]" />
-                          Court n° {pp.pool.courtNumber}
-                        </span>
+                      <div className="text-[12px] text-[#4E607A] mt-0.5 tabular-nums">
+                        Place #{pp.seed} · Court n° {pp.pool.courtNumber}
                       </div>
                     </div>
                   </div>
-                  <div className="w-9 h-9 rounded-xl bg-[#F3F6FA] group-hover:bg-[#D95B09] text-slate-500 group-hover:text-white flex items-center justify-center transition-colors shrink-0">
-                    <ArrowRight size={17} />
-                  </div>
+                  <ArrowRight size={17} className="text-[#D95B09] shrink-0" />
                 </Link>
               );
             })}
           </div>
         )}
-      </div>
+      </section>
     </div>
   );
 }

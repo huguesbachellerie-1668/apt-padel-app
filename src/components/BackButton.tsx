@@ -19,7 +19,7 @@ export default function BackButton({ fallback = '/' }: { fallback?: string }) {
     <button
       type="button"
       onClick={handleBack}
-      className="mb-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 hover:border-slate-300 text-xs font-bold text-[#4E607A] hover:text-[#0E223D] shadow-2xs transition-all cursor-pointer"
+      className="pro-btn pro-btn-outline pro-btn-sm mb-3"
     >
       <ArrowLeft size={14} strokeWidth={2.4} />
       <span>Retour</span>

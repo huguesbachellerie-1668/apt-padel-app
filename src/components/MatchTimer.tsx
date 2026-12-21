@@ -149,58 +149,61 @@ export default function MatchTimer({ initialMinutes }: { initialMinutes: number 
   };
 
   return (
-    <div className="hero-court-banner border border-[#1F4577] p-5 sm:p-6 rounded-3xl flex flex-col sm:flex-row items-center justify-between gap-5 shadow-lg">
-      <div className="relative z-10 flex flex-col text-center sm:text-left">
-        <div className="text-slate-300 font-bold tracking-widest uppercase text-[11px] mb-1 flex justify-center sm:justify-start items-center gap-2">
-          <Timer size={14} className="text-[#F06D16]" />
-          <span>Chronomètre match</span>
+    <div
+      className="rounded-[20px] px-5 py-4 flex flex-wrap items-center justify-between gap-3.5 text-white"
+      style={{ background: 'linear-gradient(135deg, #0E223D, #173661)' }}
+    >
+      <div>
+        <div className="flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.1em] text-[#93D5FF]">
+          <span>Chronomètre officiel</span>
           <button
             type="button"
             onClick={() => { initAudio(); setTimeout(playBeep, 100); }}
-            className="ml-1 inline-flex items-center gap-1 text-[11px] bg-white/10 hover:bg-white/20 border border-white/15 px-2.5 py-0.5 rounded-full text-slate-200 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1 text-[10px] bg-white/10 hover:bg-white/20 border border-white/15 px-2 py-0.5 rounded-full text-white/80 cursor-pointer"
             title="Tester le volume"
           >
-            <Bell size={11} />
+            <Bell size={10} />
             <span>Test bip</span>
           </button>
         </div>
         <div
-          className={`font-display font-extrabold tracking-tight tabular-nums leading-none transition-colors ${
-            timeLeft === 0 ? 'text-red-400 animate-pulse text-7xl' : 'text-white text-6xl sm:text-7xl'
+          className={`font-display font-extrabold leading-none tracking-[0.04em] tabular-nums mt-1 ${
+            timeLeft === 0 ? 'text-red-400 animate-pulse text-[52px]' : 'text-white text-[46px]'
           }`}
         >
           {formatTime(timeLeft)}
         </div>
       </div>
 
-      <div className="flex items-center gap-2.5 relative z-10 w-full sm:w-auto">
+      <div className="flex items-center gap-2">
         {!isRunning ? (
           <button
             type="button"
             onClick={toggleStartPause}
-            className="flex-1 sm:flex-none bg-[#0E8F5B] hover:bg-[#0B7349] text-white font-extrabold px-6 py-3.5 rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
+            className="pro-btn pro-btn-primary pro-btn-sm cursor-pointer"
           >
-            <Play size={18} className="fill-current" />
-            <span>Lancer</span>
+            <Play size={14} className="fill-current" />
+            <span>Démarrer</span>
           </button>
         ) : (
           <button
             type="button"
             onClick={toggleStartPause}
-            className="flex-1 sm:flex-none bg-[#F06D16] hover:bg-[#D95B09] text-white font-extrabold px-6 py-3.5 rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
+            className="pro-btn pro-btn-primary pro-btn-sm cursor-pointer"
           >
-            <Pause size={18} className="fill-current" />
+            <Pause size={14} className="fill-current" />
             <span>Pause</span>
           </button>
         )}
         <button
           type="button"
           onClick={stopTimer}
-          className="bg-white/10 hover:bg-red-600/80 text-white border border-white/15 font-extrabold px-5 py-3.5 rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer"
+          className="pro-btn pro-btn-sm cursor-pointer"
+          style={{ background: 'rgba(255,255,255,0.1)', color: '#fff', border: '1px solid rgba(255,255,255,0.2)' }}
           title="Réinitialiser"
         >
-          <RotateCcw size={18} />
-          <span>Reset</span>
+          <RotateCcw size={14} />
+          <span>Réinitialiser</span>
         </button>
       </div>
     </div>
