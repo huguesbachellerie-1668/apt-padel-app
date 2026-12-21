@@ -3,15 +3,14 @@ import { redirect } from "next/navigation";
 import prisma from "@/lib/prisma";
 import StatsCard from "@/components/dashboard/StatsCard";
 import SessionCard from "@/components/dashboard/SessionCard";
-import { Moon, AlertTriangle } from 'lucide-react';
+import { Moon, AlertTriangle, ShieldCheck } from 'lucide-react';
 
 export default async function Dashboard() {
   const user = await getSessionUser();
   if (!user) redirect("/login");
 
   // Fetch independent global data in parallel
-  // AND the new rank query using $queryRaw
-  const [rankResult, globalSettings, activeSessions] = await Promise.all([
+  const [rankResult, totalRankedPlayers, activeSeason, globalSettings, activeSessions] = await Promise.all([
     prisma.$queryRaw<[{ rank: bigint }]>`
       WITH RankedUsers AS (
         SELECT id, RANK() OVER (ORDER BY "averagePoints" DESC) as rank
@@ -20,6 +19,8 @@ export default async function Dashboard() {
       )
       SELECT rank FROM RankedUsers WHERE id = ${user.id};
     `,
+    prisma.user.count({ where: { totalMatches: { gt: 0 } } }),
+    prisma.season.findFirst({ where: { isActive: true }, select: { name: true } }),
     prisma.settings.findUnique({ where: { id: 'global' } }),
     prisma.session.findMany({
       where: { status: { in: ['PREVUE', 'INSCRIPTIONS_OUVERTES', 'POULES_GENEREES', 'POULES_EN_ATTENTE'] } },
@@ -51,10 +52,16 @@ export default async function Dashboard() {
     }),
     prisma.poolPlayer.findMany({
       where: { userId: user.id, pool: { sessionId: { in: sessionIds } } },
-      include: { 
+      include: {
         pool: {
-          include: { courtReservation: { include: { club: true } } }
-        } 
+          include: {
+            courtReservation: { include: { club: true } },
+            players: {
+              include: { user: true },
+              orderBy: { seed: 'asc' }
+            }
+          }
+        }
       }
     })
   ]);
@@ -104,11 +111,16 @@ export default async function Dashboard() {
   });
 
   return (
-    <div className="space-y-6">
-      <StatsCard user={user} rank={rank} />
+    <div className="space-y-6 pb-6">
+      <StatsCard
+        user={user}
+        rank={rank}
+        totalRankedPlayers={totalRankedPlayers}
+        activeSeasonName={activeSeason?.name}
+      />
 
       {sessionsData.length > 0 ? (
-        <div className="space-y-12 pb-6">
+        <div className="space-y-8">
           {sessionsData.map((data, index) => (
             <SessionCard
               key={data.session.id}
@@ -124,46 +136,64 @@ export default async function Dashboard() {
           ))}
         </div>
       ) : (
-        <section className="card-club p-12 rounded-3xl text-center">
+        <section className="card-club p-10 sm:p-12 rounded-3xl text-center">
           <div className="mb-4 flex justify-center">
-             <Moon size={48} className="text-slate-300" />
+            <div className="w-16 h-16 rounded-2xl bg-[#E6F3FC] border border-[#C3E1F7] flex items-center justify-center">
+              <Moon size={32} className="text-[#1467A3]" />
+            </div>
           </div>
-          <p className="text-slate-500 font-bold text-lg">Aucune session n'est planifiée par le Board pour le moment.</p>
+          <h3 className="font-display text-2xl font-extrabold uppercase text-[#0E223D] mb-1">
+            Aucune session planifiée
+          </h3>
+          <p className="text-slate-500 font-medium text-sm max-w-md mx-auto">
+            Le Board n&apos;a pas encore ouvert de nouvelle session. Revenez bientôt !
+          </p>
         </section>
       )}
-      
-      {/* Quick stats / info */}
-      <section className="card-club rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4 mt-6">
-         <div className="flex items-center gap-4">
-           <div className={`flex border shadow-sm rounded-full w-12 h-12 items-center justify-center shrink-0 ${user.redCards > 0 ? 'bg-red-50 border-red-200' : 'bg-yellow-50 border-yellow-200'}`}>
-              <AlertTriangle size={24} className={user.redCards > 0 ? 'text-red-600' : 'text-yellow-600'} />
-           </div>
-           <div>
-              <h3 className="text-slate-800 font-bold">Cartons</h3>
-              <p className="text-slate-500 text-sm">
-                {user.yellowCards} {user.yellowCards > 1 ? 'cartons jaunes' : 'carton jaune'} · {user.redCards} {user.redCards > 1 ? 'cartons rouges' : 'carton rouge'}
-              </p>
-           </div>
-         </div>
-         <div className="flex items-center gap-2">
-           {user.yellowCards > 0 && (
-             <span className="inline-flex items-center gap-1.5 bg-yellow-100 text-yellow-800 border border-yellow-300 px-3 py-1 rounded-full text-xs font-black">
-               <span className="w-2.5 h-3.5 rounded-[2px] bg-yellow-400 border border-yellow-600 inline-block" />
-               {user.yellowCards} {user.yellowCards > 1 ? 'Jaunes' : 'Jaune'}
-             </span>
-           )}
-           {user.redCards > 0 && (
-             <span className="inline-flex items-center gap-1.5 bg-red-100 text-red-700 border border-red-300 px-3 py-1 rounded-full text-xs font-black">
-               <span className="w-2.5 h-3.5 rounded-[2px] bg-red-600 border border-red-800 inline-block" />
-               {user.redCards} {user.redCards > 1 ? 'Rouges' : 'Rouge'}
-             </span>
-           )}
-           {user.yellowCards === 0 && user.redCards === 0 && (
-             <span className="inline-flex items-center bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 rounded-full text-xs font-bold">
-               Fair-play
-             </span>
-           )}
-         </div>
+
+      {/* Discipline / Cartons */}
+      <section className="card-club rounded-3xl p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-4">
+          <div className={`flex border rounded-2xl w-12 h-12 items-center justify-center shrink-0 ${
+            user.redCards > 0
+              ? 'bg-[#FEECEB] border-red-200 text-[#DC2626]'
+              : user.yellowCards > 0
+                ? 'bg-[#FEF7E0] border-[#FDE5A0] text-[#B45309]'
+                : 'bg-[#E6F7F0] border-emerald-200 text-[#0E8F5B]'
+          }`}>
+            {user.redCards > 0 || user.yellowCards > 0 ? (
+              <AlertTriangle size={22} />
+            ) : (
+              <ShieldCheck size={22} />
+            )}
+          </div>
+          <div>
+            <h3 className="text-[#0E223D] font-extrabold text-base">Cartons</h3>
+            <p className="text-slate-500 text-xs sm:text-sm font-medium tabular-nums">
+              {user.yellowCards} {user.yellowCards > 1 ? 'cartons jaunes' : 'carton jaune'} · {user.redCards} {user.redCards > 1 ? 'cartons rouges' : 'carton rouge'}
+            </p>
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          {user.yellowCards > 0 && (
+            <span className="inline-flex items-center gap-1.5 bg-[#FEF7E0] text-[#92400E] border border-[#FDE5A0] px-3 py-1 rounded-full text-xs font-extrabold tabular-nums">
+              <span className="w-2.5 h-3.5 rounded-[2px] bg-[#E5A410] border border-[#B45309] inline-block" />
+              {user.yellowCards} {user.yellowCards > 1 ? 'Jaunes' : 'Jaune'}
+            </span>
+          )}
+          {user.redCards > 0 && (
+            <span className="inline-flex items-center gap-1.5 bg-[#FEECEB] text-[#DC2626] border border-red-200 px-3 py-1 rounded-full text-xs font-extrabold tabular-nums">
+              <span className="w-2.5 h-3.5 rounded-[2px] bg-[#DC2626] border border-red-800 inline-block" />
+              {user.redCards} {user.redCards > 1 ? 'Rouges' : 'Rouge'}
+            </span>
+          )}
+          {user.yellowCards === 0 && user.redCards === 0 && (
+            <span className="inline-flex items-center gap-1.5 bg-[#E6F7F0] text-[#0E8F5B] border border-emerald-200 px-3 py-1 rounded-full text-xs font-extrabold">
+              <ShieldCheck size={14} />
+              Fair-play
+            </span>
+          )}
+        </div>
       </section>
     </div>
   );

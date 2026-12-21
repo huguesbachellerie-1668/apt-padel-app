@@ -1,5 +1,5 @@
 import React from 'react';
-import { BarChart2, User as UserIcon } from 'lucide-react';
+import { BarChart2, User as UserIcon, Trophy, TrendingUp, TrendingDown, CalendarCheck, Award } from 'lucide-react';
 
 interface StatsCardProps {
   user: {
@@ -10,47 +10,114 @@ interface StatsCardProps {
     flops: number;
   };
   rank: string;
+  totalRankedPlayers?: number;
+  activeSeasonName?: string;
 }
 
-export default function StatsCard({ user, rank }: StatsCardProps) {
+export default function StatsCard({ user, rank, totalRankedPlayers, activeSeasonName }: StatsCardProps) {
   return (
-    <section className="card-club rounded-3xl p-6 relative overflow-hidden">
-      <div className="absolute top-0 right-0 w-32 h-32 bg-club-green opacity-5 rounded-full blur-3xl"></div>
-      <h2 className="text-xl font-bold text-slate-800 mb-6 flex items-center gap-2 relative z-10">
-        <BarChart2 className="text-club-green" size={24} /> Mes Statistiques
-      </h2>
-      
-      <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 relative z-10">
-        <div className="bg-white rounded-2xl p-4 flex flex-col items-center justify-center border border-slate-200 shadow-sm">
-          <span className="text-sm text-slate-500 font-semibold mb-1">Classement</span>
-          <span className="text-3xl font-black text-club-green tabular-nums">{rank !== '-' ? `#${rank}` : rank}</span>
+    <section className="card-club rounded-3xl p-5 sm:p-6 relative overflow-hidden">
+      {/* Header */}
+      <div className="flex flex-wrap items-end justify-between gap-3 mb-5">
+        <div>
+          <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#1467A3] mb-0.5">
+            {activeSeasonName || 'Saison en cours'}
+          </p>
+          <h2 className="font-display text-2xl sm:text-3xl font-extrabold uppercase tracking-wide text-[#0E223D] leading-none">
+            Tableau de bord
+          </h2>
         </div>
-        <div className="bg-white rounded-2xl p-4 flex flex-col items-center justify-center border border-slate-200 shadow-sm">
-          <span className="text-sm text-slate-500 font-semibold mb-1">Moyenne</span>
-          <span className="text-3xl font-black text-club-green tabular-nums">{user.averagePoints.toFixed(2).replace('.', ',')}</span>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <a
+            href={`/profile/${user.id}`}
+            className="inline-flex items-center gap-1.5 bg-[#E6F3FC] hover:bg-[#C3E1F7] text-[#0E223D] border border-[#C3E1F7] font-bold text-xs sm:text-sm py-2 px-3.5 rounded-xl transition-colors"
+          >
+            <UserIcon size={15} className="text-[#1467A3]" />
+            <span>Mes stats</span>
+          </a>
+          <a
+            href="/session/latest-summary"
+            className="inline-flex items-center gap-1.5 bg-[#0E223D] hover:bg-[#16335A] text-white font-bold text-xs sm:text-sm py-2 px-3.5 rounded-xl shadow-sm transition-colors"
+          >
+            <BarChart2 size={15} className="text-[#F06D16]" />
+            <span>Stats de la session</span>
+          </a>
         </div>
-        <div className="bg-white rounded-2xl p-4 flex flex-col items-center justify-center border border-slate-200 shadow-sm">
-          <span className="text-sm text-slate-500 font-semibold mb-1">Sessions</span>
-          <span className="text-3xl font-black text-slate-800 tabular-nums">{Math.floor(user.totalMatches / 3)}</span>
-        </div>
-        <div className="bg-emerald-50 rounded-2xl p-4 flex flex-col items-center justify-center border border-emerald-200 shadow-sm">
-          <span className="text-sm text-emerald-700 font-semibold mb-1">TOP (Invaincu)</span>
-          <span className="text-3xl font-black text-emerald-600 tabular-nums">{user.tops}</span>
-        </div>
-        <div className="bg-red-50 rounded-2xl p-4 flex flex-col items-center justify-center border border-red-200 shadow-sm">
-          <span className="text-sm text-red-700 font-semibold mb-1">FLOP (3 Défaites)</span>
-          <span className="text-3xl font-black text-red-600 tabular-nums">{user.flops}</span>
-        </div>
-        <a href={`/profile/${user.id}`} className="bg-slate-50 hover:bg-slate-100 rounded-2xl p-4 flex flex-col items-center justify-center shadow-sm transform transition-transform hover:scale-105 border border-slate-200">
-          <UserIcon className="text-slate-500 mb-1" size={28} />
-          <span className="text-xs text-slate-600 uppercase font-black tracking-widest text-center mt-1">Mes stats</span>
-        </a>
       </div>
 
-      <div className="mt-6 flex justify-end relative z-10">
-        <a href="/session/latest-summary" className="bg-slate-800 hover:bg-slate-700 text-white font-semibold py-3 px-6 rounded-2xl transition-colors shadow-sm flex items-center gap-2">
-          <BarChart2 size={18} /> Stats de la session
+      {/* Bento KPI Grid */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+        {/* Featured Rank Tile */}
+        <a
+          href="/ranking"
+          className="col-span-2 sm:col-span-1 rounded-2xl p-4 bg-gradient-to-br from-[#091628] via-[#0E223D] to-[#16335A] text-white shadow-md hover:shadow-lg transition-all flex flex-col justify-between group relative overflow-hidden"
+        >
+          <div className="flex items-center justify-between gap-2 mb-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-300">Classement</span>
+            <Trophy size={16} className="text-[#E5A410] group-hover:scale-110 transition-transform" />
+          </div>
+          <div className="flex items-baseline gap-2">
+            <span className="font-display text-4xl font-extrabold tracking-tight tabular-nums leading-none">
+              {rank !== '-' ? `#${rank}` : '-'}
+            </span>
+            {totalRankedPlayers && totalRankedPlayers > 0 && rank !== '-' && (
+              <span className="text-[11px] font-semibold text-slate-300 tabular-nums">
+                / {totalRankedPlayers}
+              </span>
+            )}
+          </div>
         </a>
+
+        {/* Moyenne */}
+        <div className="bg-[#F8FAFC] rounded-2xl p-4 border border-slate-200 flex flex-col justify-between">
+          <div className="flex items-center justify-between gap-2 mb-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Moyenne</span>
+            <Award size={16} className="text-[#1C82C9]" />
+          </div>
+          <span className="font-display text-4xl font-extrabold text-[#1467A3] tabular-nums leading-none">
+            {user.averagePoints.toFixed(2).replace('.', ',')}
+          </span>
+        </div>
+
+        {/* Sessions */}
+        <div className="bg-[#F8FAFC] rounded-2xl p-4 border border-slate-200 flex flex-col justify-between">
+          <div className="flex items-center justify-between gap-2 mb-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Sessions</span>
+            <CalendarCheck size={16} className="text-[#0E223D]" />
+          </div>
+          <span className="font-display text-4xl font-extrabold text-[#0E223D] tabular-nums leading-none">
+            {Math.floor(user.totalMatches / 3)}
+          </span>
+        </div>
+
+        {/* TOP */}
+        <div className="bg-[#E6F7F0] rounded-2xl p-4 border border-emerald-200 flex flex-col justify-between">
+          <div className="flex items-center justify-between gap-2 mb-2">
+            <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#0E8F5B]">TOP</span>
+            <TrendingUp size={16} className="text-[#0E8F5B]" />
+          </div>
+          <div className="flex items-baseline justify-between gap-1">
+            <span className="font-display text-4xl font-extrabold text-[#0E8F5B] tabular-nums leading-none">
+              {user.tops}
+            </span>
+            <span className="text-[10px] font-bold text-[#0E8F5B]/80 uppercase">Invaincu</span>
+          </div>
+        </div>
+
+        {/* FLOP */}
+        <div className="bg-[#FEECEB] rounded-2xl p-4 border border-red-200 flex flex-col justify-between">
+          <div className="flex items-center justify-between gap-2 mb-2">
+            <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#DC2626]">FLOP</span>
+            <TrendingDown size={16} className="text-[#DC2626]" />
+          </div>
+          <div className="flex items-baseline justify-between gap-1">
+            <span className="font-display text-4xl font-extrabold text-[#DC2626] tabular-nums leading-none">
+              {user.flops}
+            </span>
+            <span className="text-[10px] font-bold text-[#DC2626]/80 uppercase">3 défaites</span>
+          </div>
+        </div>
       </div>
     </section>
   );

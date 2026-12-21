@@ -125,11 +125,11 @@ export function AdminSwapProvider({
   };
 
   const headerBg = isTournament
-    ? 'bg-gradient-to-r from-blue-800 to-indigo-900'
-    : 'bg-gradient-to-r from-club-green to-emerald-800';
+    ? 'hero-court-banner-tournoi'
+    : 'hero-court-banner';
   const accentBtn = isTournament
-    ? 'bg-blue-700 hover:bg-blue-800'
-    : 'bg-club-green hover:bg-emerald-700';
+    ? 'bg-[#1467A3] hover:bg-[#0E4F80]'
+    : 'bg-[#0E223D] hover:bg-[#16335A]';
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
@@ -173,7 +173,7 @@ export function AdminSwapProvider({
             <div className="p-6 space-y-5">
               <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
-                  <span className={`w-9 h-9 rounded-full font-black text-sm flex items-center justify-center shrink-0 ${isTournament ? 'bg-blue-100 text-blue-800' : 'bg-emerald-100 text-emerald-800'}`}>
+                  <span className={`w-9 h-9 rounded-xl font-extrabold text-sm flex items-center justify-center shrink-0 tabular-nums ${isTournament ? 'bg-[#E6F3FC] text-[#1467A3]' : 'bg-[#0E223D] text-white'}`}>
                     #{playerA.seed}
                   </span>
                   <div className="min-w-0">
@@ -227,7 +227,7 @@ export function AdminSwapProvider({
                   type="text"
                   value={searchQuery}
                   onChange={e => setSearchQuery(e.target.value)}
-                  placeholder="🔍 Filtrer par surnom ou nom..."
+                  placeholder="Filtrer par surnom ou nom..."
                   autoFocus
                   className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:border-blue-500 focus:outline-none text-sm font-medium"
                 />
@@ -346,7 +346,7 @@ export function AdminSwapProvider({
                       {playerA.poolId === playerB.poolId ? `Pos. #${playerA.seed}` : `Poule #${playerA.poolLevel}`}
                     </span>
                     <span className="text-indigo-600">→</span>
-                    <span className={`${isTournament ? 'bg-blue-700' : 'bg-club-green'} text-white px-2.5 py-1 rounded-lg`}>
+                    <span className={`${isTournament ? 'bg-[#1467A3]' : 'bg-[#0E223D]'} text-white px-2.5 py-1 rounded-lg`}>
                       {playerA.poolId === playerB.poolId ? `Pos. #${playerB.seed}` : `Poule #${playerB.poolLevel}`}
                     </span>
                   </div>
@@ -373,20 +373,20 @@ export function AdminSwapProvider({
                       {playerA.poolId === playerB.poolId ? `Pos. #${playerB.seed}` : `Poule #${playerB.poolLevel}`}
                     </span>
                     <span className="text-indigo-600">→</span>
-                    <span className={`${isTournament ? 'bg-blue-700' : 'bg-club-green'} text-white px-2.5 py-1 rounded-lg`}>
+                    <span className={`${isTournament ? 'bg-[#1467A3]' : 'bg-[#0E223D]'} text-white px-2.5 py-1 rounded-lg`}>
                       {playerA.poolId === playerB.poolId ? `Pos. #${playerA.seed}` : `Poule #${playerA.poolLevel}`}
                     </span>
                   </div>
                 </div>
               </div>
 
-              <div className="bg-blue-50/70 border border-blue-100 rounded-xl p-3 text-xs text-blue-900 font-medium">
-                ℹ️ Les matchs des poules concernées seront automatiquement mis à jour. Cet échange est manuel et ne sera pas conservé en cas de réinitialisation des poules.
+              <div className="bg-[#E6F3FC] border border-[#C3E1F7] rounded-xl p-3 text-xs text-[#0E223D] font-medium">
+                Les matchs des poules concernées seront automatiquement mis à jour. Cet échange est manuel et ne sera pas conservé en cas de réinitialisation des poules.
               </div>
 
               {errorMsg && (
-                <div className="bg-red-50 border border-red-200 text-red-700 text-xs font-bold p-3 rounded-xl">
-                  ❌ {errorMsg}
+                <div className="bg-[#FEECEB] border border-red-200 text-[#DC2626] text-xs font-bold p-3 rounded-xl">
+                  {errorMsg}
                 </div>
               )}
 
@@ -395,9 +395,9 @@ export function AdminSwapProvider({
                   type="button"
                   onClick={handleConfirmSwap}
                   disabled={isPending}
-                  className={`w-full ${accentBtn} text-white font-black py-3.5 px-5 rounded-2xl shadow-md transition-all text-base disabled:opacity-60 cursor-pointer`}
+                  className={`w-full ${accentBtn} text-white font-extrabold py-3.5 px-5 rounded-2xl shadow-md transition-all text-base disabled:opacity-60 cursor-pointer`}
                 >
-                  {isPending ? 'Échange en cours...' : "✅ Valider l'échange"}
+                  {isPending ? 'Échange en cours...' : "Valider l'échange"}
                 </button>
                 <div className="flex items-center gap-2">
                   <button
