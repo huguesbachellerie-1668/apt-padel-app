@@ -4,63 +4,67 @@ import { useState } from "react";
 import SubmitButton from "@/components/SubmitButton";
 import { updateClub, deleteClub } from "./actions";
 import { Prisma } from '@prisma/client';
+import { Edit3, Trash2, MapPin } from "lucide-react";
 
 export default function AdminClubList({ initialClubs }: { initialClubs: Prisma.ClubGetPayload<Record<string, never>>[] }) {
   const [editingId, setEditingId] = useState<string | null>(null);
   const clubs = initialClubs;
 
   return (
-    <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+    <div className="card-club rounded-3xl overflow-hidden">
       <div className="overflow-x-auto">
-        <table className="min-w-full divide-y divide-gray-200">
-          <thead className="bg-gray-50">
-            <tr>
-              <th scope="col" className="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Identité / Lieu</th>
-              <th scope="col" className="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Actions</th>
+        <table className="min-w-full divide-y divide-slate-200">
+          <thead>
+            <tr className="bg-[#F8FAFC] text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+              <th scope="col" className="px-6 py-3.5 text-left">Identité / Lieu</th>
+              <th scope="col" className="px-6 py-3.5 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100">
+          <tbody className="divide-y divide-slate-100">
             {clubs.length === 0 && (
               <tr>
-                <td colSpan={2} className="px-6 py-12 text-center text-gray-500 font-medium italic">
+                <td colSpan={2} className="px-6 py-12 text-center text-slate-500 font-medium italic">
                   Aucun club enregistré pour le moment.
                 </td>
               </tr>
             )}
-            
+
             {clubs.map(club => {
               const editMode = editingId === club.id;
-              
+
               if (editMode) {
                 return (
-                  <tr key={club.id} className="bg-slate-100/30">
-                    <td colSpan={2} className="p-4 md:p-6">
-                      <form action={async (formData) => {
-                        await updateClub(formData);
-                        setEditingId(null);
-                      }} className="flex flex-col gap-4">
+                  <tr key={club.id} className="bg-[#F8FAFC]">
+                    <td colSpan={2} className="p-4 sm:p-6">
+                      <form
+                        action={async (formData) => {
+                          await updateClub(formData);
+                          setEditingId(null);
+                        }}
+                        className="flex flex-col gap-4"
+                      >
                         <input type="hidden" name="id" value={club.id} />
-                        
-                        <div className="flex flex-wrap gap-4 items-start">
-                           <div className="flex-[1.5] w-full min-w-[200px]">
-                              <label className="text-xs font-bold text-indigo-500 uppercase block mb-1.5">Nom du Club</label>
-                              <input name="name" type="text" defaultValue={club.name} required className="w-full p-3.5 border-2 border-indigo-200 rounded-xl text-base font-bold text-gray-900 bg-white focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 transition-colors" />
-                           </div>
-                           <div className="flex-1 w-full min-w-[150px]">
-                              <label className="text-xs font-bold text-indigo-500 uppercase block mb-1.5">Ville (CP)</label>
-                              <input name="city" type="text" defaultValue={club.city} required className="w-full p-3.5 border-2 border-indigo-200 rounded-xl text-sm font-medium text-gray-800 bg-white focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 transition-colors" />
-                           </div>
-                           <div className="flex-[2] w-full min-w-[250px]">
-                              <label className="text-xs font-bold text-indigo-500 uppercase block mb-1.5">Adresse Complète</label>
-                              <input name="address" type="text" defaultValue={club.address} required className="w-full p-3.5 border-2 border-indigo-200 rounded-xl text-sm font-medium text-gray-800 bg-white focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 transition-colors" />
-                           </div>
+
+                        <div className="flex flex-wrap gap-3.5 items-start">
+                          <div className="flex-[1.5] w-full min-w-[200px]">
+                            <label className="text-[11px] font-extrabold text-slate-500 uppercase block mb-1">Nom du Club</label>
+                            <input name="name" type="text" defaultValue={club.name} required className="w-full p-3 border border-slate-200 rounded-xl text-sm font-bold text-[#0E223D] bg-white focus:outline-none focus:border-[#1C82C9]" />
+                          </div>
+                          <div className="flex-1 w-full min-w-[150px]">
+                            <label className="text-[11px] font-extrabold text-slate-500 uppercase block mb-1">Ville (CP)</label>
+                            <input name="city" type="text" defaultValue={club.city} required className="w-full p-3 border border-slate-200 rounded-xl text-sm font-medium text-[#0E223D] bg-white focus:outline-none focus:border-[#1C82C9]" />
+                          </div>
+                          <div className="flex-[2] w-full min-w-[250px]">
+                            <label className="text-[11px] font-extrabold text-slate-500 uppercase block mb-1">Adresse Complète</label>
+                            <input name="address" type="text" defaultValue={club.address} required className="w-full p-3 border border-slate-200 rounded-xl text-sm font-medium text-[#0E223D] bg-white focus:outline-none focus:border-[#1C82C9]" />
+                          </div>
                         </div>
-                        
-                        <div className="flex gap-2 justify-end mt-2">
-                          <button type="button" onClick={() => setEditingId(null)} className="px-6 py-2.5 rounded-xl font-bold text-gray-600 bg-gray-100 hover:bg-gray-200 transition-colors">
+
+                        <div className="flex gap-2 justify-end">
+                          <button type="button" onClick={() => setEditingId(null)} className="px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-slate-600 bg-slate-200 hover:bg-slate-300 transition-colors cursor-pointer">
                             Annuler
                           </button>
-                          <SubmitButton pendingText="Enregistrement..." className="px-6 py-2.5 rounded-xl font-bold text-white bg-slate-800 hover:bg-slate-700 transition-colors">
+                          <SubmitButton pendingText="Enregistrement..." className="px-5 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm text-white bg-[#0E223D] hover:bg-[#16335A] transition-colors cursor-pointer">
                             Enregistrer les modifications
                           </SubmitButton>
                         </div>
@@ -71,40 +75,47 @@ export default function AdminClubList({ initialClubs }: { initialClubs: Prisma.C
               }
 
               return (
-                <tr key={club.id} className="hover:bg-gray-50 transition-colors group">
+                <tr key={club.id} className="hover:bg-[#F8FAFC] transition-colors">
                   <td className="px-6 py-4">
-                    <div className="flex gap-4 items-center">
-                      <div className="w-12 h-12 rounded-2xl bg-indigo-100 text-slate-800 flex items-center justify-center font-black text-xl shadow-sm border border-indigo-200 group-hover:scale-105 transition-transform">
+                    <div className="flex gap-3.5 items-center">
+                      <div className="w-11 h-11 rounded-2xl bg-[#E6F3FC] text-[#1467A3] border border-[#C3E1F7] flex items-center justify-center font-display font-extrabold text-xl shrink-0">
                         {club.name.charAt(0)}
                       </div>
                       <div>
-                        <div className="font-black text-lg text-gray-900 leading-tight">{club.name}</div>
-                        <div className="text-sm font-bold text-gray-500 mt-0.5">{club.city}</div>
-                        <div className="text-xs text-gray-400 mt-1">{club.address}</div>
+                        <div className="font-extrabold text-base text-[#0E223D] leading-tight">{club.name}</div>
+                        <div className="text-xs font-bold text-[#1467A3] mt-0.5 inline-flex items-center gap-1">
+                          <MapPin size={12} />
+                          <span>{club.city}</span>
+                        </div>
+                        <div className="text-xs text-slate-500 mt-0.5">{club.address}</div>
                       </div>
                     </div>
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="flex gap-2">
-                      <button 
+                  <td className="px-6 py-4 whitespace-nowrap text-right">
+                    <div className="flex gap-2 justify-end">
+                      <button
+                        type="button"
                         onClick={() => setEditingId(club.id)}
-                        className="bg-slate-100 hover:bg-indigo-100 text-slate-800 px-4 py-2 rounded-xl font-bold text-sm transition-colors"
+                        className="bg-[#F8FAFC] hover:bg-[#E6F3FC] text-[#0E223D] border border-slate-200 hover:border-[#C3E1F7] p-2.5 rounded-xl transition-colors cursor-pointer"
+                        title="Modifier ce club"
                       >
-                        ✏️
+                        <Edit3 size={16} />
                       </button>
-                      <form action={async (formData) => {
-                        const confirm = window.confirm('Êtes-vous sûr de vouloir supprimer définitivement ce club ?');
-                        if (confirm) {
-                          try {
-                            await deleteClub(formData);
-                          } catch (e) {
-                            alert(e instanceof Error ? e.message : String(e));
+                      <form
+                        action={async (formData) => {
+                          const ok = window.confirm('Êtes-vous sûr de vouloir supprimer définitivement ce club ?');
+                          if (ok) {
+                            try {
+                              await deleteClub(formData);
+                            } catch (e) {
+                              alert(e instanceof Error ? e.message : String(e));
+                            }
                           }
-                        }
-                      }}>
+                        }}
+                      >
                         <input type="hidden" name="id" value={club.id} />
-                        <SubmitButton pendingText="⏳" className="bg-red-50 hover:bg-red-500 text-red-500 hover:text-white px-3 py-2 rounded-xl transition-colors shadow-sm">
-                          <svg className="w-5 h-5 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                        <SubmitButton pendingText="..." className="bg-[#FEECEB] hover:bg-[#DC2626] text-[#DC2626] hover:text-white border border-red-200 hover:border-[#DC2626] p-2.5 rounded-xl transition-colors cursor-pointer" title="Supprimer">
+                          <Trash2 size={16} />
                         </SubmitButton>
                       </form>
                     </div>

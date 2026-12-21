@@ -1248,25 +1248,30 @@ export default function TournamentSimulator({
 
   return (
     <div className="max-w-4xl mx-auto space-y-6 pb-20">
-      {/* En-tête identique à Détails Session (en bleu) */}
-      <div className="flex flex-col md:flex-row justify-between md:items-end gap-4 mb-6">
-        <div>
-          <BackButton fallback="/admin" />
-          <h1 className="text-3xl font-black text-blue-800 flex items-center gap-3">
-            <span className="text-4xl">🏆</span> Détails Session — Mode Tournoi
-          </h1>
-          <p className="text-gray-500 mt-2 font-medium capitalize">
-            {sessionDateObj.toLocaleDateString("fr-FR", {
-              weekday: "long",
-              day: "numeric",
-              month: "long",
-              year: "numeric"
-            })}
-          </p>
+      {/* En-tête Atlantic Court Pro (Mode Tournoi) */}
+      <BackButton fallback="/admin" />
+      <section className="hero-court-banner-tournoi rounded-3xl p-6 text-white shadow-lg space-y-4">
+        <div className="relative z-10 flex flex-col md:flex-row justify-between md:items-end gap-4">
+          <div>
+            <div className="inline-flex items-center gap-1.5 bg-[#E5A410] text-[#091628] px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider mb-2">
+              Mode Simulation Tournoi · Paires Fixes
+            </div>
+            <h1 className="font-display text-3xl sm:text-4xl font-extrabold uppercase tracking-wide text-white leading-none">
+              Simulateur — Mode Tournoi
+            </h1>
+            <p className="text-[#C3E1F7] mt-2 font-semibold text-sm capitalize">
+              {sessionDateObj.toLocaleDateString("fr-FR", {
+                weekday: "long",
+                day: "numeric",
+                month: "long",
+                year: "numeric"
+              })}
+            </p>
+          </div>
         </div>
+      </section>
 
-        {/* Barre d'outils de simulation rapide (discrète pour l'admin) */}
-        <div className="flex flex-wrap items-center gap-2 bg-blue-50 border border-blue-200 p-2.5 rounded-2xl">
+      <div className="flex flex-wrap items-center gap-2 bg-white border border-[#C3E1F7] p-3 rounded-2xl shadow-xs">
           <select
             value={selectedSessionId}
             onChange={e => handleLoadSession(e.target.value)}
@@ -1311,7 +1316,6 @@ export default function TournamentSimulator({
             🎲 Tester Résultats
           </button>
         </div>
-      </div>
 
       {/* Les 4 compteurs identiques à Détails Session */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">

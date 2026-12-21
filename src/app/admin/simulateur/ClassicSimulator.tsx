@@ -1097,28 +1097,30 @@ export default function ClassicSimulator({
 
   return (
     <div className="max-w-4xl mx-auto space-y-6 pb-20">
-      {/* En-tête identique à Détails Session (en vert club) */}
-      <div className="flex flex-col md:flex-row justify-between md:items-end gap-4 mb-6">
-        <div>
-          <BackButton fallback="/admin" />
-          <div className="inline-flex items-center gap-1.5 bg-amber-100 text-amber-900 border border-amber-200 px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase tracking-wider mb-2">
-            🧪 Mode Simulation (aucune modification en base)
+      {/* En-tête Atlantic Court Pro */}
+      <BackButton fallback="/admin" />
+      <section className="hero-court-banner rounded-3xl p-6 text-white shadow-lg space-y-4">
+        <div className="relative z-10 flex flex-col md:flex-row justify-between md:items-end gap-4">
+          <div>
+            <div className="inline-flex items-center gap-1.5 bg-[#E5A410] text-[#091628] px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider mb-2">
+              Mode Simulation · Aucune modification en base
+            </div>
+            <h1 className="font-display text-3xl sm:text-4xl font-extrabold uppercase tracking-wide text-white leading-none">
+              Simulateur — Session Classique
+            </h1>
+            <p className="text-[#C3E1F7] mt-2 font-semibold text-sm capitalize">
+              {sessionDateObj.toLocaleDateString("fr-FR", {
+                weekday: "long",
+                day: "numeric",
+                month: "long",
+                year: "numeric"
+              })}
+            </p>
           </div>
-          <h1 className="text-3xl font-black text-club-green flex items-center gap-3">
-            <span className="text-4xl">🎾</span> Simulateur — Session Classique
-          </h1>
-          <p className="text-gray-500 mt-2 font-medium capitalize">
-            {sessionDateObj.toLocaleDateString("fr-FR", {
-              weekday: "long",
-              day: "numeric",
-              month: "long",
-              year: "numeric"
-            })}
-          </p>
         </div>
+      </section>
 
-        {/* Barre d'outils de simulation rapide */}
-        <div className="flex flex-wrap items-center gap-2 bg-emerald-50 border border-emerald-200 p-2.5 rounded-2xl">
+      <div className="flex flex-wrap items-center gap-2 bg-white border border-slate-200 p-3 rounded-2xl shadow-xs">
           <select
             value={selectedSessionId}
             onChange={e => handleLoadSession(e.target.value)}
@@ -1163,7 +1165,6 @@ export default function ClassicSimulator({
             🎲 Tester Résultats
           </button>
         </div>
-      </div>
 
       {/* Les 4 compteurs identiques à Détails Session */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
