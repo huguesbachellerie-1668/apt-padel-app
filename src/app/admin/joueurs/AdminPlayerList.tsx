@@ -74,8 +74,7 @@ export default function AdminPlayerList({
                         avatarUrl={avatarUrl}
                         name={player.name}
                         nickname={player.nickname}
-                        className="w-11 h-11 text-sm border border-slate-200"
-                        fallbackClassName="bg-[#0E223D] text-white"
+                        className="w-11 h-11 text-sm"
                       />
                       {canEdit && (
                         <AvatarCameraBadge

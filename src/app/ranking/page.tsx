@@ -34,7 +34,7 @@ export default async function RankingPage() {
     <div className="flex flex-col gap-[18px] pb-10">
       <div>
         <div className="section-eyebrow">
-          {activeSeason?.name || 'Saison en cours'} · Actualisé après chaque session
+          {activeSeason?.name || 'Saison en cours'}
         </div>
         <h1 className="section-title">Classement Officiel APT</h1>
       </div>
@@ -83,7 +83,7 @@ export default async function RankingPage() {
                   name={p.name}
                   nickname={p.nickname}
                   className={isFirst ? 'w-14 h-14 sm:w-[68px] sm:h-[68px] text-xl' : 'w-11 h-11 sm:w-[52px] sm:h-[52px] text-base'}
-                  fallbackClassName={isFirst ? 'bg-gradient-to-br from-[#B47B05] to-[#F4C430] text-white' : 'bg-[#0E223D] text-white'}
+                  fallbackClassName={isFirst ? 'bg-gradient-to-br from-[#B47B05] to-[#F4C430] text-white' : undefined}
                 />
 
                 <div className="text-[13px] sm:text-[15px] font-extrabold text-[#0E223D] mt-0.5 truncate max-w-full">
@@ -144,7 +144,6 @@ export default async function RankingPage() {
                           name={player.name}
                           nickname={player.nickname}
                           className="w-8 h-8 text-xs shrink-0"
-                          fallbackClassName="bg-[#0E223D] text-white"
                         />
                         <div>
                           <div className="font-extrabold text-[#0E223D] group-hover:text-[#1467A3] transition-colors flex items-center gap-1.5">

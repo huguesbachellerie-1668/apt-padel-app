@@ -75,12 +75,14 @@ export function AvatarCameraBadge({
   targetUserId,
   currentAvatarUrl,
   playerName,
-  onUpdated
+  onUpdated,
+  allowRemove = true
 }: {
   targetUserId: string;
   currentAvatarUrl?: string | null;
   playerName: string;
   onUpdated?: (newUrl: string | null, infoText?: string) => void;
+  allowRemove?: boolean;
 }) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -153,11 +155,18 @@ export function AvatarCameraBadge({
           inputRef.current?.click();
         }}
         title={currentAvatarUrl ? `Modifier la photo de ${playerName}` : `Ajouter la photo de ${playerName}`}
-        className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-club-green hover:bg-emerald-700 text-white border-2 border-white shadow-md flex items-center justify-center text-xs transition-transform hover:scale-110 disabled:opacity-50 cursor-pointer z-10"
+        className="absolute -bottom-0.5 -right-0.5 w-[24px] h-[24px] rounded-full bg-[#0E223D] hover:bg-[#1467A3] text-white border-2 border-white shadow-sm flex items-center justify-center transition-transform hover:scale-110 disabled:opacity-50 cursor-pointer z-10"
       >
-        {isPending ? '⏳' : '📷'}
+        {isPending ? (
+          <span className="text-[10px] font-bold">…</span>
+        ) : (
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+            <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+            <circle cx="12" cy="13" r="3" />
+          </svg>
+        )}
       </button>
-      {currentAvatarUrl && (
+      {allowRemove && currentAvatarUrl && (
         <button
           type="button"
           disabled={isPending}
