@@ -20,6 +20,7 @@ import {
 import SubmitButton from "@/components/SubmitButton";
 import DeleteSessionButton from "./DeleteSessionButton";
 import CreateSessionToggle from "./CreateSessionToggle";
+import AdminShortcutLink from "./AdminShortcutLink";
 import {
   Settings,
   Users,
@@ -100,7 +101,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
             <div className="text-[15px] font-extrabold text-[#0E223D]">Réservations terrains</div>
             <div className="text-[12px] text-[#4E607A]">Saisir les terrains réservés, annuler et appeler les clubs</div>
           </div>
-          <a href="/admin/terrains" className="pro-btn pro-btn-court pro-btn-sm shrink-0">Ouvrir</a>
+          <AdminShortcutLink href="/admin/terrains" className="pro-btn pro-btn-court pro-btn-sm shrink-0">Ouvrir</AdminShortcutLink>
         </div>
 
         <div className="pro-card px-[18px] py-4 flex items-center justify-between gap-3" style={{ borderColor: 'var(--pala-200)' }}>
@@ -108,7 +109,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
             <div className="text-[15px] font-extrabold text-[#0E223D]">Gestion des Joueurs</div>
             <div className="text-[12px] text-[#4E607A]">Ajouter, modifier noms, mails, tél., rôles, cartons &amp; mdp</div>
           </div>
-          <a href="/admin/joueurs" className="pro-btn pro-btn-primary pro-btn-sm shrink-0">Ouvrir</a>
+          <AdminShortcutLink href="/admin/joueurs" className="pro-btn pro-btn-primary pro-btn-sm shrink-0">Ouvrir</AdminShortcutLink>
         </div>
 
         <div className="pro-card px-[18px] py-4 flex items-center justify-between gap-3">
@@ -116,7 +117,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
             <div className="text-[15px] font-extrabold text-[#0E223D]">Clubs de Padel</div>
             <div className="text-[12px] text-[#4E607A]">4 Padel M, BigPadel, adresses et numéros de téléphone</div>
           </div>
-          <a href="/admin/clubs" className="pro-btn pro-btn-outline pro-btn-sm shrink-0">Gérer</a>
+          <AdminShortcutLink href="/admin/clubs" className="pro-btn pro-btn-outline pro-btn-sm shrink-0">Gérer</AdminShortcutLink>
         </div>
 
         <div className="pro-card px-[18px] py-4 flex items-center justify-between gap-3">
@@ -124,7 +125,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
             <div className="text-[15px] font-extrabold text-[#0E223D]">Simulateur Classique</div>
             <div className="text-[12px] text-[#4E607A]">Tester les poules et retours blessure</div>
           </div>
-          <a href="/admin/simulateur" className="pro-btn pro-btn-navy pro-btn-sm shrink-0">Ouvrir</a>
+          <AdminShortcutLink href="/admin/simulateur" className="pro-btn pro-btn-navy pro-btn-sm shrink-0">Ouvrir</AdminShortcutLink>
         </div>
 
         <div className="pro-card px-[18px] py-4 flex items-center justify-between gap-3">
@@ -132,7 +133,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
             <div className="text-[15px] font-extrabold text-[#0E223D]">Simulateur Tournoi</div>
             <div className="text-[12px] text-[#4E607A]">Méga Poules 2 par 2 &amp; rotations</div>
           </div>
-          <a href="/admin/tournoi" className="pro-btn pro-btn-court pro-btn-sm shrink-0">Ouvrir</a>
+          <AdminShortcutLink href="/admin/tournoi" className="pro-btn pro-btn-court pro-btn-sm shrink-0">Ouvrir</AdminShortcutLink>
         </div>
 
         <div className="pro-card px-[18px] py-3.5 flex items-center justify-between gap-3">
@@ -140,7 +141,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
             <div className="text-[14px] font-extrabold text-[#0E223D]">Communication &amp; Vitrine</div>
             <div className="text-[12px] text-[#4E607A]">News, Sponsors et Boutique Goodies</div>
           </div>
-          <a href="/admin/communication" className="pro-btn pro-btn-outline pro-btn-sm shrink-0">Gérer</a>
+          <AdminShortcutLink href="/admin/communication" className="pro-btn pro-btn-outline pro-btn-sm shrink-0">Gérer</AdminShortcutLink>
         </div>
 
         {activeSeason && (

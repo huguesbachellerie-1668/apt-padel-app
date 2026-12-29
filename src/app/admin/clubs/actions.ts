@@ -3,6 +3,7 @@
 import prisma from "@/lib/prisma"
 import { getSessionUser } from "@/lib/auth"
 import { revalidatePath } from "next/cache"
+import { formatPhoneFr } from "@/lib/phone"
 
 export async function createClub(formData: FormData) {
   const currUser = await getSessionUser();
@@ -11,7 +12,8 @@ export async function createClub(formData: FormData) {
   const name = (formData.get('name') as string)?.trim();
   const city = (formData.get('city') as string)?.trim();
   const address = (formData.get('address') as string)?.trim();
-  const phone = ((formData.get('phone') as string) || '').trim() || null;
+  const phoneRaw = ((formData.get('phone') as string) || '').trim();
+  const phone = phoneRaw ? formatPhoneFr(phoneRaw) : null;
 
   if (!name) return;
 
@@ -37,7 +39,8 @@ export async function updateClub(formData: FormData) {
   const name = (formData.get('name') as string)?.trim();
   const city = (formData.get('city') as string)?.trim();
   const address = (formData.get('address') as string)?.trim();
-  const phone = ((formData.get('phone') as string) || '').trim() || null;
+  const phoneRaw = ((formData.get('phone') as string) || '').trim();
+  const phone = phoneRaw ? formatPhoneFr(phoneRaw) : null;
 
   if (!id || !name) return;
 

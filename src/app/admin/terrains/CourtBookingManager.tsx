@@ -21,6 +21,7 @@ import {
   deleteSlotReservations,
 } from './actions';
 import { startManualLoading, showGlobalFeedback } from '@/components/GlobalLoadingOverlay';
+import { formatPhoneFr, sanitizeTelHref } from '@/lib/phone';
 
 export interface BookingClub {
   id: string;
@@ -79,10 +80,6 @@ function formatDateFr(iso: string) {
     month: 'long',
   });
   return raw.charAt(0).toUpperCase() + raw.slice(1);
-}
-
-function sanitizeTelHref(phone: string) {
-  return `tel:${phone.replace(/[^\d+]/g, '')}`;
 }
 
 function compareCourtNames(a: string, b: string) {
@@ -532,7 +529,7 @@ export default function CourtBookingManager({
                       title={`Appeler ${club.name}`}
                     >
                       <Phone size={14} />
-                      <span>{club.phone}</span>
+                      <span>{formatPhoneFr(club.phone)}</span>
                     </a>
                   ) : (
                     <Link
@@ -766,7 +763,7 @@ export default function CourtBookingManager({
                       className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#0E8F5B] hover:bg-[#0B7349] text-white font-extrabold text-sm shadow-xs transition-colors tabular-nums"
                     >
                       <Phone size={16} />
-                      <span>Appeler · {clubGroup.clubPhone}</span>
+                      <span>Appeler · {formatPhoneFr(clubGroup.clubPhone)}</span>
                     </a>
                   ) : (
                     <Link

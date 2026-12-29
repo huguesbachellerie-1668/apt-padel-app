@@ -5,10 +5,7 @@ import SubmitButton from "@/components/SubmitButton";
 import { updateClub, deleteClub } from "./actions";
 import { Prisma } from '@prisma/client';
 import { Edit3, Trash2, MapPin, Phone } from "lucide-react";
-
-function sanitizeTelHref(phone: string) {
-  return `tel:${phone.replace(/[^\d+]/g, '')}`;
-}
+import { formatPhoneFr, sanitizeTelHref } from "@/lib/phone";
 
 export default function AdminClubList({ initialClubs }: { initialClubs: Prisma.ClubGetPayload<Record<string, never>>[] }) {
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -102,7 +99,7 @@ export default function AdminClubList({ initialClubs }: { initialClubs: Prisma.C
                             className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-extrabold text-[#0E8F5B] bg-[#E6F7F0] hover:bg-[#0E8F5B] hover:text-white border border-emerald-200 px-2.5 py-1 rounded-full transition-colors tabular-nums"
                           >
                             <Phone size={12} />
-                            <span>{club.phone}</span>
+                            <span>{formatPhoneFr(club.phone)}</span>
                           </a>
                         )}
                       </div>

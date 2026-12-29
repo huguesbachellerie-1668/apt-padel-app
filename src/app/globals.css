@@ -211,6 +211,26 @@ a.inline-text-link:active {
   justify-content: center;
   gap: 8px;
   text-decoration: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.16s ease,
+              filter 0.16s ease,
+              background-color 0.16s ease,
+              border-color 0.16s ease;
+}
+.pro-btn:hover {
+  transform: translateY(-1px);
+}
+.pro-btn:active,
+.pro-btn.pro-btn-clicked {
+  transform: translateY(1px) scale(0.95);
+  box-shadow: 0 2px 6px -2px rgba(14, 34, 61, 0.28) !important;
+  filter: brightness(0.93);
+}
+.pro-btn:focus-visible {
+  outline: 2px solid var(--court-500);
+  outline-offset: 2px;
 }
 .pro-btn-sm {
   padding: 9px 14px;
@@ -223,6 +243,8 @@ a.inline-text-link:active {
   box-shadow: 0 6px 18px -4px rgba(234, 108, 19, 0.45);
 }
 .pro-btn-primary:hover { filter: brightness(1.06); }
+.pro-btn-primary:active,
+.pro-btn-primary.pro-btn-clicked { filter: brightness(0.9); }
 
 .pro-btn-navy {
   background: var(--navy-900);
@@ -230,6 +252,8 @@ a.inline-text-link:active {
   box-shadow: 0 6px 16px -6px rgba(14, 34, 61, 0.4);
 }
 .pro-btn-navy:hover { background: var(--navy-800); }
+.pro-btn-navy:active,
+.pro-btn-navy.pro-btn-clicked { background: var(--navy-950); }
 
 .pro-btn-court {
   background: linear-gradient(135deg, var(--court-500), var(--court-600));
@@ -237,6 +261,8 @@ a.inline-text-link:active {
   box-shadow: 0 6px 18px -4px rgba(28, 130, 201, 0.4);
 }
 .pro-btn-court:hover { filter: brightness(1.06); }
+.pro-btn-court:active,
+.pro-btn-court.pro-btn-clicked { filter: brightness(0.9); }
 
 .pro-btn-outline {
   background: #fff;
@@ -244,6 +270,8 @@ a.inline-text-link:active {
   border: 1.5px solid var(--border-strong);
 }
 .pro-btn-outline:hover { background: var(--surface-soft); border-color: var(--navy-800); }
+.pro-btn-outline:active,
+.pro-btn-outline.pro-btn-clicked { background: #E2E8F0; border-color: var(--navy-900); }
 
 .pro-btn-gold {
   background: linear-gradient(135deg, #F4BA26, #E09B0B);
