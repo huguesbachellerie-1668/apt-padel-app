@@ -777,6 +777,7 @@ export async function createCourtReservation(sessionId: string, formData: FormDa
 
   revalidatePath(`/`);
   revalidatePath(`/admin`);
+  revalidatePath(`/admin/terrains`);
   revalidatePath(`/session/${sessionId}`);
 }
 
@@ -818,5 +819,6 @@ export async function deleteCourtReservation(sessionId: string, formData: FormDa
 
   revalidatePath(`/`);
   revalidatePath(`/admin`);
+  revalidatePath(`/admin/terrains`);
   revalidatePath(`/session/${sessionId}`);
 }

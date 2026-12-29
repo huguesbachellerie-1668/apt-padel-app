@@ -1,12 +1,17 @@
 'use server'
 
 import prisma from "@/lib/prisma"
+import { getSessionUser } from "@/lib/auth"
 import { revalidatePath } from "next/cache"
 
 export async function createClub(formData: FormData) {
-  const name = formData.get('name') as string;
-  const city = formData.get('city') as string;
-  const address = formData.get('address') as string;
+  const currUser = await getSessionUser();
+  if (!currUser || !['PRESIDENT', 'ORGA', 'TRESORIER'].includes(currUser.role)) throw new Error("Unauthorized");
+
+  const name = (formData.get('name') as string)?.trim();
+  const city = (formData.get('city') as string)?.trim();
+  const address = (formData.get('address') as string)?.trim();
+  const phone = ((formData.get('phone') as string) || '').trim() || null;
 
   if (!name) return;
 
@@ -14,30 +19,42 @@ export async function createClub(formData: FormData) {
     data: {
       name,
       city,
-      address
+      address,
+      phone
     }
   });
 
   revalidatePath('/admin/clubs');
+  revalidatePath('/admin/terrains');
+  revalidatePath('/admin');
 }
 
 export async function updateClub(formData: FormData) {
+  const currUser = await getSessionUser();
+  if (!currUser || !['PRESIDENT', 'ORGA', 'TRESORIER'].includes(currUser.role)) throw new Error("Unauthorized");
+
   const id = formData.get('id') as string;
-  const name = formData.get('name') as string;
-  const city = formData.get('city') as string;
-  const address = formData.get('address') as string;
+  const name = (formData.get('name') as string)?.trim();
+  const city = (formData.get('city') as string)?.trim();
+  const address = (formData.get('address') as string)?.trim();
+  const phone = ((formData.get('phone') as string) || '').trim() || null;
 
   if (!id || !name) return;
 
   await prisma.club.update({
     where: { id },
-    data: { name, city, address }
+    data: { name, city, address, phone }
   });
 
   revalidatePath('/admin/clubs');
+  revalidatePath('/admin/terrains');
+  revalidatePath('/admin');
 }
 
 export async function deleteClub(formData: FormData) {
+  const currUser = await getSessionUser();
+  if (!currUser || !['PRESIDENT', 'ORGA', 'TRESORIER'].includes(currUser.role)) throw new Error("Unauthorized");
+
   const id = formData.get('id') as string;
   if (!id) return;
 
@@ -55,4 +72,6 @@ export async function deleteClub(formData: FormData) {
   });
 
   revalidatePath('/admin/clubs');
+  revalidatePath('/admin/terrains');
+  revalidatePath('/admin');
 }

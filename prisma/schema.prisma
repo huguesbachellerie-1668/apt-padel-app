@@ -139,6 +139,7 @@ model Club {
   name         String
   city         String
   address      String
+  phone        String?
   reservations CourtReservation[]
 }
 

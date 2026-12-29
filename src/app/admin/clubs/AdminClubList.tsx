@@ -4,7 +4,11 @@ import { useState } from "react";
 import SubmitButton from "@/components/SubmitButton";
 import { updateClub, deleteClub } from "./actions";
 import { Prisma } from '@prisma/client';
-import { Edit3, Trash2, MapPin } from "lucide-react";
+import { Edit3, Trash2, MapPin, Phone } from "lucide-react";
+
+function sanitizeTelHref(phone: string) {
+  return `tel:${phone.replace(/[^\d+]/g, '')}`;
+}
 
 export default function AdminClubList({ initialClubs }: { initialClubs: Prisma.ClubGetPayload<Record<string, never>>[] }) {
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -54,9 +58,13 @@ export default function AdminClubList({ initialClubs }: { initialClubs: Prisma.C
                             <label className="text-[11px] font-extrabold text-slate-500 uppercase block mb-1">Ville (CP)</label>
                             <input name="city" type="text" defaultValue={club.city} required className="w-full p-3 border border-slate-200 rounded-xl text-sm font-medium text-[#0E223D] bg-white focus:outline-none focus:border-[#1C82C9]" />
                           </div>
-                          <div className="flex-[2] w-full min-w-[250px]">
+                          <div className="flex-[2] w-full min-w-[220px]">
                             <label className="text-[11px] font-extrabold text-slate-500 uppercase block mb-1">Adresse Complète</label>
                             <input name="address" type="text" defaultValue={club.address} required className="w-full p-3 border border-slate-200 rounded-xl text-sm font-medium text-[#0E223D] bg-white focus:outline-none focus:border-[#1C82C9]" />
+                          </div>
+                          <div className="flex-1 w-full min-w-[160px]">
+                            <label className="text-[11px] font-extrabold text-slate-500 uppercase block mb-1">Téléphone</label>
+                            <input name="phone" type="tel" defaultValue={club.phone || ""} placeholder="Ex: 05 56 00 00 00" className="w-full p-3 border border-slate-200 rounded-xl text-sm font-bold text-[#0E223D] bg-white focus:outline-none focus:border-[#1C82C9] tabular-nums" />
                           </div>
                         </div>
 
@@ -88,6 +96,15 @@ export default function AdminClubList({ initialClubs }: { initialClubs: Prisma.C
                           <span>{club.city}</span>
                         </div>
                         <div className="text-xs text-slate-500 mt-0.5">{club.address}</div>
+                        {club.phone && (
+                          <a
+                            href={sanitizeTelHref(club.phone)}
+                            className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-extrabold text-[#0E8F5B] bg-[#E6F7F0] hover:bg-[#0E8F5B] hover:text-white border border-emerald-200 px-2.5 py-1 rounded-full transition-colors tabular-nums"
+                          >
+                            <Phone size={12} />
+                            <span>{club.phone}</span>
+                          </a>
+                        )}
                       </div>
                     </div>
                   </td>

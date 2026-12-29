@@ -95,6 +95,14 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
 
       {/* Raccourcis rapides exacts maquette (2 colonnes + tuile Saison active) */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div className="pro-card px-[18px] py-4 flex items-center justify-between gap-3" style={{ borderColor: 'var(--court-200)' }}>
+          <div>
+            <div className="text-[15px] font-extrabold text-[#0E223D]">Réservations terrains</div>
+            <div className="text-[12px] text-[#4E607A]">Saisir les terrains réservés, annuler et appeler les clubs</div>
+          </div>
+          <a href="/admin/terrains" className="pro-btn pro-btn-court pro-btn-sm shrink-0">Ouvrir</a>
+        </div>
+
         <div className="pro-card px-[18px] py-4 flex items-center justify-between gap-3" style={{ borderColor: 'var(--pala-200)' }}>
           <div>
             <div className="text-[15px] font-extrabold text-[#0E223D]">Gestion des Joueurs</div>
@@ -106,7 +114,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
         <div className="pro-card px-[18px] py-4 flex items-center justify-between gap-3">
           <div>
             <div className="text-[15px] font-extrabold text-[#0E223D]">Clubs de Padel</div>
-            <div className="text-[12px] text-[#4E607A]">4 Padel M, BigPadel et adresses des lieux</div>
+            <div className="text-[12px] text-[#4E607A]">4 Padel M, BigPadel, adresses et numéros de téléphone</div>
           </div>
           <a href="/admin/clubs" className="pro-btn pro-btn-outline pro-btn-sm shrink-0">Gérer</a>
         </div>
@@ -348,6 +356,15 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
                           <ChevronDown size={17} className="text-slate-400 transition-transform group-open:rotate-180" />
                         </summary>
                         <div className="mt-3 space-y-3">
+                          <div className="flex justify-end">
+                            <a
+                              href={`/admin/terrains?sessionId=${session.id}`}
+                              className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#1467A3] hover:text-white bg-[#E6F3FC] hover:bg-[#1467A3] border border-[#C3E1F7] py-1.5 px-3 rounded-xl transition-colors"
+                            >
+                              <span>Ouvrir la saisie simplifiée (Trésorier)</span>
+                              <ArrowRight size={13} />
+                            </a>
+                          </div>
                           {session.reservations && session.reservations.length > 0 && (
                             <div className="flex flex-col gap-2">
                               {session.reservations.map(res => (
