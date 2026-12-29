@@ -73,12 +73,30 @@
   --shadow-md: 0 10px 25px -8px rgba(14, 34, 61, 0.10), 0 4px 10px -4px rgba(14, 34, 61, 0.05);
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  overflow-x: clip;
+}
+
 body {
   background-color: var(--canvas);
   color: var(--text-primary);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+  touch-action: manipulation;
+}
+
+/* Anti-zoom automatique iOS sur les champs < 16px (le zoom manuel à 2 doigts reste actif) */
+@media (max-width: 768px) {
+  .input-field,
+  input:not([type="checkbox"]):not([type="radio"]):not(.text-lg):not(.text-xl):not(.text-2xl):not(.text-3xl):not(.text-4xl),
+  select:not(.text-lg):not(.text-xl):not(.text-2xl),
+  textarea:not(.text-lg):not(.text-xl):not(.text-2xl) {
+    font-size: 16px;
+  }
 }
 
 a, button {

@@ -27,6 +27,8 @@ const barlow = Barlow_Condensed({
 });
 
 export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
   themeColor: "#0E223D",
   viewportFit: "cover",
 };
