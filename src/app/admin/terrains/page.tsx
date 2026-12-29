@@ -76,7 +76,6 @@ export default async function AdminTerrainsPage({
       <div>
         <BackButton fallback="/admin" />
         <div className="mt-2">
-          <div className="section-eyebrow">Admin · Trésorerie</div>
           <h1 className="section-title">Réservations terrains</h1>
         </div>
       </div>

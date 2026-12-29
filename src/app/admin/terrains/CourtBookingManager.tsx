@@ -14,7 +14,6 @@ import {
   X,
   AlertCircle,
   Trophy,
-  Settings2,
 } from 'lucide-react';
 import {
   addCourtReservationsBatch,
@@ -471,20 +470,10 @@ export default function CourtBookingManager({
 
       {/* 2. AJOUT RAPIDE EN 3 ÉTAPES */}
       <div className="pro-card p-4 sm:p-6 space-y-6">
-        <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
-          <div>
-            <div className="section-eyebrow">Saisie rapide</div>
-            <h2 className="font-display text-2xl font-extrabold uppercase tracking-wide text-[#0E223D]">
-              Ajouter des terrains
-            </h2>
-          </div>
-          <Link
-            href="/admin/clubs"
-            className="text-xs font-extrabold text-[#1467A3] hover:text-[#0E223D] inline-flex items-center gap-1"
-          >
-            <Settings2 size={14} />
-            <span>Numéros des clubs</span>
-          </Link>
+        <div className="border-b border-slate-100 pb-3.5">
+          <h2 className="font-display text-2xl font-extrabold uppercase tracking-wide text-[#0E223D]">
+            Ajouter des terrains
+          </h2>
         </div>
 
         {/* ÉTAPE 1 : CLUB + APPEL DIRECT */}
